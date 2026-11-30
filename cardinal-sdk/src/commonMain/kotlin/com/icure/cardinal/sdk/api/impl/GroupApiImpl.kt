@@ -158,7 +158,9 @@ internal class GroupApiImpl(
 		clazz: String?,
 		warmup: Boolean?,
 		dryRun: Boolean?
-	): List<DesignDocument> = rawApi.initDesignDocs(id = id, clazz = clazz, warmup = warmup, dryRun = dryRun).successBody()
+	): List<DesignDocument> =
+		rawApi.initDesignDocs(id = id, clazz = clazz, warmup = warmup, dryRun = dryRun, onlySystemViews = null)
+			.successBody()
 
 	override suspend fun solveConflicts(id: String, limit: Int?, warmup: Boolean?): List<IdWithRev> =
 		rawApi.solveConflicts(groupId = id, limit = limit, warmup = warmup).successBody()
