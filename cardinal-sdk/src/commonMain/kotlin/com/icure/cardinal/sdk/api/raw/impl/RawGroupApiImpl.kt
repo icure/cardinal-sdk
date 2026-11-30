@@ -491,6 +491,7 @@ class RawGroupApiImpl(
 		partition: String?,
 		warmup: Boolean?,
 		dryRun: Boolean?,
+		onlySystemViews: Boolean?,
 	): HttpResponse<List<DesignDocument>> =
 		put(authProvider) {
 			url {
@@ -500,6 +501,7 @@ class RawGroupApiImpl(
 				parameter("partition", partition)
 				parameter("warmup", warmup)
 				parameter("dryRun", dryRun)
+				parameter("onlySystemViews", onlySystemViews)
 			}
 			contentType(Application.Json)
 			accept(Application.Json)

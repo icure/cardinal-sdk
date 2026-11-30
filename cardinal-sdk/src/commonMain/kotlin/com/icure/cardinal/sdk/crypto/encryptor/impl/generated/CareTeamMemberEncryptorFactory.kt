@@ -34,6 +34,8 @@ internal object CareTeamMemberEncryptorFactory : EntityEncryptorFactory<Encrypte
 			): EncryptedCareTeamMember =
 				EncryptedCareTeamMember(
 					id = clearEntity.id,
+					tags = clearEntity.tags,
+					codes = clearEntity.codes,
 					careTeamMemberType = clearEntity.careTeamMemberType,
 					healthcarePartyId = clearEntity.healthcarePartyId,
 					quality = clearEntity.quality,
@@ -58,6 +60,8 @@ internal object CareTeamMemberEncryptorFactory : EntityEncryptorFactory<Encrypte
 				)
 			}
 		return CareTeamMemberEncryptor(
+			tags_e = "tags" in manifest.fieldsToEncrypt,
+			codes_e = "codes" in manifest.fieldsToEncrypt,
 			careTeamMemberType_e = "careTeamMemberType" in manifest.fieldsToEncrypt,
 			healthcarePartyId_e = "healthcarePartyId" in manifest.fieldsToEncrypt,
 			quality_e = "quality" in manifest.fieldsToEncrypt,
@@ -70,6 +74,8 @@ internal object CareTeamMemberEncryptorFactory : EntityEncryptorFactory<Encrypte
 
 @InternalIcureApi
 private class CareTeamMemberEncryptor(
+	private val tags_e: Boolean,
+	private val codes_e: Boolean,
 	private val careTeamMemberType_e: Boolean,
 	private val healthcarePartyId_e: Boolean,
 	private val quality_e: Boolean,
@@ -82,6 +88,8 @@ private class CareTeamMemberEncryptor(
 		clearEntity: DecryptedCareTeamMember,
 	): EncryptedCareTeamMember {
 		val dataToEncrypt = mutableMapOf<String, JsonElement>()
+		if (tags_e && clearEntity.tags.isNotEmpty()) dataToEncrypt["tags"] = encodingJson.encodeToJsonElement(clearEntity.tags)
+		if (codes_e && clearEntity.codes.isNotEmpty()) dataToEncrypt["codes"] = encodingJson.encodeToJsonElement(clearEntity.codes)
 		if (careTeamMemberType_e && clearEntity.careTeamMemberType != null) {
 			dataToEncrypt["careTeamMemberType"] =
 				encodingJson.encodeToJsonElement(
@@ -97,6 +105,8 @@ private class CareTeamMemberEncryptor(
 		if (quality_e && clearEntity.quality != null) dataToEncrypt["quality"] = encodingJson.encodeToJsonElement(clearEntity.quality)
 		return EncryptedCareTeamMember(
 			id = clearEntity.id,
+			tags = if (tags_e) emptySet() else clearEntity.tags,
+			codes = if (codes_e) emptySet() else clearEntity.codes,
 			careTeamMemberType = if (careTeamMemberType_e) null else clearEntity.careTeamMemberType,
 			healthcarePartyId = if (healthcarePartyId_e) null else clearEntity.healthcarePartyId,
 			quality = if (quality_e) null else clearEntity.quality,

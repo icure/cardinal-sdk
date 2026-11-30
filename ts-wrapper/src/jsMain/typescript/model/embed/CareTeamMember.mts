@@ -1,8 +1,10 @@
 // auto-generated file
-import {expectObject, expectString, expectStringEnum, extractEntry} from '../../internal/JsonDecodeUtils.mjs';
+import {expectArray, expectObject, expectString, expectStringEnum, extractEntry} from '../../internal/JsonDecodeUtils.mjs';
 import {randomUuid} from '../../utils/Id.mjs';
 import {CodeStub} from '../base/CodeStub.mjs';
 import {Extendable} from '../base/Extendable.mjs';
+import {HasCodes} from '../base/HasCodes.mjs';
+import {HasTags} from '../base/HasTags.mjs';
 import {Identifiable} from '../base/Identifiable.mjs';
 import {Base64String} from '../specializations/Base64String.mjs';
 import {CareTeamMemberType} from './CareTeamMemberType.mjs';
@@ -11,10 +13,10 @@ import {Encryptable} from './Encryptable.mjs';
 
 /**
  *
- *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- *  /
+ *
+ *   Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
-export interface CareTeamMember extends Encryptable, Identifiable<string>, Extendable {
+export interface CareTeamMember extends Encryptable, HasTags, HasCodes, Identifiable<string>, Extendable {
 
 	/**
 	 *
@@ -42,8 +44,8 @@ export interface CareTeamMember extends Encryptable, Identifiable<string>, Exten
 
 /**
  *
- *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- *  /
+ *
+ *   Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
 export class DecryptedCareTeamMember {
 
@@ -52,6 +54,18 @@ export class DecryptedCareTeamMember {
 	 *  The unique identifier of this care team member.
 	 */
 	id: string;
+
+	/**
+	 *
+	 *  Tags qualifying this care team member.
+	 */
+	tags: Array<CodeStub> = [];
+
+	/**
+	 *
+	 *  Codes qualifying this care team member.
+	 */
+	codes: Array<CodeStub> = [];
 
 	/**
 	 *
@@ -84,6 +98,8 @@ export class DecryptedCareTeamMember {
 	constructor(partial: Partial<DecryptedCareTeamMember>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== false) throw new Error('partial.isEncrypted must be undefined or false');
 		this.id = partial.id ?? randomUuid();
+		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
+		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
 		if ('careTeamMemberType' in partial) this.careTeamMemberType = partial.careTeamMemberType;
 		if ('healthcarePartyId' in partial) this.healthcarePartyId = partial.healthcarePartyId;
 		if ('quality' in partial) this.quality = partial.quality;
@@ -94,6 +110,8 @@ export class DecryptedCareTeamMember {
 	toJSON(): object {
 		const res: { [k: string]: any } = {}
 		res['id'] = this.id
+		res['tags'] = this.tags.map((x0) => x0.toJSON() )
+		res['codes'] = this.codes.map((x0) => x0.toJSON() )
 		if (this.careTeamMemberType != undefined) res['careTeamMemberType'] = this.careTeamMemberType
 		if (this.healthcarePartyId != undefined) res['healthcarePartyId'] = this.healthcarePartyId
 		if (this.quality != undefined) res['quality'] = this.quality.toJSON()
@@ -110,6 +128,8 @@ export class DecryptedCareTeamMember {
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== false) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be false. The provided json doesn't represent a DecryptedCareTeamMember`)
 		const res = new DecryptedCareTeamMember({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
+			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			careTeamMemberType: expectStringEnum(extractEntry(jCpy, 'careTeamMemberType', false, path), true, [...path, ".careTeamMemberType"], CareTeamMemberType, 'CareTeamMemberType'),
 			healthcarePartyId: expectString(extractEntry(jCpy, 'healthcarePartyId', false, path), true, [...path, ".healthcarePartyId"]),
 			quality: expectObject(extractEntry(jCpy, 'quality', false, path), true, ignoreUnknownKeys, [...path, ".quality"], CodeStub.fromJSON),
@@ -126,8 +146,8 @@ export class DecryptedCareTeamMember {
 
 /**
  *
- *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- *  /
+ *
+ *   Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
 export class EncryptedCareTeamMember {
 
@@ -136,6 +156,18 @@ export class EncryptedCareTeamMember {
 	 *  The unique identifier of this care team member.
 	 */
 	id: string;
+
+	/**
+	 *
+	 *  Tags qualifying this care team member.
+	 */
+	tags: Array<CodeStub> = [];
+
+	/**
+	 *
+	 *  Codes qualifying this care team member.
+	 */
+	codes: Array<CodeStub> = [];
 
 	/**
 	 *
@@ -168,6 +200,8 @@ export class EncryptedCareTeamMember {
 	constructor(partial: Partial<EncryptedCareTeamMember>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== true) throw new Error('partial.isEncrypted must be undefined or true');
 		this.id = partial.id ?? randomUuid();
+		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
+		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
 		if ('careTeamMemberType' in partial) this.careTeamMemberType = partial.careTeamMemberType;
 		if ('healthcarePartyId' in partial) this.healthcarePartyId = partial.healthcarePartyId;
 		if ('quality' in partial) this.quality = partial.quality;
@@ -178,6 +212,8 @@ export class EncryptedCareTeamMember {
 	toJSON(): object {
 		const res: { [k: string]: any } = {}
 		res['id'] = this.id
+		res['tags'] = this.tags.map((x0) => x0.toJSON() )
+		res['codes'] = this.codes.map((x0) => x0.toJSON() )
 		if (this.careTeamMemberType != undefined) res['careTeamMemberType'] = this.careTeamMemberType
 		if (this.healthcarePartyId != undefined) res['healthcarePartyId'] = this.healthcarePartyId
 		if (this.quality != undefined) res['quality'] = this.quality.toJSON()
@@ -194,6 +230,8 @@ export class EncryptedCareTeamMember {
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== true) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be true. The provided json doesn't represent a EncryptedCareTeamMember`)
 		const res = new EncryptedCareTeamMember({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
+			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			careTeamMemberType: expectStringEnum(extractEntry(jCpy, 'careTeamMemberType', false, path), true, [...path, ".careTeamMemberType"], CareTeamMemberType, 'CareTeamMemberType'),
 			healthcarePartyId: expectString(extractEntry(jCpy, 'healthcarePartyId', false, path), true, [...path, ".healthcarePartyId"]),
 			quality: expectObject(extractEntry(jCpy, 'quality', false, path), true, ignoreUnknownKeys, [...path, ".quality"], CodeStub.fromJSON),

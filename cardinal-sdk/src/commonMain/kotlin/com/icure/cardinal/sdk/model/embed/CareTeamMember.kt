@@ -15,11 +15,16 @@ import kotlin.String
 import kotlin.collections.Set
 
 /**
- * Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- * /
+ *
+ *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
 
-sealed interface CareTeamMember : Encryptable, HasTags, HasCodes, Identifiable<String>, Extendable {
+sealed interface CareTeamMember :
+	Encryptable,
+	HasTags,
+	HasCodes,
+	Identifiable<String>,
+	Extendable {
 	/**
 	 * The unique identifier of this care team member.
 	 */
@@ -62,8 +67,8 @@ sealed interface CareTeamMember : Encryptable, HasTags, HasCodes, Identifiable<S
 }
 
 /**
- * Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- * /
+ *
+ *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
 @Serializable
 data class DecryptedCareTeamMember(
@@ -105,8 +110,8 @@ data class DecryptedCareTeamMember(
 }
 
 /**
- * Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
- * /
+ *
+ *  Represents a member of a care team involved in a patient's care, linking a healthcare party with their role.
  */
 @Serializable
 data class EncryptedCareTeamMember(

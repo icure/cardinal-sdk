@@ -91,6 +91,18 @@ private class CareTeamMemberDecryptor(
 		val result =
 			DecryptedCareTeamMember(
 				id = encryptedEntity.id,
+				tags =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
+						encryptedEntity.tags,
+						entityCustomisedModelVersion,
+					),
+				codes =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["codes"]?.also { usedEncryptedContent += "codes" },
+						encryptedEntity.codes,
+						entityCustomisedModelVersion,
+					),
 				careTeamMemberType =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["careTeamMemberType"]?.also { usedEncryptedContent += "careTeamMemberType" },

@@ -192,6 +192,7 @@ public interface RawGroupApi {
 		partition: String? = null,
 		warmup: Boolean?,
 		dryRun: Boolean?,
+		onlySystemViews: Boolean?,
 	): HttpResponse<List<DesignDocument>>
 
 	suspend fun solveConflicts(

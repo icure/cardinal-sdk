@@ -46,7 +46,6 @@ import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
-import com.icure.cardinal.sdk.utils.EntityEncryptionException
 import com.icure.cardinal.sdk.utils.UnavailableEncryptionKeyException
 import com.icure.cardinal.sdk.utils.currentEpochMs
 import com.icure.cardinal.sdk.utils.ensureNonNull
@@ -696,6 +695,28 @@ private class DocumentApiImpl(
 			delegates: Set<EntityReferenceInGroup>
 		) = doCreateDelegationDeAnonymizationMetadata(entity.groupId, entity.entity, delegates)
 
+		override suspend fun encryptAndSetMainAttachment(
+			document: GroupScoped<Document>,
+			utis: List<String>?,
+			attachment: ByteArray,
+		): GroupScoped<EncryptedDocument> {
+			val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(document.groupId, listOf(document.entity), EntityWithEncryptionMetadataTypeName.Builtin.Document)[document.entity.id]?.key
+				?: throw UnavailableEncryptionKeyException("Cannot extract encryption key from document")
+			val payload = crypto.primitives.aes.encrypt(attachment, aesKey)
+			return GroupScoped(
+				rawApi.setDocumentAttachmentInGroup(
+					groupId = document.groupId,
+					documentId = document.entity.id,
+					rev = document.entity.rev ?: throw IllegalArgumentException("Document must have a revision set before setting the attachment"),
+					utis = utis,
+					payload = payload,
+					lengthHeader = attachment.size.toLong(),
+					encrypted = true,
+				).successBody(),
+				document.groupId,
+			)
+		}
+
 		override suspend fun getEncryptionKeysOf(document: GroupScoped<Document>): Set<HexString> =
 			doGetEncryptionKeysOf(document.groupId, document.entity)
 
@@ -853,6 +874,8 @@ private class DocumentApiImpl(
 			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 			owningEntityDetails = owningEntityDetails,
 			initializeEncryptionKey = true,
+			// The user's auto-delegations are in the user's group: a reference with a null group designates the group of the sdk,
+			// also when the document is created in another group.
 			autoDelegations = delegates + user?.autoDelegationsFor(DelegationTag.MedicalInformation).orEmpty().keyAsLocalDataOwnerReferences(),
 			alternateRootDataOwnerReference = alternateRootDataOwnerReference,
 		).updatedEntity

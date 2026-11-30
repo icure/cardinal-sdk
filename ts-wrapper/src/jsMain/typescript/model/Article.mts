@@ -15,8 +15,8 @@ import {Base64String} from './specializations/Base64String.mjs';
 
 /**
  *
- *  Represents an article entity used to store named, classified content items.
- *  /
+ *
+ *   Represents an article entity used to store named, classified content items.
  */
 export interface Article extends StoredDocument, ICureDocument<string>, HasMedicalLocation, HasEncryptionMetadata, Encryptable, HasEndOfLife {
 
@@ -40,8 +40,8 @@ export interface Article extends StoredDocument, ICureDocument<string>, HasMedic
 
 /**
  *
- *  Represents an article entity used to store named, classified content items.
- *  /
+ *
+ *   Represents an article entity used to store named, classified content items.
  */
 export class DecryptedArticle {
 
@@ -267,8 +267,8 @@ export class DecryptedArticle {
 
 /**
  *
- *  Represents an article entity used to store named, classified content items.
- *  /
+ *
+ *   Represents an article entity used to store named, classified content items.
  */
 export class EncryptedArticle {
 

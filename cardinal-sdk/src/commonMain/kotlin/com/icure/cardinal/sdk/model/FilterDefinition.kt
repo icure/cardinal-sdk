@@ -12,8 +12,7 @@ import kotlin.collections.List
  *  Metadata describing a single filter exposed by the API.
  *
  *  @property filter the name of the concrete filter DTO type.
- *  @property entity the simple name of the entity owning the configuration view(s) this filter
- * relies on (null if none).
+ *  @property entity the simple name of the entity owning the configuration view(s) this filter relies on (null if none).
  */
 @Serializable
 data class FilterDefinition(
