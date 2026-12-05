@@ -715,14 +715,6 @@ internal class CardinalSdkImpl(
 		)
 	}
 
-	private val rawDataOwnerApi by lazy {
-		RawDataOwnerApiImpl(
-			apiUrl,
-			authProvider,
-			config.rawApiConfig,
-		)
-	}
-
 	private val rawCalendarItemApi by lazy {
 		RawCalendarItemApiImpl(
 			apiUrl,
@@ -734,9 +726,9 @@ internal class CardinalSdkImpl(
 
 	override val calendarItem: CalendarItemApi by lazy {
 		initCalendarItemApi(
-			rawCalendarItemApi,
-			rawDataOwnerApi,
-			config
+			rawApi = rawCalendarItemApi,
+			dataOwnerApi = dataOwner,
+			config = config
 		)
 	}
 
