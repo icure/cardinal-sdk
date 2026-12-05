@@ -427,14 +427,15 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 	): GroupScoped<E>
 
 	/**
-	 * In-group version of [CalendarItemFlavouredApi.linkToPatient]. CalendarItem and Patient are required to be in the same group.
+	 * In-group version of [CalendarItemFlavouredApi.linkToPatient].
+	 * The calendar item and the patient must be in the same group, otherwise this method fails with an
+	 * [IllegalArgumentException].
 	 */
 	suspend fun linkToPatient(
-		groupId: String,
-		calendarItem: E,
-		patient: Patient,
-		shareLinkWithDelegates: Set<EntityReferenceInGroup>
-	): E
+		calendarItem: GroupScoped<CalendarItem>,
+		patient: GroupScoped<Patient>,
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [CalendarItemFlavouredApi.filterCalendarItemsBy]

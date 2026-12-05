@@ -64,6 +64,7 @@ import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.IdsPageIterator
 import com.icure.cardinal.sdk.utils.pagination.PaginatedListIterator
 import com.icure.utils.InternalIcureApi
+import kotlinx.coroutines.currentCoroutineContext
 
 @InternalIcureApi
 private fun encryptedApiFlavour(
@@ -322,7 +323,10 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 			"Calendar item ${calendarItem.id} is already linked to a patient"
 		}
 		val currentDataOwnerId = dataOwnerApi.getCurrentDataOwnerReference()
-		val delegates = shareLinkWithDelegates + currentDataOwnerId
+		// Normalise so that a reference to the current data owner with an explicit group and the local reference
+		// returned by the data owner api are deduplicated.
+		val boundGroup = config.getBoundGroup(currentCoroutineContext())
+		val delegates = (shareLinkWithDelegates + currentDataOwnerId).mapTo(mutableSetOf()) { it.normalized(boundGroup) }
 		val secretForeignKeys = config.crypto.entity.getConfidentialSecretIdsOf(
 			entityGroupId = groupId,
 			entity = patient,
@@ -466,16 +470,24 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 		GroupScoped(doShareWithMany(calendarItem.groupId, calendarItem.entity, delegates), calendarItem.groupId)
 
 	override suspend fun linkToPatient(
-		groupId: String,
-		calendarItem: E,
-		patient: Patient,
-		shareLinkWithDelegates: Set<EntityReferenceInGroup>
-	): E = doLinkToPatient(
-		groupId = groupId,
-		calendarItem = calendarItem,
-		patient = patient,
-		shareLinkWithDelegates = shareLinkWithDelegates
-	)
+		calendarItem: GroupScoped<CalendarItem>,
+		patient: GroupScoped<Patient>,
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+	): GroupScoped<E> {
+		require(calendarItem.groupId == patient.groupId) {
+			"Calendar item ${calendarItem.entity.id} (group ${calendarItem.groupId}) and patient ${patient.entity.id} " +
+				"(group ${patient.groupId}) must be in the same group"
+		}
+		return GroupScoped(
+			entity = doLinkToPatient(
+				groupId = calendarItem.groupId,
+				calendarItem = calendarItem.entity,
+				patient = patient.entity,
+				shareLinkWithDelegates = shareLinkWithDelegates
+			),
+			groupId = calendarItem.groupId,
+		)
+	}
 
 	override suspend fun filterCalendarItemsBySorted(
 		groupId: String,
