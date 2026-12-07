@@ -314,8 +314,9 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		).updatedEntityOrThrow()
 
 	protected suspend fun doLinkToPatient(
-		groupId: String?,
+		calendarItemGroupId: String?,
 		calendarItem: CalendarItem,
+		patientGroupId: String?,
 		patient: Patient,
 		shareLinkWithDelegates: Set<EntityReferenceInGroup>
 	): E {
@@ -323,12 +324,10 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 			"Calendar item ${calendarItem.id} is already linked to a patient"
 		}
 		val currentDataOwnerId = dataOwnerApi.getCurrentDataOwnerReference()
-		// Normalise so that a reference to the current data owner with an explicit group and the local reference
-		// returned by the data owner api are deduplicated.
 		val boundGroup = config.getBoundGroup(currentCoroutineContext())
 		val delegates = (shareLinkWithDelegates + currentDataOwnerId).mapTo(mutableSetOf()) { it.normalized(boundGroup) }
 		val secretForeignKeys = config.crypto.entity.getConfidentialSecretIdsOf(
-			entityGroupId = groupId,
+			entityGroupId = patientGroupId,
 			entity = patient,
 			entityType = EntityWithEncryptionMetadataTypeName.Patient,
 			dataOwnerId = currentDataOwnerId.entityId
@@ -336,8 +335,10 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		require(secretForeignKeys.isNotEmpty()) {
 			"Could not find any secret id for patient ${patient.id} which is shared with the topmost ancestor of the current data owner"
 		}
+		val patientReference = EntityReferenceInGroup(entityId = patient.id, groupId = patientGroupId)
+			.asReferenceStringInGroup(inGroup = calendarItemGroupId, sdkGroupId = boundGroup)
 		val shareResult = config.crypto.entity.bulkShareOrUpdateEncryptedEntityMetadata(
-			entityGroupId = groupId,
+			entityGroupId = calendarItemGroupId,
 			entitiesUpdates = listOf(
 				Pair(
 					calendarItem,
@@ -345,7 +346,7 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 						DelegateShareOptions(
 							shareSecretIds = emptySet(),
 							shareEncryptionKeys = emptySet(),
-							shareOwningEntityIds = setOf(patient.id),
+							shareOwningEntityIds = setOf(patientReference),
 							requestedPermissions = RequestedPermission.FullRead
 						)
 					}
@@ -354,15 +355,15 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 			entitiesType = EntityWithEncryptionMetadataTypeName.CalendarItem,
 			autoRetry = true,
 			getUpdatedEntity = {
-				if (groupId != null) {
-					rawApi.getCalendarItemInGroup(groupId = groupId, calendarItemId = it).successBody()
+				if (calendarItemGroupId != null) {
+					rawApi.getCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemId = it).successBody()
 				} else {
 					rawApi.getCalendarItem(calendarItemId = it).successBody()
 				}
 			},
 			doRequestBulkShareOrUpdate = {
-				if (groupId != null) {
-					rawApi.bulkShare(groupId = groupId, request = it).successBody()
+				if (calendarItemGroupId != null) {
+					rawApi.bulkShare(groupId = calendarItemGroupId, request = it).successBody()
 				} else {
 					rawApi.bulkShare(request = it).successBody()
 				}
@@ -377,10 +378,10 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 			}
 		}
 		return maybeDecrypt(
-			entitiesGroupId = groupId,
+			entitiesGroupId = calendarItemGroupId,
 			entity = (shareResult.updatedEntities.first() as EncryptedCalendarItem).copy(secretForeignKeys = secretForeignKeys).let {
-				if (groupId != null) {
-					rawApi.modifyCalendarItemInGroup(groupId = groupId, calendarItemDto = it).successBody()
+				if (calendarItemGroupId != null) {
+					rawApi.modifyCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemDto = it).successBody()
 				} else {
 					rawApi.modifyCalendarItem(calendarItemDto = it).successBody()
 				}
@@ -428,8 +429,9 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 
 	override suspend fun linkToPatient(calendarItem: CalendarItem, patient: Patient, shareLinkWithDelegates: Set<String>): E  =
 		doLinkToPatient(
-			groupId = null,
+			calendarItemGroupId = null,
 			calendarItem = calendarItem,
+			patientGroupId = null,
 			patient = patient,
 			shareLinkWithDelegates = shareLinkWithDelegates.mapTo(mutableSetOf()) {
 				EntityReferenceInGroup(entityId = it, groupId = null)
@@ -473,21 +475,16 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 		calendarItem: GroupScoped<CalendarItem>,
 		patient: GroupScoped<Patient>,
 		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
-	): GroupScoped<E> {
-		require(calendarItem.groupId == patient.groupId) {
-			"Calendar item ${calendarItem.entity.id} (group ${calendarItem.groupId}) and patient ${patient.entity.id} " +
-				"(group ${patient.groupId}) must be in the same group"
-		}
-		return GroupScoped(
+	): GroupScoped<E> = GroupScoped(
 			entity = doLinkToPatient(
-				groupId = calendarItem.groupId,
+				calendarItemGroupId = calendarItem.groupId,
 				calendarItem = calendarItem.entity,
+				patientGroupId = patient.groupId,
 				patient = patient.entity,
 				shareLinkWithDelegates = shareLinkWithDelegates
 			),
 			groupId = calendarItem.groupId,
 		)
-	}
 
 	override suspend fun filterCalendarItemsBySorted(
 		groupId: String,

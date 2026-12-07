@@ -1,22 +1,29 @@
 package com.icure.cardinal.sdk.api
 
 import com.icure.cardinal.sdk.CardinalSdk
+import com.icure.cardinal.sdk.api.raw.impl.RawGroupApiImpl
+import com.icure.cardinal.sdk.model.DatabaseInitialisation
 import com.icure.cardinal.sdk.model.DecryptedCalendarItem
 import com.icure.cardinal.sdk.model.DecryptedPatient
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
+import com.icure.cardinal.sdk.test.DefaultRawApiConfig
 import com.icure.cardinal.sdk.test.autoCancelJob
+import com.icure.cardinal.sdk.test.baseUrl
 import com.icure.cardinal.sdk.test.createHcpUser
 import com.icure.cardinal.sdk.test.initializeTestEnvironment
+import com.icure.cardinal.sdk.test.superadminAuth
 import com.icure.cardinal.sdk.test.uuid
 import com.icure.cardinal.sdk.utils.DEFAULT_ENABLED
+import com.icure.cardinal.sdk.utils.LOCAL_ENV_ONLY
+import com.icure.utils.InternalIcureApi
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 
+@OptIn(InternalIcureApi::class)
 class CalendarItemLinkToPatientTest : StringSpec({
 	val specJob = autoCancelJob()
 
@@ -163,23 +170,71 @@ class CalendarItemLinkToPatientTest : StringSpec({
 		}
 	}
 
-	"In group - linking a calendar item to a patient in a different group should fail".config(enabled = DEFAULT_ENABLED) {
-		val hcp = createHcpUser()
-		val api = hcp.api(specJob)
-		val patient = createPatientInGroup(api, hcp.groupId)
-		val calendarItem = createCalendarItemInGroup(api, hcp.groupId, patient = null)
-		val otherGroupId = "other-${uuid()}"
-		shouldThrow<IllegalArgumentException> {
-			api.calendarItem.inGroup.linkToPatient(
-				calendarItem,
-				GroupScoped(patient.entity, otherGroupId),
-				emptySet(),
-			)
-		}.message.shouldNotBeNull() shouldContain "must be in the same group"
-		// The calendar item must not have been modified
-		api.calendarItem.inGroup.getCalendarItem(hcp.groupId, calendarItem.entity.id).shouldNotBeNull().also {
-			it.entity.rev shouldBe calendarItem.entity.rev
-			it.entity.secretForeignKeys.shouldBeEmpty()
-		}
+	// Cross-group tests: an hcp in a parent group (inheriting permissions) can work on entities of its own group and
+	// of a child group.
+	var crossGroupIds: Pair<String, String>? = null
+	suspend fun parentAndChildGroups(): Pair<String, String> = crossGroupIds ?: run {
+		val parentGroupId = "parent-${uuid()}"
+		val childGroupId = "child-${uuid()}"
+		val groupApi = RawGroupApiImpl(baseUrl, superadminAuth(), DefaultRawApiConfig)
+		groupApi.createGroup(
+			parentGroupId,
+			name = "parent",
+			password = uuid(),
+			initialisationData = DatabaseInitialisation(),
+		).successBody()
+		groupApi.createGroup(
+			childGroupId,
+			name = "child",
+			password = uuid(),
+			initialisationData = DatabaseInitialisation(),
+			superGroup = parentGroupId,
+		).successBody()
+		(parentGroupId to childGroupId).also { crossGroupIds = it }
 	}
+
+	suspend fun testLinkAcrossGroups(calendarItemInParent: Boolean) {
+		val (parentGroupId, childGroupId) = parentAndChildGroups()
+		val calendarItemGroupId = if (calendarItemInParent) parentGroupId else childGroupId
+		val patientGroupId = if (calendarItemInParent) childGroupId else parentGroupId
+		val hcp = createHcpUser(inGroup = parentGroupId, inheritsPermissions = true)
+		val delegate = createHcpUser(inGroup = parentGroupId, inheritsPermissions = true)
+		val api = hcp.api(specJob)
+		val delegateApi = delegate.api(specJob)
+		val patient = createPatientInGroup(api, patientGroupId)
+		val calendarItem = createCalendarItemInGroup(api, calendarItemGroupId, patient = null)
+		val linked = api.calendarItem.inGroup.linkToPatient(calendarItem, patient, setOf(delegate.fullReference))
+		linked.groupId shouldBe calendarItemGroupId
+		linked.entity.secretForeignKeys shouldBe api.patient.inGroup.getSecretIdsOf(patient).keys
+		val expectedPatientReference = setOf(EntityReferenceInGroup(patient.entity.id, patientGroupId))
+		api.calendarItem.inGroup.decryptPatientIdOf(linked) shouldBe expectedPatientReference
+		// Same result as an item created already linked to the patient
+		val createdLinked = createCalendarItemInGroup(api, calendarItemGroupId, patient)
+		api.calendarItem.inGroup.decryptPatientIdOf(createdLinked) shouldBe expectedPatientReference
+		// The delegate can read the link
+		val retrievedByDelegate = delegateApi.calendarItem.inGroup.encrypted.getCalendarItem(
+			calendarItemGroupId,
+			linked.entity.id,
+		).shouldNotBeNull()
+		delegateApi.calendarItem.inGroup.decryptPatientIdOf(retrievedByDelegate) shouldBe expectedPatientReference
+		// Sharing the linked item afterwards keeps the reference to the patient's group
+		val otherDelegate = createHcpUser(inGroup = parentGroupId, inheritsPermissions = true)
+		api.calendarItem.inGroup.shareWith(otherDelegate.fullReference, linked)
+		val retrievedByOtherDelegate = otherDelegate.api(specJob).calendarItem.inGroup.encrypted.getCalendarItem(
+			calendarItemGroupId,
+			linked.entity.id,
+		).shouldNotBeNull()
+		otherDelegate.api(specJob).calendarItem.inGroup.decryptPatientIdOf(retrievedByOtherDelegate) shouldBe
+			expectedPatientReference
+	}
+
+	"In group - should link a calendar item in the user's group to a patient in another group"
+		.config(enabled = DEFAULT_ENABLED && LOCAL_ENV_ONLY) {
+			testLinkAcrossGroups(calendarItemInParent = true)
+		}
+
+	"In group - should link a calendar item in another group to a patient in the user's group"
+		.config(enabled = DEFAULT_ENABLED && LOCAL_ENV_ONLY) {
+			testLinkAcrossGroups(calendarItemInParent = false)
+		}
 })

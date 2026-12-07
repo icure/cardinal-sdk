@@ -428,8 +428,6 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 
 	/**
 	 * In-group version of [CalendarItemFlavouredApi.linkToPatient].
-	 * The calendar item and the patient must be in the same group, otherwise this method fails with an
-	 * [IllegalArgumentException].
 	 */
 	suspend fun linkToPatient(
 		calendarItem: GroupScoped<CalendarItem>,
