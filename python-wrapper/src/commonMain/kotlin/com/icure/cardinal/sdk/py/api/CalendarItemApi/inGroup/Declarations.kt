@@ -1075,6 +1075,48 @@ public fun shareWithManyAsync(
 }.failureToPyStringAsyncCallback(resultCallback)
 
 @Serializable
+private class LinkToPatientParams(
+	public val calendarItem: GroupScoped<CalendarItem>,
+	public val patient: GroupScoped<Patient>,
+	public val shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+)
+
+@OptIn(InternalIcureApi::class)
+public fun linkToPatientBlocking(sdk: CardinalApis, params: String): String = kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<LinkToPatientParams>(params)
+	runBlocking {
+		sdk.calendarItem.inGroup.linkToPatient(
+			decodedParams.calendarItem,
+			decodedParams.patient,
+			decodedParams.shareLinkWithDelegates,
+		)
+	}
+}.toPyString(GroupScoped.serializer(DecryptedCalendarItem.serializer()))
+
+@OptIn(
+	ExperimentalForeignApi::class,
+	InternalIcureApi::class,
+)
+public fun linkToPatientAsync(
+	sdk: CardinalApis,
+	params: String,
+	resultCallback: CPointer<CFunction<(CValues<ByteVarOf<Byte>>?,
+			CValues<ByteVarOf<Byte>>?) -> Unit>>,
+): COpaquePointer? = kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<LinkToPatientParams>(params)
+	GlobalScope.launch {
+		kotlin.runCatching {
+			sdk.calendarItem.inGroup.linkToPatient(
+				decodedParams.calendarItem,
+				decodedParams.patient,
+				decodedParams.shareLinkWithDelegates,
+			)
+		}.toPyStringAsyncCallback(GroupScoped.serializer(DecryptedCalendarItem.serializer()),
+				resultCallback)
+	}
+}.failureToPyStringAsyncCallback(resultCallback)
+
+@Serializable
 private class FilterCalendarItemsByParams(
 	public val groupId: String,
 	public val filter: FilterOptions<CalendarItem>,
