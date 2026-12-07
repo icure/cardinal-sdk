@@ -201,6 +201,13 @@ export interface CalendarItemInGroupApi {
 
 	/**
 	 *
+	 *  In-group version of [CalendarItemFlavouredApi.linkToPatient].
+	 */
+	linkToPatient(calendarItem: GroupScoped<CalendarItem>, patient: GroupScoped<Patient>,
+			shareLinkWithDelegates: Array<EntityReferenceInGroup>): Promise<GroupScoped<DecryptedCalendarItem>>;
+
+	/**
+	 *
 	 *  In-group version of [CalendarItemFlavouredApi.filterCalendarItemsBy]
 	 */
 	filterCalendarItemsBy(groupId: string,
