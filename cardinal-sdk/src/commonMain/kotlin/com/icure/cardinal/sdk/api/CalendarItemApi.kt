@@ -427,9 +427,13 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 	): GroupScoped<E>
 
 	/**
-	 * In-group version of [CalendarItemFlavouredApi.linkToPatient]
+	 * In-group version of [CalendarItemFlavouredApi.linkToPatient].
 	 */
-	// TODO? suspend fun linkToPatient(calendarItem: CalendarItem, patient: Patient, shareLinkWithDelegates: Set<String>): E
+	suspend fun linkToPatient(
+		calendarItem: GroupScoped<CalendarItem>,
+		patient: GroupScoped<Patient>,
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [CalendarItemFlavouredApi.filterCalendarItemsBy]
