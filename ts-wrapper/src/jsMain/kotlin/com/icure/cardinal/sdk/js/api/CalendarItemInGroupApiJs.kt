@@ -133,6 +133,12 @@ public external interface CalendarItemInGroupApiJs {
 			delegates: Array<EntityReferenceInGroupToCalendarItemShareOptionsMapObject_delegate_shareOptions>):
 			Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
+	public fun linkToPatient(
+		calendarItem: GroupScopedJs<CalendarItemJs>,
+		patient: GroupScopedJs<PatientJs>,
+		shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+	): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+
 	public fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
 
