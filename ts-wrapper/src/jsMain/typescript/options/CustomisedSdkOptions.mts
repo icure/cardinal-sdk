@@ -21,4 +21,9 @@ export interface CustomisedSdkOptions {
    * Normally this parameter should be automatically filled by the generated customized SDK.
    */
   readonly hiddenBuiltinEntityTypes?: Array<EntityWithEncryptionMetadataTypeName.Builtin>
+  /**
+   * The manifests of the custom views usable by the SDK, as the json of the kotlin `CustomViewsOptions`.
+   * Normally this parameter should be automatically filled by the generated customized SDK.
+   */
+  readonly customViewsOptions?: string
 }

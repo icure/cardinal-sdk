@@ -1,6 +1,7 @@
 package com.icure.cardinal.sdk.customsdk.commons.model
 
 import com.icure.cardinal.sdk.model.dao.KeyComponent
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -89,14 +90,17 @@ data class ViewManifest(
 		fun convert(value: JsonElement): Map<String, KeyComponent>
 
 		@Serializable
+		@SerialName("Null")
 		data object Null : ValueConverter {
 			override fun convert(value: JsonElement): Map<String, KeyComponent> = emptyMap()
 		}
 		@Serializable
+		@SerialName("Scalar")
 		data class Scalar(val converter: KeyComponentConverter) : ValueConverter {
 			override fun convert(value: JsonElement): Map<String, KeyComponent> = mapOf(SINGLE_VALUE_KEY to converter.convert(value))
 		}
 		@Serializable
+		@SerialName("Object")
 		data class Object(val converters: Map<String, KeyComponentConverter>): ValueConverter {
 			override fun convert(value: JsonElement): Map<String, KeyComponent> {
 				require(value is JsonObject) { "Value for this view must be an object" }
@@ -111,26 +115,31 @@ sealed interface KeyComponentConverter {
 	fun convert(element: JsonElement): KeyComponent
 
 	@Serializable
+	@SerialName("Int")
 	data object IntKeyComponentConverter : KeyComponentConverter {
 		override fun convert(element: JsonElement): KeyComponent =
 			KeyComponent.IntKeyComponent(element.primitiveOrNull()?.int)
 	}
 	@Serializable
+	@SerialName("Long")
 	data object LongKeyComponentConverter : KeyComponentConverter {
 		override fun convert(element: JsonElement): KeyComponent =
 			KeyComponent.LongKeyComponent(element.primitiveOrNull()?.long)
 	}
 	@Serializable
+	@SerialName("Double")
 	data object DoubleKeyComponentConverter : KeyComponentConverter {
 		override fun convert(element: JsonElement): KeyComponent =
 			KeyComponent.DoubleKeyComponent(element.primitiveOrNull()?.double)
 	}
 	@Serializable
+	@SerialName("Boolean")
 	data object BooleanKeyComponentConverter : KeyComponentConverter {
 		override fun convert(element: JsonElement): KeyComponent =
 			KeyComponent.BooleanKeyComponent(element.primitiveOrNull()?.boolean)
 	}
 	@Serializable
+	@SerialName("String")
 	data object StringKeyComponentConverter : KeyComponentConverter {
 		override fun convert(element: JsonElement): KeyComponent =
 			KeyComponent.StringKeyComponent(element.primitiveOrNull()?.content)

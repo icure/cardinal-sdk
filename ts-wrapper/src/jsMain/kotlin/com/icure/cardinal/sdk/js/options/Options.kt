@@ -17,7 +17,8 @@ import com.icure.cardinal.sdk.js.storage.loadKeyStorageOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.options.BasicSdkOptions
 import com.icure.cardinal.sdk.options.BasicToFullSdkOptions
- import com.icure.cardinal.sdk.options.CustomisedSdkOptions
+ import com.icure.cardinal.sdk.options.CustomViewsOptions
+import com.icure.cardinal.sdk.options.CustomisedSdkOptions
  import com.icure.cardinal.sdk.options.DecryptedJsonStrictness
  import com.icure.cardinal.sdk.options.EncryptedFieldsOptions
  import com.icure.cardinal.sdk.options.EntityListDecodingStrategy
@@ -112,6 +113,7 @@ fun CustomisedSdkOptionsJs.toKt(): CustomisedSdkOptions {
 		hiddenBuiltinEntityTypes = hiddenBuiltinEntityTypes?.mapTo(mutableSetOf()) {
 			EntityWithEncryptionMetadataTypeName.Builtin.valueOf(it)
 		} ?: defaultSdkOptions.hiddenBuiltinEntityTypes,
+		customViewsOptions = customViewsOptions?.let { CustomViewsOptions.fromJson(it) } ?: defaultSdkOptions.customViewsOptions,
 	)
 }
 
