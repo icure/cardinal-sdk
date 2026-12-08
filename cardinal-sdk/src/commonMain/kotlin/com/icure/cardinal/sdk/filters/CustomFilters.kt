@@ -177,7 +177,7 @@ internal suspend fun mapCustomFilterOptions(
 				entityEncryptionService = requireNotNull((config as? ApiConfiguration)?.crypto?.entity) {
 					"This filter cannot be used in a basic environment"
 				},
-				entitiesType = EntityWithEncryptionMetadataTypeName.Patient
+				entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.Patient
 			).toList() to manifest.patientInfo.keyIndex
 		}
 		is PatientOptionType.SecretIds -> {

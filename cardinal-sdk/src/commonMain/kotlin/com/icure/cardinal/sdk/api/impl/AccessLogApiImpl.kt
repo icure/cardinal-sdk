@@ -100,7 +100,7 @@ private suspend fun RawAccessLogApi.doMatchAccessLogsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.AccessLog,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

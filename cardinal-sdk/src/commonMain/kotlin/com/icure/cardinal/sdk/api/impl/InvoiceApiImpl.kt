@@ -105,7 +105,7 @@ private suspend fun RawInvoiceApi.doMatchInvoicesByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Invoice,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Invoice,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

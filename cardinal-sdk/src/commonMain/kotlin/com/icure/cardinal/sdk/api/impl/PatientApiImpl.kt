@@ -145,7 +145,7 @@ private suspend fun RawPatientApi.doMatchPatientsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Patient,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

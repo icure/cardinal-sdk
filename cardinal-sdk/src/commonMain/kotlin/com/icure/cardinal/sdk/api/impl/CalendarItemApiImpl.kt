@@ -119,7 +119,7 @@ private suspend fun RawCalendarItemApi.doMatchCalendarItemsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

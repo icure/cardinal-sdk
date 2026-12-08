@@ -105,7 +105,7 @@ private suspend fun RawFormApi.doMatchFormsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Form,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

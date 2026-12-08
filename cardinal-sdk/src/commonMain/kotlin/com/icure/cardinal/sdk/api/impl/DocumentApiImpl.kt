@@ -102,7 +102,7 @@ private suspend fun RawDocumentApi.doMatchDocumentsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Document,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

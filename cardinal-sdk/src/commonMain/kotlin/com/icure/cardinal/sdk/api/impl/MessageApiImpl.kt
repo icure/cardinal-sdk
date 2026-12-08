@@ -140,7 +140,7 @@ private suspend fun RawMessageApi.doMatchMessagesByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Message,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Message,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

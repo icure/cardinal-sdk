@@ -136,7 +136,7 @@ private suspend fun RawRelatedPersonApi.doMatchRelatedPersonsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.RelatedPerson,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

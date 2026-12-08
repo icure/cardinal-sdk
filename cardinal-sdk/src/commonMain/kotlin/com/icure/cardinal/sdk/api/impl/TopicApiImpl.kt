@@ -142,7 +142,7 @@ private suspend fun RawTopicApi.doMatchTopicsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Topic,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

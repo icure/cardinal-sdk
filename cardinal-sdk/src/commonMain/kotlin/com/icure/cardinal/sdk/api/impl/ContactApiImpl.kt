@@ -224,7 +224,7 @@ private suspend fun RawContactApi.doMatchContactsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Contact,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

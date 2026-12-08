@@ -107,7 +107,7 @@ private suspend fun RawReceiptApi.doMatchReceiptsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Receipt,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{

@@ -143,7 +143,7 @@ private suspend fun RawHealthElementApi.doMatchHealthElementsByCustomFilter(
 		},
 		config = config,
 		requestGroup = groupId,
-		encryptedEntityType = EntityWithEncryptionMetadataTypeName.HealthElement,
+		encryptedEntityType = EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 	)
 	val filterLambda: suspend (filter: CustomFilter) -> PaginatedList<IdWithValue> = if (groupId == null) {
 		{
