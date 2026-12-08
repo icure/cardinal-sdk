@@ -55,6 +55,42 @@ internal class GroupApiImpl(
 		initialisationData = initialisationData,
 	).successBody()
 
+	override suspend fun createApplicationGroup(
+		id: String,
+		name: String,
+		server: String?,
+		q: Int?,
+		n: Int?,
+		superGroup: String?,
+		projectId: String?,
+	): Group = rawApi.createApplicationGroup(
+		id = id,
+		name = name,
+		server = server,
+		q = q,
+		n = n,
+		superGroup = superGroup,
+		applicationId = projectId
+	).successBody()
+
+	override suspend fun createTenantGroup(
+		id: String,
+		name: String,
+		server: String?,
+		q: Int?,
+		n: Int?,
+		superGroup: String?,
+		projectId: String?,
+	): Group = rawApi.createDatabaseGroup(
+		id = id,
+		name = name,
+		server = server,
+		q = q,
+		n = n,
+		superGroup = superGroup,
+		applicationId = projectId
+	).successBody()
+
 	override suspend fun registerNewGroupAdministrator(
 		type: GroupType?,
 		registrationInformation: RegistrationInformation,
@@ -122,7 +158,9 @@ internal class GroupApiImpl(
 		clazz: String?,
 		warmup: Boolean?,
 		dryRun: Boolean?
-	): List<DesignDocument> = rawApi.initDesignDocs(id = id, clazz = clazz, warmup = warmup, dryRun = dryRun).successBody()
+	): List<DesignDocument> =
+		rawApi.initDesignDocs(id = id, clazz = clazz, warmup = warmup, dryRun = dryRun, onlySystemViews = null)
+			.successBody()
 
 	override suspend fun solveConflicts(id: String, limit: Int?, warmup: Boolean?): List<IdWithRev> =
 		rawApi.solveConflicts(groupId = id, limit = limit, warmup = warmup).successBody()
@@ -170,4 +208,5 @@ internal class GroupApiImpl(
 		else
 			rawApi.modifyGroupApplicationId(id = groupId, applicationId = projectId, applyToSubGroups = applyToSubgroups).successBody()
 	}
+
 }

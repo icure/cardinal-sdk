@@ -38,7 +38,7 @@ internal object PlanOfActionDecryptorFactory : EntityDecryptorFactory<EncryptedP
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedPlanOfAction, DecryptedPlanOfAction> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
+		val manifest = entityManifestName?.let { encryptorsFactoryContext.getEmbeddedManifest(it) }
 		val extensionsDecryptorsByVersion =
 			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
@@ -47,7 +47,7 @@ internal object PlanOfActionDecryptorFactory : EntityDecryptorFactory<EncryptedP
 					decryptedClass = DecryptedPlanOfAction::class,
 				)
 			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+		val patchDecryptedSelfJson = manifest?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
 		val careTeamMembershipsDecryptor =
 			manifest?.recursiveEncryption?.get("careTeamMemberships")?.let { nestedManifestName ->
 				val pairLazy =
@@ -132,6 +132,12 @@ private class PlanOfActionDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -205,6 +211,24 @@ private class PlanOfActionDecryptor(
 						encryptedEntity.idClosingContact,
 						entityCustomisedModelVersion,
 					),
+				status =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["status"]?.also { usedEncryptedContent += "status" },
+						encryptedEntity.status,
+						entityCustomisedModelVersion,
+					),
+				documentIds =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["documentIds"]?.also { usedEncryptedContent += "documentIds" },
+						encryptedEntity.documentIds,
+						entityCustomisedModelVersion,
+					),
+				numberOfCares =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["numberOfCares"]?.also { usedEncryptedContent += "numberOfCares" },
+						encryptedEntity.numberOfCares,
+						entityCustomisedModelVersion,
+					),
 				careTeamMemberships =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["careTeamMemberships"]?.also { usedEncryptedContent += "careTeamMemberships" },
@@ -215,6 +239,12 @@ private class PlanOfActionDecryptor(
 								customisedModelVersion = customisedModelVersion,
 							)
 						},
+						entityCustomisedModelVersion,
+					),
+				relevant =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["relevant"]?.also { usedEncryptedContent += "relevant" },
+						encryptedEntity.relevant,
 						entityCustomisedModelVersion,
 					),
 				encryptedSelf = encryptedEntity.encryptedSelf,

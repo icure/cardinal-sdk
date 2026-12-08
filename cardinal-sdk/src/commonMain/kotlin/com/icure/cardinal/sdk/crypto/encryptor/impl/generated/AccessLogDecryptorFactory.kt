@@ -3,12 +3,12 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.`impl`.loadExtensionsEncryptors
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedAccessLog
 import com.icure.cardinal.sdk.model.EncryptedAccessLog
@@ -22,6 +22,7 @@ import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
@@ -30,27 +31,27 @@ import kotlin.collections.Collection
 import kotlin.collections.Map
 
 @InternalIcureApi
-internal object AccessLogDecryptorFactory : EntityDecryptorFactory<EncryptedAccessLog, DecryptedAccessLog> {
+internal object AccessLogDecryptorFactory : RootEntityDecryptorFactory<EncryptedAccessLog, DecryptedAccessLog> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedAccessLog, DecryptedAccessLog> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
 		val extensionsDecryptorsByVersion =
-			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
 					extensionsManifestName = extensionsManifestName,
 					encryptedClass = EncryptedAccessLog::class,
 					decryptedClass = DecryptedAccessLog::class,
 				)
-			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		return AccessLogDecryptor(
 			encryptedContentDecoder = encryptedContentDecoder,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -61,7 +62,8 @@ internal object AccessLogDecryptorFactory : EntityDecryptorFactory<EncryptedAcce
 @InternalIcureApi
 private class AccessLogDecryptor(
 	private val encryptedContentDecoder: Json,
-	private val extensionsDecryptorsByVersion: Map<CustomisedModelVersion, Lazy<ExtensionsEncryptors>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -77,9 +79,14 @@ private class AccessLogDecryptor(
 	): DecryptedAccessLog {
 		val extensions =
 			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling AccessLog entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
 				val extensionsDecryptor =
 					(
-						extensionsDecryptorsByVersion[customisedModelVersion] ?: throw UnsupportedOperationException(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
 							"This instance of the SDK is not capable of handling AccessLog entities of version $customisedModelVersion.",
 						)
 					).value
@@ -118,6 +125,12 @@ private class AccessLogDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -128,6 +141,12 @@ private class AccessLogDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["codes"]?.also { usedEncryptedContent += "codes" },
 						encryptedEntity.codes,
+						entityCustomisedModelVersion,
+					),
+				endOfLife =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["endOfLife"]?.also { usedEncryptedContent += "endOfLife" },
+						encryptedEntity.endOfLife,
 						entityCustomisedModelVersion,
 					),
 				deletionDate = encryptedEntity.deletionDate,
@@ -162,6 +181,12 @@ private class AccessLogDecryptor(
 						encryptedEntity.date,
 						entityCustomisedModelVersion,
 					),
+				patientId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["patientId"]?.also { usedEncryptedContent += "patientId" },
+						encryptedEntity.patientId,
+						entityCustomisedModelVersion,
+					),
 				secretForeignKeys = encryptedEntity.secretForeignKeys,
 				cryptedForeignKeys = encryptedEntity.cryptedForeignKeys,
 				delegations = encryptedEntity.delegations,
@@ -169,6 +194,7 @@ private class AccessLogDecryptor(
 				encryptedSelf = encryptedEntity.encryptedSelf,
 				securityMetadata = encryptedEntity.securityMetadata,
 				extensions = extensions,
+				customisedTypeId = encryptedEntity.customisedTypeId,
 				customisedModelVersion = encryptedEntity.customisedModelVersion,
 			)
 		val hasUnexpectedDecryptedContent =

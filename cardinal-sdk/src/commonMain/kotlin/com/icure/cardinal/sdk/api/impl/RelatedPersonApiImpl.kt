@@ -15,6 +15,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.RelatedPersonDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.RelatedPersonShareOptions
 import com.icure.cardinal.sdk.exceptions.NotFoundException
@@ -55,6 +56,7 @@ import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.subscription.WebSocketSubscription
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -74,7 +76,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedRelatedPerson, DecryptedRelatedPerson> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.RelatedPerson,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 	encryptors = config.encryptors.relatedPerson,
 	getRootModelVersion = EncryptedRelatedPerson::customisedModelVersion,
 )
@@ -84,7 +86,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedRelatedPerson, RelatedPerson> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.RelatedPerson,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 	encryptors = config.encryptors.relatedPerson,
 	getRootModelVersion = EncryptedRelatedPerson::customisedModelVersion,
 )
@@ -336,7 +338,7 @@ private abstract class AbstractRelatedPersonFlavouredApi<E : RelatedPerson>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId,
 			relatedPerson,
-			EntityWithEncryptionMetadataTypeName.RelatedPerson,
+			EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 			delegates,
 			true,
 			{ doGetRelatedPerson(entityGroupId, it) ?: throw NotFoundException("RelatedPerson $it not found") },
@@ -425,7 +427,8 @@ private class RelatedPersonFlavouredInGroupApiImpl<E : RelatedPerson>(
 
 @InternalIcureApi
 private abstract class AbstractRelatedPersonBasicFlavourless(
-	protected val rawApi: RawRelatedPersonApi
+	protected val rawApi: RawRelatedPersonApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteRelatedPerson(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -460,10 +463,20 @@ private abstract class AbstractRelatedPersonBasicFlavourless(
 				rawApi.purgeRelatedPersonsInGroup(groupId = groupId, relatedPersonIds = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, relatedPerson: RelatedPerson): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			relatedPerson,
+			EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
+		)
 }
 
 @InternalIcureApi
-private class RelatedPersonBasicFlavourlessApiImpl(rawApi: RawRelatedPersonApi) : AbstractRelatedPersonBasicFlavourless(rawApi), RelatedPersonBasicFlavourlessApi {
+private class RelatedPersonBasicFlavourlessApiImpl(
+	rawApi: RawRelatedPersonApi,
+	config: BasicApiConfiguration
+) : AbstractRelatedPersonBasicFlavourless(rawApi, config), RelatedPersonBasicFlavourlessApi {
 
 	override suspend fun deleteRelatedPersonById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteRelatedPerson(groupId = null, entityId, rev)
@@ -477,10 +490,16 @@ private class RelatedPersonBasicFlavourlessApiImpl(rawApi: RawRelatedPersonApi) 
 
 	override suspend fun purgeRelatedPersonsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeRelatedPersons(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(relatedPerson: RelatedPerson): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, relatedPerson = relatedPerson)
 }
 
 @InternalIcureApi
-private class RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi: RawRelatedPersonApi) : AbstractRelatedPersonBasicFlavourless(rawApi), RelatedPersonBasicFlavourlessInGroupApi {
+private class RelatedPersonBasicFlavourlessInGroupApiImpl(
+	rawApi: RawRelatedPersonApi,
+	config: BasicApiConfiguration
+) : AbstractRelatedPersonBasicFlavourless(rawApi, config), RelatedPersonBasicFlavourlessInGroupApi {
 	override suspend fun deleteRelatedPersonById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteRelatedPerson(groupId, it.id, it.rev)
@@ -499,6 +518,9 @@ private class RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi: RawRelatedPers
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeRelatedPersons(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(relatedPerson: GroupScoped<RelatedPerson>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = relatedPerson.groupId, relatedPerson = relatedPerson.entity)
 }
 
 @InternalIcureApi
@@ -527,14 +549,14 @@ private class RelatedPersonApiImpl(
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedRelatedPerson, RelatedPerson>,
 ) : RelatedPersonApi,
 	RelatedPersonFlavouredApi<DecryptedRelatedPerson> by RelatedPersonFlavouredApiImpl(rawApi, config, decryptedFlavour),
-	RelatedPersonBasicFlavourlessApi by RelatedPersonBasicFlavourlessApiImpl(rawApi) {
+	RelatedPersonBasicFlavourlessApi by RelatedPersonBasicFlavourlessApiImpl(rawApi, config) {
 
 	override val encrypted: RelatedPersonFlavouredApi<EncryptedRelatedPerson> = RelatedPersonFlavouredApiImpl(rawApi, config, encryptedFlavour)
 	override val tryAndRecover: RelatedPersonFlavouredApi<RelatedPerson> = RelatedPersonFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 
 	override val inGroup: RelatedPersonInGroupApi = object : RelatedPersonInGroupApi,
 		RelatedPersonFlavouredInGroupApi<DecryptedRelatedPerson> by RelatedPersonFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour),
-		RelatedPersonBasicFlavourlessInGroupApi by RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi) {
+		RelatedPersonBasicFlavourlessInGroupApi by RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi, config) {
 		override val encrypted: RelatedPersonFlavouredInGroupApi<EncryptedRelatedPerson> =
 			RelatedPersonFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
 		override val tryAndRecover: RelatedPersonFlavouredInGroupApi<RelatedPerson> =
@@ -609,7 +631,7 @@ private class RelatedPersonApiImpl(
 		override suspend fun hasWriteAccess(relatedPerson: GroupScoped<RelatedPerson>): Boolean =
 			doHasWriteAccess(relatedPerson.groupId, relatedPerson.entity)
 
-		override suspend fun getSecretIdsOf(relatedPerson: GroupScoped<RelatedPerson>): Set<String> =
+		override suspend fun getSecretIdsOf(relatedPerson: GroupScoped<RelatedPerson>): Map<String, Set<EntityReferenceInGroup>> =
 			doGetSecretIdsOf(relatedPerson.groupId, relatedPerson.entity)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
@@ -684,7 +706,7 @@ private class RelatedPersonApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.RelatedPerson,
+			EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 			owningEntityDetails = null,
 			initializeEncryptionKey = true,
 			autoDelegations = delegates + user?.autoDelegationsFor(DelegationTag.AdministrativeData)
@@ -699,7 +721,7 @@ private class RelatedPersonApiImpl(
 		config.crypto.entity.encryptionKeysOf(
 			groupId,
 			relatedPerson,
-			EntityWithEncryptionMetadataTypeName.RelatedPerson,
+			EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 			null
 		)
 
@@ -707,18 +729,17 @@ private class RelatedPersonApiImpl(
 		doHasWriteAccess(null, relatedPerson)
 
 	private suspend fun doHasWriteAccess(groupId: String?, relatedPerson: RelatedPerson): Boolean =
-		config.crypto.entity.hasWriteAccess(groupId, relatedPerson, EntityWithEncryptionMetadataTypeName.RelatedPerson)
+		config.crypto.entity.hasWriteAccess(groupId, relatedPerson, EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson)
 
-	override suspend fun getSecretIdsOf(relatedPerson: RelatedPerson): Set<String> =
+	override suspend fun getSecretIdsOf(relatedPerson: RelatedPerson): Map<String, Set<EntityReferenceInGroup>> =
 		doGetSecretIdsOf(null, relatedPerson)
 
-	private suspend fun doGetSecretIdsOf(groupId: String?, relatedPerson: RelatedPerson): Set<String> =
-		config.crypto.entity.secretIdsOf(
-			groupId,
-			relatedPerson,
-			EntityWithEncryptionMetadataTypeName.RelatedPerson,
-			null
-		)
+	private suspend fun doGetSecretIdsOf(groupId: String?, relatedPerson: RelatedPerson): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(relatedPerson), EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single related person"
+		}
 
 	override suspend fun createDelegationDeAnonymizationMetadata(entity: RelatedPerson, delegates: Set<String>) =
 		doCreateDelegationDeAnonymizationMetadata(groupId = null, entity, delegates.asLocalDataOwnerReferences())
@@ -727,7 +748,7 @@ private class RelatedPersonApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			groupId,
 			entity,
-			EntityWithEncryptionMetadataTypeName.RelatedPerson,
+			EntityWithEncryptionMetadataTypeName.Builtin.RelatedPerson,
 			delegates
 		)
 	}
@@ -799,10 +820,10 @@ private class RelatedPersonBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedRelatedPerson, EncryptedRelatedPerson>,
 ) : RelatedPersonBasicApi,
 	RelatedPersonBasicFlavouredApi<EncryptedRelatedPerson> by RelatedPersonBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	RelatedPersonBasicFlavourlessApi by RelatedPersonBasicFlavourlessApiImpl(rawApi) {
+	RelatedPersonBasicFlavourlessApi by RelatedPersonBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: RelatedPersonBasicInGroupApi = object : RelatedPersonBasicInGroupApi,
 		RelatedPersonBasicFlavouredInGroupApi<EncryptedRelatedPerson> by RelatedPersonBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour),
-		RelatedPersonBasicFlavourlessInGroupApi by RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi) {
+		RelatedPersonBasicFlavourlessInGroupApi by RelatedPersonBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override suspend fun matchRelatedPersonsBy(groupId: String, filter: BaseFilterOptions<RelatedPerson>): List<String> =
 			rawApi.doMatchRelatedPersonsBy(config = config, groupId = groupId, filter = filter)

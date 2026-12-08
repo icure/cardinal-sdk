@@ -73,6 +73,12 @@ public fun topic_toJs(obj: DecryptedTopic): DecryptedTopicJs {
 	val responsible = nullToUndefined(
 		obj.responsible
 	)
+	val medicalLocationId = nullToUndefined(
+		obj.medicalLocationId
+	)
+	val endOfLife = nullToUndefined(
+		longToNumber(obj.endOfLife)
+	)
 	val deletionDate = nullToUndefined(
 		longToNumber(obj.deletionDate)
 	)
@@ -158,6 +164,9 @@ public fun topic_toJs(obj: DecryptedTopic): DecryptedTopicJs {
 	val extensions = nullToUndefined(
 		jsonToDynamic(obj.extensions)
 	)
+	val customisedTypeId = nullToUndefined(
+		obj.customisedTypeId
+	)
 	val customisedModelVersion = nullToUndefined(
 		intToNumber(obj.customisedModelVersion)
 	)
@@ -173,6 +182,8 @@ public fun topic_toJs(obj: DecryptedTopic): DecryptedTopicJs {
 		"tags:tags," +
 		"author:author," +
 		"responsible:responsible," +
+		"medicalLocationId:medicalLocationId," +
+		"endOfLife:endOfLife," +
 		"deletionDate:deletionDate," +
 		"activeParticipants:activeParticipants," +
 		"securityMetadata:securityMetadata," +
@@ -184,6 +195,7 @@ public fun topic_toJs(obj: DecryptedTopic): DecryptedTopicJs {
 		"linkedHealthElements:linkedHealthElements," +
 		"linkedServices:linkedServices," +
 		"extensions:extensions," +
+		"customisedTypeId:customisedTypeId," +
 		"customisedModelVersion:customisedModelVersion" +
 	"}"))
 }
@@ -212,6 +224,8 @@ public fun topic_fromJs(obj: DecryptedTopicJs): DecryptedTopic {
 	)
 	val author = undefinedToNull(obj.author)
 	val responsible = undefinedToNull(obj.responsible)
+	val medicalLocationId = undefinedToNull(obj.medicalLocationId)
+	val endOfLife = numberToLong(obj.endOfLife, "obj.endOfLife")
 	val deletionDate = numberToLong(obj.deletionDate, "obj.deletionDate")
 	val activeParticipants = objectToMap(
 		obj.activeParticipants,
@@ -299,6 +313,7 @@ public fun topic_fromJs(obj: DecryptedTopicJs): DecryptedTopic {
 		},
 	)
 	val extensions = dynamicToJsonObjectNullsafe(obj.extensions, "obj.extensions")
+	val customisedTypeId = undefinedToNull(obj.customisedTypeId)
 	val customisedModelVersion = numberToInt(obj.customisedModelVersion, "obj.customisedModelVersion")
 	return DecryptedTopic(
 		id = id,
@@ -312,6 +327,8 @@ public fun topic_fromJs(obj: DecryptedTopicJs): DecryptedTopic {
 		tags = tags,
 		author = author,
 		responsible = responsible,
+		medicalLocationId = medicalLocationId,
+		endOfLife = endOfLife,
 		deletionDate = deletionDate,
 		activeParticipants = activeParticipants,
 		securityMetadata = securityMetadata,
@@ -323,6 +340,7 @@ public fun topic_fromJs(obj: DecryptedTopicJs): DecryptedTopic {
 		linkedHealthElements = linkedHealthElements,
 		linkedServices = linkedServices,
 		extensions = extensions,
+		customisedTypeId = customisedTypeId,
 		customisedModelVersion = customisedModelVersion,
 	)
 }
@@ -366,6 +384,12 @@ public fun topic_toJs(obj: EncryptedTopic): EncryptedTopicJs {
 	val responsible = nullToUndefined(
 		obj.responsible
 	)
+	val medicalLocationId = nullToUndefined(
+		obj.medicalLocationId
+	)
+	val endOfLife = nullToUndefined(
+		longToNumber(obj.endOfLife)
+	)
 	val deletionDate = nullToUndefined(
 		longToNumber(obj.deletionDate)
 	)
@@ -451,6 +475,9 @@ public fun topic_toJs(obj: EncryptedTopic): EncryptedTopicJs {
 	val extensions = nullToUndefined(
 		jsonToDynamic(obj.extensions)
 	)
+	val customisedTypeId = nullToUndefined(
+		obj.customisedTypeId
+	)
 	val customisedModelVersion = nullToUndefined(
 		intToNumber(obj.customisedModelVersion)
 	)
@@ -466,6 +493,8 @@ public fun topic_toJs(obj: EncryptedTopic): EncryptedTopicJs {
 		"tags:tags," +
 		"author:author," +
 		"responsible:responsible," +
+		"medicalLocationId:medicalLocationId," +
+		"endOfLife:endOfLife," +
 		"deletionDate:deletionDate," +
 		"activeParticipants:activeParticipants," +
 		"securityMetadata:securityMetadata," +
@@ -477,6 +506,7 @@ public fun topic_toJs(obj: EncryptedTopic): EncryptedTopicJs {
 		"linkedHealthElements:linkedHealthElements," +
 		"linkedServices:linkedServices," +
 		"extensions:extensions," +
+		"customisedTypeId:customisedTypeId," +
 		"customisedModelVersion:customisedModelVersion" +
 	"}"))
 }
@@ -505,6 +535,8 @@ public fun topic_fromJs(obj: EncryptedTopicJs): EncryptedTopic {
 	)
 	val author = undefinedToNull(obj.author)
 	val responsible = undefinedToNull(obj.responsible)
+	val medicalLocationId = undefinedToNull(obj.medicalLocationId)
+	val endOfLife = numberToLong(obj.endOfLife, "obj.endOfLife")
 	val deletionDate = numberToLong(obj.deletionDate, "obj.deletionDate")
 	val activeParticipants = objectToMap(
 		obj.activeParticipants,
@@ -592,6 +624,7 @@ public fun topic_fromJs(obj: EncryptedTopicJs): EncryptedTopic {
 		},
 	)
 	val extensions = dynamicToJsonObjectNullsafe(obj.extensions, "obj.extensions")
+	val customisedTypeId = undefinedToNull(obj.customisedTypeId)
 	val customisedModelVersion = numberToInt(obj.customisedModelVersion, "obj.customisedModelVersion")
 	return EncryptedTopic(
 		id = id,
@@ -605,6 +638,8 @@ public fun topic_fromJs(obj: EncryptedTopicJs): EncryptedTopic {
 		tags = tags,
 		author = author,
 		responsible = responsible,
+		medicalLocationId = medicalLocationId,
+		endOfLife = endOfLife,
 		deletionDate = deletionDate,
 		activeParticipants = activeParticipants,
 		securityMetadata = securityMetadata,
@@ -616,6 +651,7 @@ public fun topic_fromJs(obj: EncryptedTopicJs): EncryptedTopic {
 		linkedHealthElements = linkedHealthElements,
 		linkedServices = linkedServices,
 		extensions = extensions,
+		customisedTypeId = customisedTypeId,
 		customisedModelVersion = customisedModelVersion,
 	)
 }

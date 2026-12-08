@@ -1,6 +1,5 @@
 import {AccessLogApi} from "../api/AccessLogApi.mjs";
 import {CalendarItemApi} from "../api/CalendarItemApi.mjs";
-import {ClassificationApi} from "../api/ClassificationApi.mjs";
 import {ContactApi} from "../api/ContactApi.mjs";
 import {DeviceApi} from "../api/DeviceApi.mjs";
 import {DocumentApi} from "../api/DocumentApi.mjs";
@@ -37,7 +36,6 @@ import {PlaceApi} from "../api/PlaceApi.mjs";
 import {RoleApi} from "../api/RoleApi.mjs";
 import {AccessLogBasicApi} from "../api/AccessLogBasicApi.mjs";
 import {CalendarItemBasicApi} from "../api/CalendarItemBasicApi.mjs";
-import {ClassificationBasicApi} from "../api/ClassificationBasicApi.mjs";
 import {ContactBasicApi} from "../api/ContactBasicApi.mjs";
 import {DocumentBasicApi} from "../api/DocumentBasicApi.mjs";
 import {FormBasicApi} from "../api/FormBasicApi.mjs";
@@ -56,6 +54,8 @@ import {CalendarItemTypeApi} from "../api/CalendarItemTypeApi.mjs";
 import {AnonymousHealthcarePartyApi} from "../api/AnonymousHealthcarePartyApi.mjs";
 import {AnonymousAgendaApi} from "../api/AnonymousAgendaApi.mjs";
 import {CustomisedSdkOptions} from "../options/CustomisedSdkOptions.mjs";
+import {CustomEntityApi} from "../api/CustomEntityApi.mjs";
+import {CustomEntityBasicApi} from "../api/CustomEntityBasicApi.mjs";
 
 export interface CardinalApis {
   readonly auth: AuthApi
@@ -73,7 +73,6 @@ export interface CardinalApis {
   readonly agenda: AgendaApi
   readonly accessLog: AccessLogApi
   readonly calendarItem: CalendarItemApi
-  readonly classification: ClassificationApi
   readonly contact: ContactApi
   readonly document: DocumentApi
   readonly form: FormApi
@@ -124,6 +123,34 @@ export interface CardinalSdk extends CardinalApis {
   changeScope(dataOwnerId: string): Promise<CardinalSdk>
 
   /**
+   * Creates the api for a delegation-based custom entity type.
+   *
+   * This api is not meant to be used directly: the customised SDK generator creates a typed wrapper over it for each
+   * custom entity definition.
+   *
+   * @param entityTypeId the identifier of the custom entity type. The type must be encryptable (have an encryption
+   * manifest) and must be included in the known custom entity types of the customised SDK options.
+   * @param usesAccessControlKeys if true the requests of the api will include the access control keys headers for
+   * the custom entity type, allowing anonymous data owners to access the entities.
+   * @internal
+   */
+  customEntityApi(entityTypeId: string, usesAccessControlKeys: boolean): CustomEntityApi
+
+  /**
+   * Creates the basic api for a custom entity type, used for custom entity types that are not encryptable.
+   *
+   * This api is not meant to be used directly: the customised SDK generator creates a typed wrapper over it for each
+   * custom entity definition.
+   *
+   * @param entityTypeId the identifier of the custom entity type.
+   * @param usesAccessControlKeys if true the requests of the api will include the access control keys headers for
+   * the custom entity type. In that case the type must be included in the known custom entity types of the
+   * customised SDK options.
+   * @internal
+   */
+  customEntityBasicApi(entityTypeId: string, usesAccessControlKeys: boolean): CustomEntityBasicApi
+
+  /**
    * Closes the SDK instance freeing any held resources and canceling ongoing tasks.
    * A closed SDK instance can't be reused.
    */
@@ -146,7 +173,6 @@ export interface CardinalBaseApis {
   readonly agenda: AgendaApi
   readonly accessLog: AccessLogBasicApi
   readonly calendarItem: CalendarItemBasicApi
-  readonly classification: ClassificationBasicApi
   readonly contact: ContactBasicApi
   readonly document: DocumentBasicApi
   readonly form: FormBasicApi
@@ -204,6 +230,17 @@ export interface CardinalBaseSdk extends CardinalBaseApis {
     baseStorage: StorageFacade | CardinalStorageOptions,
     options?: BasicToFullSdkOptions
   ): Promise<CardinalSdk>
+
+  /**
+   * Creates the basic api for a custom entity type.
+   *
+   * This api is not meant to be used directly: the customised SDK generator creates a typed wrapper over it for each
+   * custom entity definition.
+   *
+   * @param entityTypeId the identifier of the custom entity type.
+   * @internal
+   */
+  customEntityBasicApi(entityTypeId: string): CustomEntityBasicApi
 }
 
 export namespace CardinalSdk {

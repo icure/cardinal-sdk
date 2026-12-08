@@ -89,6 +89,7 @@ internal class SmartTokenProvider private constructor (
 	private val cacheSecrets: Boolean,
 	private val allowSecretRetry: Boolean,
 	private val krakenUrl: String,
+	private val designDocSchemaVersion: Int?,
 	private val refreshPadding: Duration = 30.seconds,
 ) {
 	companion object {
@@ -107,7 +108,9 @@ internal class SmartTokenProvider private constructor (
 			cacheSecrets: Boolean,
 			allowSecretRetry: Boolean,
 			krakenUrl: String,
+			designDocSchemaVersion: Int?,
 			refreshPadding: Duration = 30.seconds,
+			requireValidInitialRefreshToken: Boolean = false,
 		): SmartTokenProvider {
 			val initialSecretCacheable = if (cacheSecrets) initializationSecret?.let { it as? AuthSecretDetails.Cacheable } else null
 			val provider = SmartTokenProvider(
@@ -125,22 +128,41 @@ internal class SmartTokenProvider private constructor (
 				cacheSecrets = cacheSecrets,
 				allowSecretRetry = allowSecretRetry,
 				krakenUrl = krakenUrl,
+				designDocSchemaVersion = designDocSchemaVersion,
 				refreshPadding = refreshPadding
 			)
-			if (initializationSecret != null && (initialRefreshToken == null || isJwtExpiredOrInvalid(initialRefreshToken))) {
-				val token = provider.doGetTokenWithSecret(initializationSecret, null)
-				when (token) {
-					is DoGetTokenResult.Success -> {
-						provider.cachedToken = token.bearer.token
-						provider.cachedRefreshToken = token.refresh.token
+			if (requireValidInitialRefreshToken) {
+				require(initialRefreshToken != null) { "Initial refresh token is required" }
+				require(initializationSecret == null) { "Can't use an initialization secret together with a required initial refresh token" }
+				require(!isJwtExpiredOrInvalid(initialRefreshToken)) { "The provided initial refresh token is expired." }
+				if (initialBearerToken == null || isJwtExpiredOrInvalid(initialBearerToken, refreshPadding)) {
+					// Refresh immediately, to fail on initialization if the refresh token is not valid
+					provider.cachedToken = requireNotNull(provider.tryRefreshInitialToken(initialRefreshToken)) {
+						"Could not get a token with the provided initial refresh token."
 					}
-					is DoGetTokenResult.Failure if token.reason == DoGetTokenResult.DoGetTokenResultFailureReason.Needs2FA -> {
-						// No caching token but no failure, will have to ask for 2fa
-					}
-					else -> throw IllegalArgumentException("Could not get a token with the provided initial secret of type ${initializationSecret::class.simpleName}.")
 				}
+			} else if (initializationSecret != null && (initialRefreshToken == null || isJwtExpiredOrInvalid(initialRefreshToken))) {
+				provider.initializeWithSecret(initializationSecret)
 			}
 			return provider
+		}
+	}
+
+	private suspend fun tryRefreshInitialToken(refreshToken: String): String? =
+		authApi.refresh(refreshToken).successBodyOrNull()?.let {
+			checkNotNull(it.token) { "Internal error: refresh succeeded but no token was returned. Unsupported backend version?" }
+		}
+
+	private suspend fun initializeWithSecret(initializationSecret: AuthSecretDetails) {
+		when (val token = doGetTokenWithSecret(initializationSecret, null)) {
+			is DoGetTokenResult.Success -> {
+				cachedToken = token.bearer.token
+				cachedRefreshToken = token.refresh.token
+			}
+			is DoGetTokenResult.Failure if token.reason == DoGetTokenResult.DoGetTokenResultFailureReason.Needs2FA -> {
+				// No caching token but no failure, will have to ask for 2fa
+			}
+			else -> throw IllegalArgumentException("Could not get a token with the provided initial secret of type ${initializationSecret::class.simpleName}.")
 		}
 	}
 
@@ -158,7 +180,7 @@ internal class SmartTokenProvider private constructor (
 
 
 	suspend fun getTokenForClass(minimumAuthenticationClass: AuthenticationClass): String = tokenCacheMutex.withLock {
-		// By the time the lock is taken another coroutine may have refreshed the cached token and it could now be valid
+		// By the time the lock is taken another coroutine may have refreshed the cached token, and it could now be valid
 		this.cachedToken?.takeIf { cachedToken ->
 			kotlin.runCatching {
 				decodeClaims(cachedToken).isValidForAuthClass(minimumAuthenticationClass, refreshPadding)
@@ -167,15 +189,18 @@ internal class SmartTokenProvider private constructor (
 	}
 
 	suspend fun getCachedTokensOrLoad(): JwtBearerAndRefresh = tokenCacheMutex.withLock {
-		val bearer = this.cachedToken
-		val refresh = this.cachedRefreshToken
-		return if (bearer != null
-			&& refresh != null
-			&& !isJwtExpiredOrInvalid(bearer)
-			&& !isJwtExpiredOrInvalid(refresh)
-		) {
-			JwtBearerAndRefresh(JwtBearer(bearer), JwtRefresh(refresh))
-		} else getAndCacheNewTokens(null)
+		val bearer = this.cachedToken?.takeIf { !isJwtExpiredOrInvalid(it) }
+		val refresh = this.cachedRefreshToken?.takeIf { !isJwtExpiredOrInvalid(it) }
+		return when {
+			bearer != null && refresh != null -> JwtBearerAndRefresh(JwtBearer(bearer), JwtRefresh(refresh))
+			// Avoid asking for a secret if the bearer can be refreshed
+			refresh != null -> {
+				val refreshedBearer = refreshAndCacheToken(refresh).jwt
+				// If the refresh failed new tokens were cached, including a new refresh token
+				JwtBearerAndRefresh(JwtBearer(refreshedBearer), JwtRefresh(checkNotNull(cachedRefreshToken)))
+			}
+			else -> getAndCacheNewTokens(null)
+		}
 	}
 
 	suspend fun switchedGroup(newGroupId: String): SmartTokenProvider {
@@ -206,6 +231,7 @@ internal class SmartTokenProvider private constructor (
 			refreshPadding = refreshPadding,
 			allowSecretRetry = allowSecretRetry,
 			krakenUrl = krakenUrl,
+			designDocSchemaVersion = designDocSchemaVersion,
 			scopeDataOwnerId = null, // Reset scope on group switch
 		)
 	}
@@ -238,6 +264,7 @@ internal class SmartTokenProvider private constructor (
 			refreshPadding = refreshPadding,
 			allowSecretRetry = allowSecretRetry,
 			krakenUrl = krakenUrl,
+			designDocSchemaVersion = designDocSchemaVersion,
 			scopeDataOwnerId = dataOwnerId,
 		)
 	}
@@ -264,11 +291,11 @@ internal class SmartTokenProvider private constructor (
 	}?.let { secret ->
 		val result = doGetTokenWithSecret(secret, secret.type)
 		if (!cacheSecrets) currentLongLivedSecret = null
-		when {
-			result is DoGetTokenResult.Success -> JwtBearerAndRefresh(result.bearer, result.refresh)
-			result is DoGetTokenResult.Failure
-				&& result.reason == DoGetTokenResult.DoGetTokenResultFailureReason.Needs2FA
+		when (result) {
+			is DoGetTokenResult.Success -> JwtBearerAndRefresh(result.bearer, result.refresh)
+			is DoGetTokenResult.Failure if result.reason == DoGetTokenResult.DoGetTokenResultFailureReason.Needs2FA
 				&& (minimumAuthenticationClass?.level ?: 0) <= AuthenticationClass.TwoFactorAuthentication.level -> askTotpAndGetToken(secret.secret, minimumAuthenticationClass)
+
 			else -> askSecretAndGetToken(minimumAuthenticationClass, true)
 		}
 	} ?: askSecretAndGetToken(minimumAuthenticationClass, true)
@@ -320,16 +347,18 @@ internal class SmartTokenProvider private constructor (
 			throw IllegalStateException("Was expecting a 2fa token but got a secret of type ${details::class.simpleName}.")
 		}
 		val result = doGetTokenWithSecret(AuthSecretDetails.TwoFactorAuthTokenDetails(secret = "${password}|${details.secret}"), minimumAuthenticationClass)
-		return when {
-			result is DoGetTokenResult.Success -> {
+		return when (result) {
+			is DoGetTokenResult.Success -> {
 				if (cacheSecrets) {
 					this.currentLongLivedSecret = AuthSecretDetails.PasswordDetails(password)
 				}
 				JwtBearerAndRefresh(result.bearer, result.refresh)
 			}
-			result is DoGetTokenResult.Failure && result.reason != DoGetTokenResult.DoGetTokenResultFailureReason.Invalid2FA -> {
+
+			is DoGetTokenResult.Failure if result.reason != DoGetTokenResult.DoGetTokenResultFailureReason.Invalid2FA -> {
 				throw IllegalStateException("Unexpected error while trying to login with (previously) valid password and 2fa token ${result.reason}.")
 			}
+
 			else -> {
 				askTotpAndGetToken(password, minimumAuthenticationClass, previousAttempts + details)
 			}
@@ -345,8 +374,8 @@ internal class SmartTokenProvider private constructor (
 		secret: AuthSecretDetails,
 		minimumAuthenticationClass: AuthenticationClass?,
 	): DoGetTokenResult {
-		val authResponse = when {
-			secret is AuthSecretDetails.ConfiguredExternalAuthenticationDetails -> {
+		val authResponse = when (secret) {
+			is AuthSecretDetails.ConfiguredExternalAuthenticationDetails -> {
 				authApi.loginWithExternalJwt(
 					configId = secret.configId,
 					token = secret.secret,
@@ -357,9 +386,11 @@ internal class SmartTokenProvider private constructor (
 					minimumAuthenticationClass = secret.minimumAuthenticationClass.dtoSerialName,
 					scopeDataOwner = scopeDataOwnerId,
 					doNotUseApplicationIdForGroupSelection = secret.doNotUseProjectIdForGroupSelection,
+					requestedSchemaVersion = designDocSchemaVersion
 				)
 			}
-			secret is AuthSecretDetails.ShortLivedTokenDetails -> {
+
+			is AuthSecretDetails.ShortLivedTokenDetails -> {
 				messageGatewayApi.completeProcess(
 					messageGatewayUrl = secret.authenticationProcessInfo.messageGwUrl,
 					externalServicesSpecId = secret.authenticationProcessInfo.specId,
@@ -377,17 +408,18 @@ internal class SmartTokenProvider private constructor (
 						groupId = groupId,
 						applicationId = projectId,
 						scopeDataOwner = scopeDataOwnerId,
+						requestedSchemaVersion = designDocSchemaVersion
 					)
 				}
 			}
 
-			else ->
-				authApi.login(
-					loginCredentials = LoginCredentials(username = requireLoginUsername, password = secret.secret),
-					groupId = groupId,
-					applicationId = projectId,
-					scopeDataOwner = scopeDataOwnerId,
-				)
+			else -> authApi.login(
+				loginCredentials = LoginCredentials(username = requireLoginUsername, password = secret.secret),
+				groupId = groupId,
+				applicationId = projectId,
+				scopeDataOwner = scopeDataOwnerId,
+				requestedSchemaVersion = designDocSchemaVersion
+			)
 		}
 		return try {
 			val authPayload = authResponse.successBody()

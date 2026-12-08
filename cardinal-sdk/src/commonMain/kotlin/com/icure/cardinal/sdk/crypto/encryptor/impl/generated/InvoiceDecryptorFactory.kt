@@ -3,9 +3,11 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
+import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedInvoice
@@ -20,27 +22,34 @@ import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
+import kotlin.UnsupportedOperationException
 import kotlin.collections.Collection
+import kotlin.collections.Map
 
 @InternalIcureApi
-internal object InvoiceDecryptorFactory : EntityDecryptorFactory<EncryptedInvoice, DecryptedInvoice> {
+internal object InvoiceDecryptorFactory : RootEntityDecryptorFactory<EncryptedInvoice, DecryptedInvoice> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedInvoice, DecryptedInvoice> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
-		require(manifest?.extensionsManifestsByModelVersion.isNullOrEmpty()) {
-			"Invoice is not Extendable and does not support extensions decryption, but its manifest defines extensionsManifestsByModelVersion."
-		}
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+		val extensionsDecryptorsByVersion =
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
+				encryptorsFactoryContext.getExtensionEncryptorsProvider(
+					extensionsManifestName = extensionsManifestName,
+					encryptedClass = EncryptedInvoice::class,
+					decryptedClass = DecryptedInvoice::class,
+				)
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		val invoicingCodesDecryptor =
-			manifest?.recursiveEncryption?.get("invoicingCodes")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["invoicingCodes"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -55,6 +64,8 @@ internal object InvoiceDecryptorFactory : EntityDecryptorFactory<EncryptedInvoic
 		return InvoiceDecryptor(
 			encryptedContentDecoder = encryptedContentDecoder,
 			invoicingCodesDecryptor = invoicingCodesDecryptor,
+			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -66,6 +77,8 @@ internal object InvoiceDecryptorFactory : EntityDecryptorFactory<EncryptedInvoic
 private class InvoiceDecryptor(
 	private val encryptedContentDecoder: Json,
 	private val invoicingCodesDecryptor: Lazy<EntityDecryptor<EncryptedInvoicingCode, DecryptedInvoicingCode>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -79,6 +92,23 @@ private class InvoiceDecryptor(
 		encryptedEntity: EncryptedInvoice,
 		customisedModelVersion: CustomisedModelVersion?,
 	): DecryptedInvoice {
+		val extensions =
+			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling Invoice entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
+				val extensionsDecryptor =
+					(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
+							"This instance of the SDK is not capable of handling Invoice entities of version $customisedModelVersion.",
+						)
+					).value
+				encryptedEntity.extensions?.let { extensionsDecryptor.decryptExtension(decryptionKeys, it) }
+			} else {
+				encryptedEntity.extensions
+			}
 		val entityCustomisedModelVersion = customisedModelVersion?.typeVersion
 		val decryptedContent = decryptAndPatchContent(decryptionKeys, encryptedEntity)
 		val usedEncryptedContent = mutableSetOf<String>()
@@ -116,6 +146,12 @@ private class InvoiceDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -126,6 +162,12 @@ private class InvoiceDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["codes"]?.also { usedEncryptedContent += "codes" },
 						encryptedEntity.codes,
+						entityCustomisedModelVersion,
+					),
+				endOfLife =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["endOfLife"]?.also { usedEncryptedContent += "endOfLife" },
+						encryptedEntity.endOfLife,
 						entityCustomisedModelVersion,
 					),
 				deletionDate = encryptedEntity.deletionDate,
@@ -163,6 +205,12 @@ private class InvoiceDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["receipts"]?.also { usedEncryptedContent += "receipts" },
 						encryptedEntity.receipts,
+						entityCustomisedModelVersion,
+					),
+				recipientType =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["recipientType"]?.also { usedEncryptedContent += "recipientType" },
+						encryptedEntity.recipientType,
 						entityCustomisedModelVersion,
 					),
 				recipientId =
@@ -207,6 +255,24 @@ private class InvoiceDecryptor(
 						encryptedEntity.reason,
 						entityCustomisedModelVersion,
 					),
+				invoiceType =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["invoiceType"]?.also { usedEncryptedContent += "invoiceType" },
+						encryptedEntity.invoiceType,
+						entityCustomisedModelVersion,
+					),
+				sentMediumType =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["sentMediumType"]?.also { usedEncryptedContent += "sentMediumType" },
+						encryptedEntity.sentMediumType,
+						entityCustomisedModelVersion,
+					),
+				interventionType =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["interventionType"]?.also { usedEncryptedContent += "interventionType" },
+						encryptedEntity.interventionType,
+						entityCustomisedModelVersion,
+					),
 				groupId =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["groupId"]?.also { usedEncryptedContent += "groupId" },
@@ -229,6 +295,12 @@ private class InvoiceDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["payments"]?.also { usedEncryptedContent += "payments" },
 						encryptedEntity.payments,
+						entityCustomisedModelVersion,
+					),
+				gnotionNihii =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["gnotionNihii"]?.also { usedEncryptedContent += "gnotionNihii" },
+						encryptedEntity.gnotionNihii,
 						entityCustomisedModelVersion,
 					),
 				gnotionSsin =
@@ -267,6 +339,12 @@ private class InvoiceDecryptor(
 						encryptedEntity.careProviderType,
 						entityCustomisedModelVersion,
 					),
+				internshipNihii =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["internshipNihii"]?.also { usedEncryptedContent += "internshipNihii" },
+						encryptedEntity.internshipNihii,
+						entityCustomisedModelVersion,
+					),
 				internshipSsin =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["internshipSsin"]?.also { usedEncryptedContent += "internshipSsin" },
@@ -295,6 +373,12 @@ private class InvoiceDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["internshipCbe"]?.also { usedEncryptedContent += "internshipCbe" },
 						encryptedEntity.internshipCbe,
+						entityCustomisedModelVersion,
+					),
+				supervisorNihii =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["supervisorNihii"]?.also { usedEncryptedContent += "supervisorNihii" },
+						encryptedEntity.supervisorNihii,
 						entityCustomisedModelVersion,
 					),
 				supervisorSsin =
@@ -337,6 +421,12 @@ private class InvoiceDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["encounterLocationName"]?.also { usedEncryptedContent += "encounterLocationName" },
 						encryptedEntity.encounterLocationName,
+						entityCustomisedModelVersion,
+					),
+				encounterLocationNihii =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["encounterLocationNihii"]?.also { usedEncryptedContent += "encounterLocationNihii" },
+						encryptedEntity.encounterLocationNihii,
 						entityCustomisedModelVersion,
 					),
 				encounterLocationNorm =
@@ -387,6 +477,12 @@ private class InvoiceDecryptor(
 						encryptedEntity.admissionDate,
 						entityCustomisedModelVersion,
 					),
+				locationNihii =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["locationNihii"]?.also { usedEncryptedContent += "locationNihii" },
+						encryptedEntity.locationNihii,
+						entityCustomisedModelVersion,
+					),
 				locationService =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["locationService"]?.also { usedEncryptedContent += "locationService" },
@@ -417,6 +513,9 @@ private class InvoiceDecryptor(
 				encryptionKeys = encryptedEntity.encryptionKeys,
 				encryptedSelf = encryptedEntity.encryptedSelf,
 				securityMetadata = encryptedEntity.securityMetadata,
+				extensions = extensions,
+				customisedTypeId = encryptedEntity.customisedTypeId,
+				customisedModelVersion = encryptedEntity.customisedModelVersion,
 			)
 		val hasUnexpectedDecryptedContent =
 			entityCustomisedModelVersion == null &&

@@ -3,7 +3,7 @@
 package com.icure.cardinal.sdk.model
 
 import com.icure.cardinal.sdk.model.base.CodeStub
-import com.icure.cardinal.sdk.model.base.CustomisableRoot
+import com.icure.cardinal.sdk.model.base.CustomisableBuiltinRoot
 import com.icure.cardinal.sdk.model.base.Extendable
 import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.base.HasEndOfLife
@@ -34,12 +34,14 @@ import com.icure.cardinal.sdk.utils.DefaultValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlin.Boolean
+import kotlin.Deprecated
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 import kotlin.collections.Map
 import kotlin.collections.Set
+import com.icure.cardinal.sdk.model.base.CustomisableRoot
 
 /**
  *
@@ -55,7 +57,7 @@ sealed interface HealthElement :
 	HasEncryptionMetadata,
 	Encryptable,
 	HasEndOfLife,
-	CustomisableRoot,
+	CustomisableBuiltinRoot,
 	Extendable {
 	/**
 	 * The Id of the healthcare element. We encourage using either a v4 UUID or a HL7 Id.
@@ -91,6 +93,12 @@ sealed interface HealthElement :
 	 * The id of the HealthcareParty that is responsible for this healthcare element.
 	 */
 	override val responsible: String?
+
+	/**
+	 * The id of the medical location where this healthcare element was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String?
 
 	/**
 	 * Tags that qualify the healthcare element as being member of a certain class.
@@ -168,6 +176,12 @@ sealed interface HealthElement :
 	public val idService: String?
 
 	/**
+	 * Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	public val status: Int
+
+	/**
 	 * Left or right dominance/preference.
 	 */
 	public val laterality: Laterality?
@@ -229,6 +243,8 @@ sealed interface HealthElement :
 
 	override val extensions: JsonObject?
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Int?
 	// region HealthElement-HealthElement
 
@@ -275,6 +291,11 @@ data class DecryptedHealthElement(
 	 * The id of the HealthcareParty that is responsible for this healthcare element.
 	 */
 	override val responsible: String? = null,
+	/**
+	 * The id of the medical location where this healthcare element was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	/**
 	 * Tags that qualify the healthcare element as being member of a certain class.
 	 */
@@ -340,6 +361,12 @@ data class DecryptedHealthElement(
 	 */
 	override val idService: String? = null,
 	/**
+	 * Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	@param:DefaultValue("0")
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val status: Int = 0,
+	/**
 	 * Left or right dominance/preference.
 	 */
 	override val laterality: Laterality? = null,
@@ -397,6 +424,7 @@ data class DecryptedHealthElement(
 	 */
 	override val securityMetadata: SecurityMetadata? = null,
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : HealthElement {
 	// region HealthElement-DecryptedHealthElement
@@ -442,6 +470,11 @@ data class EncryptedHealthElement(
 	 * The id of the HealthcareParty that is responsible for this healthcare element.
 	 */
 	override val responsible: String? = null,
+	/**
+	 * The id of the medical location where this healthcare element was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	/**
 	 * Tags that qualify the healthcare element as being member of a certain class.
 	 */
@@ -507,6 +540,12 @@ data class EncryptedHealthElement(
 	 */
 	override val idService: String? = null,
 	/**
+	 * Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	@param:DefaultValue("0")
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val status: Int = 0,
+	/**
 	 * Left or right dominance/preference.
 	 */
 	override val laterality: Laterality? = null,
@@ -564,6 +603,7 @@ data class EncryptedHealthElement(
 	 */
 	override val securityMetadata: SecurityMetadata? = null,
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : HealthElement {
 	// region HealthElement-EncryptedHealthElement

@@ -52,6 +52,8 @@ public external class DecryptedMaintenanceTaskJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -79,6 +81,8 @@ public external class DecryptedMaintenanceTaskJs(
 	override val securityMetadata: SecurityMetadataJs?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedMaintenanceTask")
@@ -98,6 +102,8 @@ public external class EncryptedMaintenanceTaskJs(
 	override val author: String?
 
 	override val responsible: String?
+
+	override val medicalLocationId: String?
 
 	override val tags: Array<CodeStubJs>
 
@@ -126,4 +132,6 @@ public external class EncryptedMaintenanceTaskJs(
 	override val securityMetadata: SecurityMetadataJs?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

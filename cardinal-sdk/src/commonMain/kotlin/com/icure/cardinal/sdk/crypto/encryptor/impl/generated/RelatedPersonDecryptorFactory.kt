@@ -3,12 +3,12 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.`impl`.loadExtensionsEncryptors
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedPropertyStub
 import com.icure.cardinal.sdk.model.DecryptedRelatedPerson
@@ -24,6 +24,7 @@ import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
@@ -32,26 +33,25 @@ import kotlin.collections.Collection
 import kotlin.collections.Map
 
 @InternalIcureApi
-internal object RelatedPersonDecryptorFactory : EntityDecryptorFactory<EncryptedRelatedPerson, DecryptedRelatedPerson> {
+internal object RelatedPersonDecryptorFactory : RootEntityDecryptorFactory<EncryptedRelatedPerson, DecryptedRelatedPerson> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedRelatedPerson, DecryptedRelatedPerson> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
 		val extensionsDecryptorsByVersion =
-			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
 					extensionsManifestName = extensionsManifestName,
 					encryptedClass = EncryptedRelatedPerson::class,
 					decryptedClass = DecryptedRelatedPerson::class,
 				)
-			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		val addressesDecryptor =
-			manifest?.recursiveEncryption?.get("addresses")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["addresses"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -64,7 +64,7 @@ internal object RelatedPersonDecryptorFactory : EntityDecryptorFactory<Encrypted
 				decryptedClass = DecryptedAddress::class,
 			)
 		val propertiesDecryptor =
-			manifest?.recursiveEncryption?.get("properties")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["properties"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -81,6 +81,7 @@ internal object RelatedPersonDecryptorFactory : EntityDecryptorFactory<Encrypted
 			addressesDecryptor = addressesDecryptor,
 			propertiesDecryptor = propertiesDecryptor,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -93,7 +94,8 @@ private class RelatedPersonDecryptor(
 	private val encryptedContentDecoder: Json,
 	private val addressesDecryptor: Lazy<EntityDecryptor<EncryptedAddress, DecryptedAddress>>,
 	private val propertiesDecryptor: Lazy<EntityDecryptor<EncryptedPropertyStub, DecryptedPropertyStub>>,
-	private val extensionsDecryptorsByVersion: Map<CustomisedModelVersion, Lazy<ExtensionsEncryptors>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -109,9 +111,14 @@ private class RelatedPersonDecryptor(
 	): DecryptedRelatedPerson {
 		val extensions =
 			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling RelatedPerson entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
 				val extensionsDecryptor =
 					(
-						extensionsDecryptorsByVersion[customisedModelVersion] ?: throw UnsupportedOperationException(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
 							"This instance of the SDK is not capable of handling RelatedPerson entities of version $customisedModelVersion.",
 						)
 					).value
@@ -242,6 +249,7 @@ private class RelatedPersonDecryptor(
 				encryptionKeys = encryptedEntity.encryptionKeys,
 				encryptedSelf = encryptedEntity.encryptedSelf,
 				securityMetadata = encryptedEntity.securityMetadata,
+				customisedTypeId = encryptedEntity.customisedTypeId,
 				customisedModelVersion = encryptedEntity.customisedModelVersion,
 				extensions = extensions,
 			)

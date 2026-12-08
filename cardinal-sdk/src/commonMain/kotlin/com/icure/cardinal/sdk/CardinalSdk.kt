@@ -12,10 +12,11 @@ import com.icure.cardinal.sdk.api.CryptoApi
 import com.icure.cardinal.sdk.api.DataOwnerApi
 import com.icure.cardinal.sdk.api.DeviceApi
 import com.icure.cardinal.sdk.api.DocumentApi
-import com.icure.cardinal.sdk.api.FilterApi
 import com.icure.cardinal.sdk.api.FormApi
 import com.icure.cardinal.sdk.api.FrontEndMigrationApi
 import com.icure.cardinal.sdk.api.GroupApi
+import com.icure.cardinal.sdk.api.CustomEntityApi
+import com.icure.cardinal.sdk.api.CustomEntityBasicApi
 import com.icure.cardinal.sdk.api.HealthElementApi
 import com.icure.cardinal.sdk.api.HealthcarePartyApi
 import com.icure.cardinal.sdk.api.InsuranceApi
@@ -40,7 +41,6 @@ import com.icure.cardinal.sdk.api.impl.CodeApiImpl
 import com.icure.cardinal.sdk.api.impl.CryptoApiImpl
 import com.icure.cardinal.sdk.api.impl.DataOwnerApiImpl
 import com.icure.cardinal.sdk.api.impl.DeviceApiImpl
-import com.icure.cardinal.sdk.api.impl.FilterApiImpl
 import com.icure.cardinal.sdk.api.impl.FrontEndMigrationApiImpl
 import com.icure.cardinal.sdk.api.impl.GroupApiImpl
 import com.icure.cardinal.sdk.api.impl.HealthcarePartyApiImpl
@@ -56,6 +56,8 @@ import com.icure.cardinal.sdk.api.impl.initCalendarItemApi
 import com.icure.cardinal.sdk.api.impl.initContactApi
 import com.icure.cardinal.sdk.api.impl.initDocumentApi
 import com.icure.cardinal.sdk.api.impl.initFormApi
+import com.icure.cardinal.sdk.api.impl.initCustomEntityApi
+import com.icure.cardinal.sdk.api.impl.initCustomEntityBasicApi
 import com.icure.cardinal.sdk.api.impl.initHealthElementApi
 import com.icure.cardinal.sdk.api.impl.initInvoiceApi
 import com.icure.cardinal.sdk.api.impl.initMaintenanceTaskApi
@@ -82,10 +84,10 @@ import com.icure.cardinal.sdk.api.raw.impl.RawDeviceApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawDocumentApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawExchangeDataApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawExchangeDataMapApiImpl
-import com.icure.cardinal.sdk.api.raw.impl.RawFilterApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawFormApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawFrontEndMigrationApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawGroupApiImpl
+import com.icure.cardinal.sdk.api.raw.impl.RawCustomEntityApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawHealthElementApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawHealthcarePartyApiImpl
 import com.icure.cardinal.sdk.api.raw.impl.RawICureApiImpl
@@ -115,6 +117,7 @@ import com.icure.cardinal.sdk.crypto.CryptoStrategies
 import com.icure.cardinal.sdk.crypto.encryptor.DecryptorOptions
 import com.icure.cardinal.sdk.crypto.encryptor.SharedEncryptorsOptions
 import com.icure.cardinal.sdk.crypto.encryptor.impl.generated.GeneratedEntitiesEncryptorInitializer
+import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.SdkBoundGroup
 import com.icure.cardinal.sdk.crypto.impl.AccessControlKeysHeadersProviderImpl
 import com.icure.cardinal.sdk.crypto.impl.BaseExchangeDataManagerImpl
@@ -185,6 +188,9 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * Entry point for using cardinal, official documentation at https://docs.icure.com/
+ */
 interface CardinalSdk : CardinalApis {
 	/**
 	 * The id of the group this SDK is bound to. Always `null` when working with kraken-lite instances.
@@ -230,6 +236,36 @@ interface CardinalSdk : CardinalApis {
 	 * @return a new sdk for executing requests as the provided data owner
 	 */
 	suspend fun changeScope(dataOwnerId: String): CardinalSdk
+
+	/**
+	 * Creates the api for a delegation-based custom entity type.
+	 *
+	 * This api is not meant to be used directly: the customised SDK generator creates a typed wrapper over it for each
+	 * custom entity definition.
+	 *
+	 * @param entityTypeId the identifier of the custom entity type. The type must be encryptable (have an encryption
+	 * manifest) and must be included in the known custom entity types of the customised SDK options.
+	 * @param usesAccessControlKeys if true the requests of the api will include the access control keys headers for
+	 * the custom entity type, allowing anonymous data owners to access the entities.
+	 * @throws IllegalArgumentException if the custom entity type is not known or not encryptable.
+	 */
+	@InternalIcureApi
+	fun customEntityApi(entityTypeId: String, usesAccessControlKeys: Boolean): CustomEntityApi
+
+	/**
+	 * Creates the basic api for a custom entity type, used for custom entity types that are not encryptable.
+	 *
+	 * This api is not meant to be used directly: the customised SDK generator creates a typed wrapper over it for each
+	 * custom entity definition.
+	 *
+	 * @param entityTypeId the identifier of the custom entity type.
+	 * @param usesAccessControlKeys if true the requests of the api will include the access control keys headers for
+	 * the custom entity type. In that case the type must be included in the known custom entity types of the
+	 * customised SDK options.
+	 * @throws IllegalArgumentException if [usesAccessControlKeys] is true and the custom entity type is not known.
+	 */
+	@InternalIcureApi
+	fun customEntityBasicApi(entityTypeId: String, usesAccessControlKeys: Boolean): CustomEntityBasicApi
 
 	/**
 	 * Exposes the scope used by the SDK to perform background tasks.
@@ -485,6 +521,7 @@ private fun buildInitializedOptions(
 			sdkOptions.ignoreUnknownFieldsOrDefault()
 		),
 		entityListDecodingStrategy = sdkOptions.entityListDecodingStrategy,
+		knownEntityTypes = customisedSdkOptions.knownEntityTypes,
 	)
 }
 
@@ -499,7 +536,8 @@ internal data class InitializedSdkOptions(
 	val keyStorage: KeyStorageFacade?,
 	val baseStorage: StorageFacade,
 	val entityListDecodingStrategy: EntityListDecodingStrategy,
-	val unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness
+	val unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
+	val knownEntityTypes: Set<EntityWithEncryptionMetadataTypeName>
 )
 
 internal fun InitializedSdkOptions.decryptorOptions() = DecryptorOptions(
@@ -541,12 +579,13 @@ internal suspend fun initializeApiCrypto(
 	val rawPatientApiNoAccessKeys = RawPatientApiImpl(apiUrl, authProvider, null, rawApiConfig)
 	val rawHealthcarePartyApi = RawHealthcarePartyApiImpl(apiUrl, authProvider, rawApiConfig)
 	val rawDeviceApi = RawDeviceApiImpl(apiUrl, authProvider, rawApiConfig)
+	val rawDataOwnerApi = RawDataOwnerApiImpl(
+		apiUrl,
+		authProvider,
+		rawApiConfig
+	)
 	val dataOwnerApi = DataOwnerApiImpl(
-		RawDataOwnerApiImpl(
-			apiUrl,
-			authProvider,
-			rawApiConfig
-		),
+		rawDataOwnerApi,
 		rawHealthcarePartyApi,
 		rawPatientApiNoAccessKeys,
 		rawDeviceApi,
@@ -574,6 +613,7 @@ internal suspend fun initializeApiCrypto(
 	val baseExchangeKeysManager = BaseExchangeKeysManagerImpl(
 		cryptoService,
 		dataOwnerApi,
+		rawDataOwnerApi,
 		rawPatientApiNoAccessKeys,
 		rawDeviceApi,
 		rawHealthcarePartyApi,
@@ -613,7 +653,8 @@ internal suspend fun initializeApiCrypto(
 			dataOwnerApi,
 			cryptoService,
 			sdkScope,
-			boundGroup
+			boundGroup,
+			options.knownEntityTypes,
 		).also {
 			it.clearOrRepopulateCache()
 		}
@@ -625,7 +666,8 @@ internal suspend fun initializeApiCrypto(
 			dataOwnerApi,
 			cryptoService,
 			sdkScope,
-			boundGroup
+			boundGroup,
+			options.knownEntityTypes,
 		)
 	val secureDelegationsEncryption = SecureDelegationsEncryptionImpl(
 		userEncryptionKeys,
@@ -863,7 +905,8 @@ internal class CardinalSdkImpl(
 				config.crypto.primitives,
 				ShamirSecretSharingService(config.crypto.primitives.strongRandom)
 			),
-			config.crypto
+			config.crypto,
+			boundGroupId?.let(::SdkBoundGroup),
 		)
 	}
 
@@ -967,16 +1010,6 @@ internal class CardinalSdkImpl(
 		)
 	}
 
-	override val filter: FilterApi by lazy {
-		FilterApiImpl(
-			rawApi = RawFilterApiImpl(
-				apiUrl,
-				authProvider,
-				config.rawApiConfig
-			)
-		)
-	}
-
 	private val rawFormApi by lazy {
 		RawFormApiImpl(
 			apiUrl,
@@ -1002,7 +1035,7 @@ internal class CardinalSdkImpl(
 		)
 	}
 
-	@Deprecated("The invoice API and model are highly specialised for the belgian market. They will be provided as a separate package in future")
+	@Deprecated("The invoice API and model are highly specialised for the Belgian market. They will be provided as a separate package in future")
 	override val invoice: InvoiceApi by lazy {
 		initInvoiceApi(
 			rawApi = rawInvoiceApi,
@@ -1019,7 +1052,7 @@ internal class CardinalSdkImpl(
 		)
 	}
 
-	@Deprecated("The receipt API and model are highly specialised for the belgian market. They will be provided as a separate package in future")
+	@Deprecated("The receipt API and model are highly specialised for the Belgian market. They will be provided as a separate package in future")
 	override val receipt: ReceiptApi by lazy {
 		initReceiptApi(
 			rawReceiptApi,
@@ -1095,6 +1128,40 @@ internal class CardinalSdkImpl(
 	override val agenda: AgendaApi by lazy {
 		AgendaApiImpl(RawAgendaApiImpl(apiUrl, authProvider, config.rawApiConfig), config)
 	}
+
+	override fun customEntityApi(entityTypeId: String, usesAccessControlKeys: Boolean): CustomEntityApi {
+		requireKnownCustomEntityType(entityTypeId)
+		return initCustomEntityApi(
+			rawCustomEntityApi(entityTypeId, usesAccessControlKeys),
+			config,
+			entityTypeId,
+		)
+	}
+
+	override fun customEntityBasicApi(entityTypeId: String, usesAccessControlKeys: Boolean): CustomEntityBasicApi {
+		if (usesAccessControlKeys) requireKnownCustomEntityType(entityTypeId)
+		return initCustomEntityBasicApi(
+			rawCustomEntityApi(entityTypeId, usesAccessControlKeys),
+			config,
+			entityTypeId,
+		)
+	}
+
+	private fun requireKnownCustomEntityType(entityTypeId: String) {
+		require(EntityWithEncryptionMetadataTypeName.Custom(entityTypeId) in options.knownEntityTypes) {
+			"Custom entity type $entityTypeId is not included in the known custom entity types of the customised SDK options"
+		}
+	}
+
+	private fun rawCustomEntityApi(entityTypeId: String, usesAccessControlKeys: Boolean) =
+		RawCustomEntityApiImpl(
+			apiUrl,
+			authProvider,
+			entityTypeId,
+			config.crypto.headersProvider,
+			usesAccessControlKeys,
+			config.rawApiConfig,
+		)
 
 	override suspend fun switchGroup(groupId: String): CardinalSdk =
 		withSwitchedProvider(authProvider.switchGroup(groupId), groupId)

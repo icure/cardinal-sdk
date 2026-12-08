@@ -26,6 +26,12 @@ export interface Receipt extends StoredDocument, ICureDocument<string>, HasMedic
 
 	/**
 	 *
+	 *  Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	endOfLife: number | undefined;
+
+	/**
+	 *
 	 *  Map of blob type to attachment id for the receipt.
 	 */
 	attachmentIds: { [ key in ReceiptBlobType ]?: string };
@@ -119,6 +125,12 @@ export class DecryptedReceipt {
 
 	/**
 	 *
+	 *  The id of the medical location where this receipt was created.
+	 */
+	medicalLocationId: string | undefined = undefined;
+
+	/**
+	 *
 	 *  Tags that qualify the receipt as being member of a certain class.
 	 */
 	tags: Array<CodeStub> = [];
@@ -128,6 +140,12 @@ export class DecryptedReceipt {
 	 *  Codes that identify or qualify this particular receipt.
 	 */
 	codes: Array<CodeStub> = [];
+
+	/**
+	 *
+	 *  Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	endOfLife: number | undefined = undefined;
 
 	/**
 	 *
@@ -215,6 +233,8 @@ export class DecryptedReceipt {
 
 	readonly isEncrypted: false = false;
 
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.DecryptedReceipt' = 'com.icure.cardinal.sdk.model.DecryptedReceipt';
+
 	constructor(partial: Partial<DecryptedReceipt>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== false) throw new Error('partial.isEncrypted must be undefined or false');
 		this.id = partial.id ?? randomUuid();
@@ -223,8 +243,10 @@ export class DecryptedReceipt {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
+		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
 		if ('deletionDate' in partial) this.deletionDate = partial.deletionDate;
 		if ('attachmentIds' in partial && partial.attachmentIds !== undefined) this.attachmentIds = partial.attachmentIds;
 		if ('attachmentInfos' in partial && partial.attachmentInfos !== undefined) this.attachmentInfos = partial.attachmentInfos;
@@ -249,8 +271,10 @@ export class DecryptedReceipt {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
+		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
 		if (this.deletionDate != undefined) res['deletionDate'] = this.deletionDate
 		res['attachmentIds'] = Object.fromEntries(Object.entries(this.attachmentIds).map(([k0, v0]) => [k0, v0]))
 		res['attachmentInfos'] = Object.fromEntries(Object.entries(this.attachmentInfos).map(([k0, v0]) => [k0, v0.toJSON()]))
@@ -266,6 +290,7 @@ export class DecryptedReceipt {
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
 		res['isEncrypted'] = false
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.DecryptedReceipt'
 		return res
 	}
 
@@ -274,6 +299,7 @@ export class DecryptedReceipt {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== false) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be false. The provided json doesn't represent a DecryptedReceipt`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.DecryptedReceipt') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.DecryptedReceipt". The provided json doesn't represent a DecryptedReceipt`)
 		const res = new DecryptedReceipt({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			rev: expectString(extractEntry(jCpy, 'rev', false, path), true, [...path, ".rev"]),
@@ -281,8 +307,10 @@ export class DecryptedReceipt {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
 			deletionDate: expectNumber(extractEntry(jCpy, 'deletionDate', false, path), true, true, [...path, ".deletionDate"]),
 			attachmentIds: expectMap(
 				extractEntry(jCpy, 'attachmentIds', false, path),
@@ -383,6 +411,12 @@ export class EncryptedReceipt {
 
 	/**
 	 *
+	 *  The id of the medical location where this receipt was created.
+	 */
+	medicalLocationId: string | undefined = undefined;
+
+	/**
+	 *
 	 *  Tags that qualify the receipt as being member of a certain class.
 	 */
 	tags: Array<CodeStub> = [];
@@ -392,6 +426,12 @@ export class EncryptedReceipt {
 	 *  Codes that identify or qualify this particular receipt.
 	 */
 	codes: Array<CodeStub> = [];
+
+	/**
+	 *
+	 *  Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	endOfLife: number | undefined = undefined;
 
 	/**
 	 *
@@ -479,6 +519,8 @@ export class EncryptedReceipt {
 
 	readonly isEncrypted: true = true;
 
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.EncryptedReceipt' = 'com.icure.cardinal.sdk.model.EncryptedReceipt';
+
 	constructor(partial: Partial<EncryptedReceipt>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== true) throw new Error('partial.isEncrypted must be undefined or true');
 		this.id = partial.id ?? randomUuid();
@@ -487,8 +529,10 @@ export class EncryptedReceipt {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
+		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
 		if ('deletionDate' in partial) this.deletionDate = partial.deletionDate;
 		if ('attachmentIds' in partial && partial.attachmentIds !== undefined) this.attachmentIds = partial.attachmentIds;
 		if ('attachmentInfos' in partial && partial.attachmentInfos !== undefined) this.attachmentInfos = partial.attachmentInfos;
@@ -513,8 +557,10 @@ export class EncryptedReceipt {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
+		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
 		if (this.deletionDate != undefined) res['deletionDate'] = this.deletionDate
 		res['attachmentIds'] = Object.fromEntries(Object.entries(this.attachmentIds).map(([k0, v0]) => [k0, v0]))
 		res['attachmentInfos'] = Object.fromEntries(Object.entries(this.attachmentInfos).map(([k0, v0]) => [k0, v0.toJSON()]))
@@ -530,6 +576,7 @@ export class EncryptedReceipt {
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
 		res['isEncrypted'] = true
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.EncryptedReceipt'
 		return res
 	}
 
@@ -538,6 +585,7 @@ export class EncryptedReceipt {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== true) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be true. The provided json doesn't represent a EncryptedReceipt`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.EncryptedReceipt') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.EncryptedReceipt". The provided json doesn't represent a EncryptedReceipt`)
 		const res = new EncryptedReceipt({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			rev: expectString(extractEntry(jCpy, 'rev', false, path), true, [...path, ".rev"]),
@@ -545,8 +593,10 @@ export class EncryptedReceipt {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
 			deletionDate: expectNumber(extractEntry(jCpy, 'deletionDate', false, path), true, true, [...path, ".deletionDate"]),
 			attachmentIds: expectMap(
 				extractEntry(jCpy, 'attachmentIds', false, path),

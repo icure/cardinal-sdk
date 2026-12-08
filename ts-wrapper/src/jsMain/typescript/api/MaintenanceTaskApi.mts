@@ -1,6 +1,7 @@
 // auto-generated file
 import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../cardinal-sdk-ts.mjs';
 import {MaintenanceTaskShareOptions} from '../crypto/entities/MaintenanceTaskShareOptions.mjs';
+import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedMaintenanceTask, EncryptedMaintenanceTask, MaintenanceTask} from '../model/MaintenanceTask.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {User} from '../model/User.mjs';
@@ -38,10 +39,21 @@ export interface MaintenanceTaskApi {
 	 *  of the access log the method will return an empty set.
 	 *  Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 *  versions of iCure where this was not a guarantee.
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param maintenanceTask a maintenance task
 	 *  @return the encryption keys extracted from the provided maintenance task.
 	 */
 	getEncryptionKeysOf(maintenanceTask: MaintenanceTask): Promise<Array<HexString>>;
+
+	/**
+	 *
+	 *  Get all the secret ids that the current data owner can access from the provided maintenance task.
+	 *  @param maintenanceTask a maintenance task
+	 *  @return a map where the keys are the secret ids of the maintenance task and the value is a set of references
+	 *  ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	getSecretIdsOf(maintenanceTask: MaintenanceTask): Promise<{ [ key: string ]: Array<EntityReferenceInGroup> }>;
 
 	/**
 	 *
@@ -60,6 +72,8 @@ export interface MaintenanceTaskApi {
 	 *  Attempts to extract the patient id linked to a maintenance task.
 	 *  Note: maintenance tasks usually should be linked with only one patient, but this method returns a set for compatibility
 	 *  with older versions of iCure
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param maintenanceTask a maintenance task
 	 *  @return the id of the patient linked to the maintenance task, or empty if the current user can't access any patient id
 	 *  of the maintenance task.
@@ -95,6 +109,9 @@ export interface MaintenanceTaskApi {
 	 *  delegator-delegate pair, you will not be able to see if P has access to a maintenance task that was created by H and
 	 *  shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 *
 	 *  @param entity a maintenance task
 	 *  @param delegates a set of data owner ids
 	 */
@@ -113,6 +130,9 @@ export interface MaintenanceTaskApi {
 	/**
 	 *
 	 *  Tries to decrypt a maintenance tasks, returns the input if it is not possible.
+	 *  Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 *  or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 *  thrown instead.
 	 *  @param maintenanceTasks encrypted maintenance tasks
 	 *  @return all the provided maintenance task, each of them decrypted if possible or unchanged (still encrypted)
 	 */

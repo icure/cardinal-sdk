@@ -3,12 +3,12 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.`impl`.loadExtensionsEncryptors
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedContact
 import com.icure.cardinal.sdk.model.EncryptedContact
@@ -28,6 +28,7 @@ import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
@@ -36,26 +37,25 @@ import kotlin.collections.Collection
 import kotlin.collections.Map
 
 @InternalIcureApi
-internal object ContactDecryptorFactory : EntityDecryptorFactory<EncryptedContact, DecryptedContact> {
+internal object ContactDecryptorFactory : RootEntityDecryptorFactory<EncryptedContact, DecryptedContact> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedContact, DecryptedContact> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
 		val extensionsDecryptorsByVersion =
-			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
 					extensionsManifestName = extensionsManifestName,
 					encryptedClass = EncryptedContact::class,
 					decryptedClass = DecryptedContact::class,
 				)
-			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		val encounterLocationDecryptor =
-			manifest?.recursiveEncryption?.get("encounterLocation")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["encounterLocation"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -68,7 +68,7 @@ internal object ContactDecryptorFactory : EntityDecryptorFactory<EncryptedContac
 				decryptedClass = DecryptedAddress::class,
 			)
 		val subContactsDecryptor =
-			manifest?.recursiveEncryption?.get("subContacts")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["subContacts"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -81,7 +81,7 @@ internal object ContactDecryptorFactory : EntityDecryptorFactory<EncryptedContac
 				decryptedClass = DecryptedSubContact::class,
 			)
 		val servicesDecryptor =
-			manifest?.recursiveEncryption?.get("services")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["services"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -94,7 +94,7 @@ internal object ContactDecryptorFactory : EntityDecryptorFactory<EncryptedContac
 				decryptedClass = DecryptedService::class,
 			)
 		val notesDecryptor =
-			manifest?.recursiveEncryption?.get("notes")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["notes"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -113,6 +113,7 @@ internal object ContactDecryptorFactory : EntityDecryptorFactory<EncryptedContac
 			servicesDecryptor = servicesDecryptor,
 			notesDecryptor = notesDecryptor,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -127,7 +128,8 @@ internal class ContactDecryptor(
 	private val subContactsDecryptor: Lazy<EntityDecryptor<EncryptedSubContact, DecryptedSubContact>>,
 	internal val servicesDecryptor: Lazy<EntityDecryptor<EncryptedService, DecryptedService>>,
 	private val notesDecryptor: Lazy<EntityDecryptor<EncryptedAnnotation, DecryptedAnnotation>>,
-	private val extensionsDecryptorsByVersion: Map<CustomisedModelVersion, Lazy<ExtensionsEncryptors>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -143,9 +145,14 @@ internal class ContactDecryptor(
 	): DecryptedContact {
 		val extensions =
 			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling Contact entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
 				val extensionsDecryptor =
 					(
-						extensionsDecryptorsByVersion[customisedModelVersion] ?: throw UnsupportedOperationException(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
 							"This instance of the SDK is not capable of handling Contact entities of version $customisedModelVersion.",
 						)
 					).value
@@ -182,6 +189,12 @@ internal class ContactDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["responsible"]?.also { usedEncryptedContent += "responsible" },
 						encryptedEntity.responsible,
+						entityCustomisedModelVersion,
+					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
 						entityCustomisedModelVersion,
 					),
 				tags =
@@ -234,6 +247,12 @@ internal class ContactDecryptor(
 						encryptedEntity.location,
 						entityCustomisedModelVersion,
 					),
+				externalId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["externalId"]?.also { usedEncryptedContent += "externalId" },
+						encryptedEntity.externalId,
+						entityCustomisedModelVersion,
+					),
 				encounterType =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["encounterType"]?.also { usedEncryptedContent += "encounterType" },
@@ -276,10 +295,28 @@ internal class ContactDecryptor(
 						},
 						entityCustomisedModelVersion,
 					),
+				participants =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["participants"]?.also { usedEncryptedContent += "participants" },
+						encryptedEntity.participants,
+						entityCustomisedModelVersion,
+					),
 				participantList =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["participantList"]?.also { usedEncryptedContent += "participantList" },
 						encryptedEntity.participantList,
+						entityCustomisedModelVersion,
+					),
+				healthcarePartyId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["healthcarePartyId"]?.also { usedEncryptedContent += "healthcarePartyId" },
+						encryptedEntity.healthcarePartyId,
+						entityCustomisedModelVersion,
+					),
+				modifiedContactId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["modifiedContactId"]?.also { usedEncryptedContent += "modifiedContactId" },
+						encryptedEntity.modifiedContactId,
 						entityCustomisedModelVersion,
 					),
 				secretForeignKeys = encryptedEntity.secretForeignKeys,
@@ -301,6 +338,7 @@ internal class ContactDecryptor(
 						entityCustomisedModelVersion,
 					),
 				extensions = extensions,
+				customisedTypeId = encryptedEntity.customisedTypeId,
 				customisedModelVersion = encryptedEntity.customisedModelVersion,
 			)
 		val hasUnexpectedDecryptedContent =

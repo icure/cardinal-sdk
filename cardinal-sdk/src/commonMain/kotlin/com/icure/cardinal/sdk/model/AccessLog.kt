@@ -3,7 +3,7 @@
 package com.icure.cardinal.sdk.model
 
 import com.icure.cardinal.sdk.model.base.CodeStub
-import com.icure.cardinal.sdk.model.base.CustomisableRoot
+import com.icure.cardinal.sdk.model.base.CustomisableBuiltinRoot
 import com.icure.cardinal.sdk.model.base.Extendable
 import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.base.HasMedicalLocation
@@ -17,16 +17,18 @@ import com.icure.cardinal.sdk.serialization.InstantSerializer
 import com.icure.cardinal.sdk.utils.DefaultValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlin.Deprecated
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.Map
 import kotlin.collections.Set
 import kotlin.time.Instant
+import com.icure.cardinal.sdk.model.base.CustomisableRoot
 
 /**
- * Represents an access log entry that records access to medical data or resources within the system.
- * /
+ *
+ *  Represents an access log entry that records access to medical data or resources within the system.
  */
 
 sealed interface AccessLog :
@@ -35,7 +37,7 @@ sealed interface AccessLog :
 	HasMedicalLocation,
 	HasEncryptionMetadata,
 	Encryptable,
-	CustomisableRoot,
+	CustomisableBuiltinRoot,
 	Extendable {
 	/**
 	 * The Id of the access log. We encourage using either a v4 UUID or a HL7 Id.
@@ -68,6 +70,12 @@ sealed interface AccessLog :
 	override val responsible: String?
 
 	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String?
+
+	/**
 	 * Tags that qualify the access log as being member of a certain class.
 	 */
 	override val tags: Set<CodeStub>
@@ -76,6 +84,12 @@ sealed interface AccessLog :
 	 * Codes that identify or qualify this particular access log.
 	 */
 	override val codes: Set<CodeStub>
+
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	public val endOfLife: Long?
 
 	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
@@ -106,6 +120,12 @@ sealed interface AccessLog :
 	 * The date of logging, filled instantaneously.
 	 */
 	public val date: Instant?
+
+	/**
+	 * The patient id. Deprecated: use cryptedForeignKeys instead.
+	 */
+	@Deprecated("Use cryptedForeignKeys instead")
+	public val patientId: String?
 
 	/**
 	 * The secret foreign keys of the access log, used for secure linking to patients.
@@ -139,6 +159,8 @@ sealed interface AccessLog :
 
 	override val extensions: JsonObject?
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Int?
 	// region AccessLog-AccessLog
 
@@ -146,8 +168,8 @@ sealed interface AccessLog :
 }
 
 /**
- * Represents an access log entry that records access to medical data or resources within the system.
- * /
+ *
+ *  Represents an access log entry that records access to medical data or resources within the system.
  */
 @Serializable
 data class DecryptedAccessLog(
@@ -176,6 +198,11 @@ data class DecryptedAccessLog(
 	 */
 	override val responsible: String? = null,
 	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
+	/**
 	 * Tags that qualify the access log as being member of a certain class.
 	 */
 	@param:DefaultValue("emptySet()")
@@ -185,6 +212,11 @@ data class DecryptedAccessLog(
 	 */
 	@param:DefaultValue("emptySet()")
 	override val codes: Set<CodeStub> = emptySet(),
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
 	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
@@ -210,6 +242,11 @@ data class DecryptedAccessLog(
 	 */
 	@Serializable(with = InstantSerializer::class)
 	override val date: Instant? = null,
+	/**
+	 * The patient id. Deprecated: use cryptedForeignKeys instead.
+	 */
+	@Deprecated("Use cryptedForeignKeys instead")
+	override val patientId: String? = null,
 	/**
 	 * The secret foreign keys of the access log, used for secure linking to patients.
 	 */
@@ -239,6 +276,7 @@ data class DecryptedAccessLog(
 	 */
 	override val securityMetadata: SecurityMetadata? = null,
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : AccessLog {
 	// region AccessLog-DecryptedAccessLog
@@ -248,8 +286,8 @@ override fun copyWithSecurityMetadata(securityMetadata: SecurityMetadata, secret
 }
 
 /**
- * Represents an access log entry that records access to medical data or resources within the system.
- * /
+ *
+ *  Represents an access log entry that records access to medical data or resources within the system.
  */
 @Serializable
 data class EncryptedAccessLog(
@@ -278,6 +316,11 @@ data class EncryptedAccessLog(
 	 */
 	override val responsible: String? = null,
 	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
+	/**
 	 * Tags that qualify the access log as being member of a certain class.
 	 */
 	@param:DefaultValue("emptySet()")
@@ -287,6 +330,11 @@ data class EncryptedAccessLog(
 	 */
 	@param:DefaultValue("emptySet()")
 	override val codes: Set<CodeStub> = emptySet(),
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
 	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
@@ -312,6 +360,11 @@ data class EncryptedAccessLog(
 	 */
 	@Serializable(with = InstantSerializer::class)
 	override val date: Instant? = null,
+	/**
+	 * The patient id. Deprecated: use cryptedForeignKeys instead.
+	 */
+	@Deprecated("Use cryptedForeignKeys instead")
+	override val patientId: String? = null,
 	/**
 	 * The secret foreign keys of the access log, used for secure linking to patients.
 	 */
@@ -341,6 +394,7 @@ data class EncryptedAccessLog(
 	 */
 	override val securityMetadata: SecurityMetadata? = null,
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : AccessLog {
 	// region AccessLog-EncryptedAccessLog

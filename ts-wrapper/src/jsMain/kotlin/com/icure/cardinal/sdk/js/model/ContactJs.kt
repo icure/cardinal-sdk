@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEncryptionMetadataJs
 import com.icure.cardinal.sdk.js.model.base.HasEndOfLifeJs
@@ -40,7 +40,7 @@ import kotlin.js.JsQualifier
 @JsName("Contact")
 public sealed external interface ContactJs : StoredDocumentJs, ICureDocumentJs<String>,
 		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, HasEndOfLifeJs, HasIdentifierJs,
-		CustomisableRootJs, ExtendableJs {
+		CustomisableBuiltinRootJs, ExtendableJs {
 	public val groupId: String?
 
 	public val openingDate: Double?
@@ -51,6 +51,8 @@ public sealed external interface ContactJs : StoredDocumentJs, ICureDocumentJs<S
 
 	public val location: String?
 
+	public val externalId: String?
+
 	public val encounterType: CodeStubJs?
 
 	public val encounterLocation: AddressJs?
@@ -59,7 +61,13 @@ public sealed external interface ContactJs : StoredDocumentJs, ICureDocumentJs<S
 
 	public val services: Array<out ServiceJs>
 
+	public val participants: Record<String, out String>
+
 	public val participantList: Array<out ContactParticipantJs>
+
+	public val healthcarePartyId: String?
+
+	public val modifiedContactId: String?
 
 	public val notes: Array<out AnnotationJs>
 
@@ -82,6 +90,8 @@ public external class DecryptedContactJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -102,6 +112,8 @@ public external class DecryptedContactJs(
 
 	override val location: String?
 
+	override val externalId: String?
+
 	override val encounterType: CodeStubJs?
 
 	override val encounterLocation: DecryptedAddressJs?
@@ -110,7 +122,13 @@ public external class DecryptedContactJs(
 
 	override val services: Array<DecryptedServiceJs>
 
+	override val participants: Record<String, String>
+
 	override val participantList: Array<ContactParticipantJs>
+
+	override val healthcarePartyId: String?
+
+	override val modifiedContactId: String?
 
 	override val secretForeignKeys: Array<String>
 
@@ -128,9 +146,13 @@ public external class DecryptedContactJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedContact")
@@ -149,6 +171,8 @@ public external class EncryptedContactJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -169,6 +193,8 @@ public external class EncryptedContactJs(
 
 	override val location: String?
 
+	override val externalId: String?
+
 	override val encounterType: CodeStubJs?
 
 	override val encounterLocation: EncryptedAddressJs?
@@ -177,7 +203,13 @@ public external class EncryptedContactJs(
 
 	override val services: Array<EncryptedServiceJs>
 
+	override val participants: Record<String, String>
+
 	override val participantList: Array<ContactParticipantJs>
+
+	override val healthcarePartyId: String?
+
+	override val modifiedContactId: String?
 
 	override val secretForeignKeys: Array<String>
 
@@ -195,7 +227,11 @@ public external class EncryptedContactJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

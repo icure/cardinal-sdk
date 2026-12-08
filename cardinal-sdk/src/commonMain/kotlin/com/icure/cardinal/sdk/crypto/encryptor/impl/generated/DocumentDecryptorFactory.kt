@@ -3,12 +3,12 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.`impl`.loadExtensionsEncryptors
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedDocument
 import com.icure.cardinal.sdk.model.EncryptedDocument
@@ -20,6 +20,7 @@ import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
@@ -28,27 +29,27 @@ import kotlin.collections.Collection
 import kotlin.collections.Map
 
 @InternalIcureApi
-internal object DocumentDecryptorFactory : EntityDecryptorFactory<EncryptedDocument, DecryptedDocument> {
+internal object DocumentDecryptorFactory : RootEntityDecryptorFactory<EncryptedDocument, DecryptedDocument> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedDocument, DecryptedDocument> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
 		val extensionsDecryptorsByVersion =
-			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
 					extensionsManifestName = extensionsManifestName,
 					encryptedClass = EncryptedDocument::class,
 					decryptedClass = DecryptedDocument::class,
 				)
-			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		return DocumentDecryptor(
 			encryptedContentDecoder = encryptedContentDecoder,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -59,7 +60,8 @@ internal object DocumentDecryptorFactory : EntityDecryptorFactory<EncryptedDocum
 @InternalIcureApi
 private class DocumentDecryptor(
 	private val encryptedContentDecoder: Json,
-	private val extensionsDecryptorsByVersion: Map<CustomisedModelVersion, Lazy<ExtensionsEncryptors>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -75,9 +77,14 @@ private class DocumentDecryptor(
 	): DecryptedDocument {
 		val extensions =
 			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling Document entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
 				val extensionsDecryptor =
 					(
-						extensionsDecryptorsByVersion[customisedModelVersion] ?: throw UnsupportedOperationException(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
 							"This instance of the SDK is not capable of handling Document entities of version $customisedModelVersion.",
 						)
 					).value
@@ -116,6 +123,12 @@ private class DocumentDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -128,7 +141,19 @@ private class DocumentDecryptor(
 						encryptedEntity.codes,
 						entityCustomisedModelVersion,
 					),
+				endOfLife =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["endOfLife"]?.also { usedEncryptedContent += "endOfLife" },
+						encryptedEntity.endOfLife,
+						entityCustomisedModelVersion,
+					),
 				deletionDate = encryptedEntity.deletionDate,
+				documentLocation =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["documentLocation"]?.also { usedEncryptedContent += "documentLocation" },
+						encryptedEntity.documentLocation,
+						entityCustomisedModelVersion,
+					),
 				documentType =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["documentType"]?.also { usedEncryptedContent += "documentType" },
@@ -159,6 +184,18 @@ private class DocumentDecryptor(
 						encryptedEntity.version,
 						entityCustomisedModelVersion,
 					),
+				storedICureDocumentId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["storedICureDocumentId"]?.also { usedEncryptedContent += "storedICureDocumentId" },
+						encryptedEntity.storedICureDocumentId,
+						entityCustomisedModelVersion,
+					),
+				externalUuid =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["externalUuid"]?.also { usedEncryptedContent += "externalUuid" },
+						encryptedEntity.externalUuid,
+						entityCustomisedModelVersion,
+					),
 				size = encryptedEntity.size,
 				hash = encryptedEntity.hash,
 				openingContactId =
@@ -175,6 +212,8 @@ private class DocumentDecryptor(
 				extraMainAttachmentInfo = encryptedEntity.extraMainAttachmentInfo,
 				secondaryAttachments = encryptedEntity.secondaryAttachments,
 				deletedAttachments = encryptedEntity.deletedAttachments,
+				encryptedAttachment = encryptedEntity.encryptedAttachment,
+				decryptedAttachment = encryptedEntity.decryptedAttachment,
 				secretForeignKeys = encryptedEntity.secretForeignKeys,
 				cryptedForeignKeys = encryptedEntity.cryptedForeignKeys,
 				delegations = encryptedEntity.delegations,
@@ -182,6 +221,7 @@ private class DocumentDecryptor(
 				encryptedSelf = encryptedEntity.encryptedSelf,
 				securityMetadata = encryptedEntity.securityMetadata,
 				extensions = extensions,
+				customisedTypeId = encryptedEntity.customisedTypeId,
 				customisedModelVersion = encryptedEntity.customisedModelVersion,
 			)
 		val hasUnexpectedDecryptedContent =

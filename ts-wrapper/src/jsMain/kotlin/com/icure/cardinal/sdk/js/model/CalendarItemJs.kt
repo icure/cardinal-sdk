@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEncryptionMetadataJs
 import com.icure.cardinal.sdk.js.model.base.HasMedicalLocationJs
@@ -18,6 +18,7 @@ import com.icure.cardinal.sdk.js.model.embed.DelegationJs
 import com.icure.cardinal.sdk.js.model.embed.EncryptableJs
 import com.icure.cardinal.sdk.js.model.embed.EncryptedAddressJs
 import com.icure.cardinal.sdk.js.model.embed.EncryptedCalendarItemTagJs
+import com.icure.cardinal.sdk.js.model.embed.FlowItemJs
 import com.icure.cardinal.sdk.js.model.embed.SecurityMetadataJs
 import com.icure.cardinal.sdk.js.utils.Record
 import kotlin.Array
@@ -29,12 +30,17 @@ import kotlin.js.JsQualifier
 
 @JsName("CalendarItem")
 public sealed external interface CalendarItemJs : StoredDocumentJs, ICureDocumentJs<String>,
-		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, CustomisableRootJs, ExtendableJs {
+		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, CustomisableBuiltinRootJs,
+		ExtendableJs {
+	public val endOfLife: Double?
+
 	public val title: String?
 
 	public val calendarItemTypeId: String?
 
 	public val masterCalendarItemId: String?
+
+	public val patientId: String?
 
 	public val important: Boolean?
 
@@ -78,6 +84,8 @@ public sealed external interface CalendarItemJs : StoredDocumentJs, ICureDocumen
 
 	public val meetingTags: Array<out CalendarItemTagJs>
 
+	public val flowItem: FlowItemJs?
+
 	public val properties: Array<out PropertyStubJs>
 
 	public val isEncrypted: Boolean
@@ -99,9 +107,13 @@ public external class DecryptedCalendarItemJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
+
+	override val endOfLife: Double?
 
 	override val deletionDate: Double?
 
@@ -110,6 +122,8 @@ public external class DecryptedCalendarItemJs(
 	override val calendarItemTypeId: String?
 
 	override val masterCalendarItemId: String?
+
+	override val patientId: String?
 
 	override val important: Boolean?
 
@@ -153,6 +167,8 @@ public external class DecryptedCalendarItemJs(
 
 	override val meetingTags: Array<DecryptedCalendarItemTagJs>
 
+	override val flowItem: FlowItemJs?
+
 	override val properties: Array<DecryptedPropertyStubJs>
 
 	override val secretForeignKeys: Array<String>
@@ -169,9 +185,13 @@ public external class DecryptedCalendarItemJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedCalendarItem")
@@ -190,9 +210,13 @@ public external class EncryptedCalendarItemJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
+
+	override val endOfLife: Double?
 
 	override val deletionDate: Double?
 
@@ -201,6 +225,8 @@ public external class EncryptedCalendarItemJs(
 	override val calendarItemTypeId: String?
 
 	override val masterCalendarItemId: String?
+
+	override val patientId: String?
 
 	override val important: Boolean?
 
@@ -244,6 +270,8 @@ public external class EncryptedCalendarItemJs(
 
 	override val meetingTags: Array<EncryptedCalendarItemTagJs>
 
+	override val flowItem: FlowItemJs?
+
 	override val properties: Array<EncryptedPropertyStubJs>
 
 	override val secretForeignKeys: Array<String>
@@ -260,7 +288,11 @@ public external class EncryptedCalendarItemJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

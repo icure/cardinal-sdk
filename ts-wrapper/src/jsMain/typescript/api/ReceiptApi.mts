@@ -1,4 +1,5 @@
 // auto-generated file
+import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {ReceiptDelegateOptions} from '../crypto/entities/ReceiptDelegateOptions.mjs';
 import {ReceiptShareOptions} from '../crypto/entities/ReceiptShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
@@ -33,12 +34,29 @@ export interface ReceiptApi {
 	encryptAndSetReceiptAttachment(receipt: Receipt, blobType: string,
 			attachment: Int8Array): Promise<EncryptedReceipt>;
 
+	/**
+	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 */
 	getEncryptionKeysOf(receipt: Receipt): Promise<Array<HexString>>;
+
+	getSecretIdsOf(receipt: Receipt): Promise<{ [ key: string ]: Array<EntityReferenceInGroup> }>;
 
 	hasWriteAccess(receipt: Receipt): Promise<boolean>;
 
+	/**
+	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 */
 	decryptPatientIdOf(receipt: Receipt): Promise<Array<EntityReferenceInGroup>>;
 
+	/**
+	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 */
 	createDelegationDeAnonymizationMetadata(entity: Receipt, delegates: Array<string>): Promise<void>;
 
 	logReceipt(
@@ -51,6 +69,12 @@ export interface ReceiptApi {
 
 	decrypt(receipt: EncryptedReceipt): Promise<DecryptedReceipt>;
 
+	/**
+	 *
+	 *  Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 *  or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 *  thrown instead.
+	 */
 	tryDecrypt(receipt: EncryptedReceipt): Promise<Receipt>;
 
 	/**
@@ -130,6 +154,17 @@ export interface ReceiptApi {
 
 	setRawReceiptAttachment(receiptId: string, rev: string, blobType: string,
 			attachment: Int8Array): Promise<EncryptedReceipt>;
+
+	/**
+	 *
+	 *  Get all data owners with access to the provided receipt, attempting to identify any unknown anonymous data owners
+	 *  using delegations de-anonymization metadata.
+	 *  See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 *  anonymous data owners and the behaviour of basic apis.
+	 *  @param receipt a receipt
+	 *  @return information on users with access to the provided receipt
+	 */
+	getDataOwnersWithAccessTo(receipt: Receipt): Promise<EntityAccessInformation>;
 
 	shareWith(delegateId: string, receipt: DecryptedReceipt,
 			options?: { options?: ReceiptShareOptions | undefined }): Promise<DecryptedReceipt>;

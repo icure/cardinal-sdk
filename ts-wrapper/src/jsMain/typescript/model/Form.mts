@@ -2,6 +2,8 @@
 import {expectArray, expectMap, expectNumber, expectObject, expectString, extractEntry} from '../internal/JsonDecodeUtils.mjs';
 import {randomUuid} from '../utils/Id.mjs';
 import {CodeStub} from './base/CodeStub.mjs';
+import {CustomisableBuiltinRoot} from './base/CustomisableBuiltinRoot.mjs';
+import {Extendable} from './base/Extendable.mjs';
 import {HasEncryptionMetadata} from './base/HasEncryptionMetadata.mjs';
 import {HasMedicalLocation} from './base/HasMedicalLocation.mjs';
 import {ICureDocument} from './base/ICureDocument.mjs';
@@ -12,13 +14,17 @@ import {SecurityMetadata} from './embed/SecurityMetadata.mjs';
 import {Base64String} from './specializations/Base64String.mjs';
 
 
-export interface Form extends StoredDocument, ICureDocument<string>, HasMedicalLocation, HasEncryptionMetadata, Encryptable {
+export interface Form extends StoredDocument, ICureDocument<string>, HasMedicalLocation, HasEncryptionMetadata, Encryptable, CustomisableBuiltinRoot, Extendable {
+
+	endOfLife: number | undefined;
 
 	openingDate: number | undefined;
 
 	status: string | undefined;
 
 	version: number | undefined;
+
+	logicalUuid: string | undefined;
 
 	descr: string | undefined;
 
@@ -56,9 +62,13 @@ export class DecryptedForm {
 
 	responsible: string | undefined = undefined;
 
+	medicalLocationId: string | undefined = undefined;
+
 	tags: Array<CodeStub> = [];
 
 	codes: Array<CodeStub> = [];
+
+	endOfLife: number | undefined = undefined;
 
 	deletionDate: number | undefined = undefined;
 
@@ -67,6 +77,8 @@ export class DecryptedForm {
 	status: string | undefined = undefined;
 
 	version: number | undefined = undefined;
+
+	logicalUuid: string | undefined = undefined;
 
 	descr: string | undefined = undefined;
 
@@ -96,7 +108,15 @@ export class DecryptedForm {
 
 	securityMetadata: SecurityMetadata | undefined = undefined;
 
+	extensions: Record<string, any> | undefined = undefined;
+
+	customisedTypeId: string | undefined = undefined;
+
+	customisedModelVersion: number | undefined = undefined;
+
 	readonly isEncrypted: false = false;
+
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.DecryptedForm' = 'com.icure.cardinal.sdk.model.DecryptedForm';
 
 	constructor(partial: Partial<DecryptedForm>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== false) throw new Error('partial.isEncrypted must be undefined or false');
@@ -106,12 +126,15 @@ export class DecryptedForm {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
+		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
 		if ('deletionDate' in partial) this.deletionDate = partial.deletionDate;
 		if ('openingDate' in partial) this.openingDate = partial.openingDate;
 		if ('status' in partial) this.status = partial.status;
 		if ('version' in partial) this.version = partial.version;
+		if ('logicalUuid' in partial) this.logicalUuid = partial.logicalUuid;
 		if ('descr' in partial) this.descr = partial.descr;
 		if ('uniqueId' in partial) this.uniqueId = partial.uniqueId;
 		if ('formTemplateId' in partial) this.formTemplateId = partial.formTemplateId;
@@ -126,6 +149,9 @@ export class DecryptedForm {
 		if ('encryptionKeys' in partial && partial.encryptionKeys !== undefined) this.encryptionKeys = partial.encryptionKeys;
 		if ('encryptedSelf' in partial) this.encryptedSelf = partial.encryptedSelf;
 		if ('securityMetadata' in partial) this.securityMetadata = partial.securityMetadata;
+		if ('extensions' in partial) this.extensions = partial.extensions;
+		if ('customisedTypeId' in partial) this.customisedTypeId = partial.customisedTypeId;
+		if ('customisedModelVersion' in partial) this.customisedModelVersion = partial.customisedModelVersion;
 	}
 
 	toJSON(): object {
@@ -136,12 +162,15 @@ export class DecryptedForm {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
+		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
 		if (this.deletionDate != undefined) res['deletionDate'] = this.deletionDate
 		if (this.openingDate != undefined) res['openingDate'] = this.openingDate
 		if (this.status != undefined) res['status'] = this.status
 		if (this.version != undefined) res['version'] = this.version
+		if (this.logicalUuid != undefined) res['logicalUuid'] = this.logicalUuid
 		if (this.descr != undefined) res['descr'] = this.descr
 		if (this.uniqueId != undefined) res['uniqueId'] = this.uniqueId
 		if (this.formTemplateId != undefined) res['formTemplateId'] = this.formTemplateId
@@ -156,7 +185,11 @@ export class DecryptedForm {
 		res['encryptionKeys'] = Object.fromEntries(Object.entries(this.encryptionKeys).map(([k0, v0]) => [k0, v0.map((x1) => x1.toJSON() )]))
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
+		if (this.extensions != undefined) res['extensions'] = this.extensions
+		if (this.customisedTypeId != undefined) res['customisedTypeId'] = this.customisedTypeId
+		if (this.customisedModelVersion != undefined) res['customisedModelVersion'] = this.customisedModelVersion
 		res['isEncrypted'] = false
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.DecryptedForm'
 		return res
 	}
 
@@ -165,6 +198,7 @@ export class DecryptedForm {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== false) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be false. The provided json doesn't represent a DecryptedForm`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.DecryptedForm') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.DecryptedForm". The provided json doesn't represent a DecryptedForm`)
 		const res = new DecryptedForm({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			rev: expectString(extractEntry(jCpy, 'rev', false, path), true, [...path, ".rev"]),
@@ -172,12 +206,15 @@ export class DecryptedForm {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
 			deletionDate: expectNumber(extractEntry(jCpy, 'deletionDate', false, path), true, true, [...path, ".deletionDate"]),
 			openingDate: expectNumber(extractEntry(jCpy, 'openingDate', false, path), true, true, [...path, ".openingDate"]),
 			status: expectString(extractEntry(jCpy, 'status', false, path), true, [...path, ".status"]),
 			version: expectNumber(extractEntry(jCpy, 'version', false, path), true, true, [...path, ".version"]),
+			logicalUuid: expectString(extractEntry(jCpy, 'logicalUuid', false, path), true, [...path, ".logicalUuid"]),
 			descr: expectString(extractEntry(jCpy, 'descr', false, path), true, [...path, ".descr"]),
 			uniqueId: expectString(extractEntry(jCpy, 'uniqueId', false, path), true, [...path, ".uniqueId"]),
 			formTemplateId: expectString(extractEntry(jCpy, 'formTemplateId', false, path), true, [...path, ".formTemplateId"]),
@@ -210,6 +247,9 @@ export class DecryptedForm {
 			),
 			encryptedSelf: expectString(extractEntry(jCpy, 'encryptedSelf', false, path), true, [...path, ".encryptedSelf"]) as Base64String,
 			securityMetadata: expectObject(extractEntry(jCpy, 'securityMetadata', false, path), true, ignoreUnknownKeys, [...path, ".securityMetadata"], SecurityMetadata.fromJSON),
+			extensions: extractEntry(jCpy, 'extensions', false, path),
+			customisedTypeId: expectString(extractEntry(jCpy, 'customisedTypeId', false, path), true, [...path, ".customisedTypeId"]),
+			customisedModelVersion: expectNumber(extractEntry(jCpy, 'customisedModelVersion', false, path), true, true, [...path, ".customisedModelVersion"]),
 		})
 		if (!ignoreUnknownKeys) {
 			const unused = Object.keys(jCpy)
@@ -233,9 +273,13 @@ export class EncryptedForm {
 
 	responsible: string | undefined = undefined;
 
+	medicalLocationId: string | undefined = undefined;
+
 	tags: Array<CodeStub> = [];
 
 	codes: Array<CodeStub> = [];
+
+	endOfLife: number | undefined = undefined;
 
 	deletionDate: number | undefined = undefined;
 
@@ -244,6 +288,8 @@ export class EncryptedForm {
 	status: string | undefined = undefined;
 
 	version: number | undefined = undefined;
+
+	logicalUuid: string | undefined = undefined;
 
 	descr: string | undefined = undefined;
 
@@ -273,7 +319,15 @@ export class EncryptedForm {
 
 	securityMetadata: SecurityMetadata | undefined = undefined;
 
+	extensions: Record<string, any> | undefined = undefined;
+
+	customisedTypeId: string | undefined = undefined;
+
+	customisedModelVersion: number | undefined = undefined;
+
 	readonly isEncrypted: true = true;
+
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.EncryptedForm' = 'com.icure.cardinal.sdk.model.EncryptedForm';
 
 	constructor(partial: Partial<EncryptedForm>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== true) throw new Error('partial.isEncrypted must be undefined or true');
@@ -283,12 +337,15 @@ export class EncryptedForm {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
+		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
 		if ('deletionDate' in partial) this.deletionDate = partial.deletionDate;
 		if ('openingDate' in partial) this.openingDate = partial.openingDate;
 		if ('status' in partial) this.status = partial.status;
 		if ('version' in partial) this.version = partial.version;
+		if ('logicalUuid' in partial) this.logicalUuid = partial.logicalUuid;
 		if ('descr' in partial) this.descr = partial.descr;
 		if ('uniqueId' in partial) this.uniqueId = partial.uniqueId;
 		if ('formTemplateId' in partial) this.formTemplateId = partial.formTemplateId;
@@ -303,6 +360,9 @@ export class EncryptedForm {
 		if ('encryptionKeys' in partial && partial.encryptionKeys !== undefined) this.encryptionKeys = partial.encryptionKeys;
 		if ('encryptedSelf' in partial) this.encryptedSelf = partial.encryptedSelf;
 		if ('securityMetadata' in partial) this.securityMetadata = partial.securityMetadata;
+		if ('extensions' in partial) this.extensions = partial.extensions;
+		if ('customisedTypeId' in partial) this.customisedTypeId = partial.customisedTypeId;
+		if ('customisedModelVersion' in partial) this.customisedModelVersion = partial.customisedModelVersion;
 	}
 
 	toJSON(): object {
@@ -313,12 +373,15 @@ export class EncryptedForm {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
+		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
 		if (this.deletionDate != undefined) res['deletionDate'] = this.deletionDate
 		if (this.openingDate != undefined) res['openingDate'] = this.openingDate
 		if (this.status != undefined) res['status'] = this.status
 		if (this.version != undefined) res['version'] = this.version
+		if (this.logicalUuid != undefined) res['logicalUuid'] = this.logicalUuid
 		if (this.descr != undefined) res['descr'] = this.descr
 		if (this.uniqueId != undefined) res['uniqueId'] = this.uniqueId
 		if (this.formTemplateId != undefined) res['formTemplateId'] = this.formTemplateId
@@ -333,7 +396,11 @@ export class EncryptedForm {
 		res['encryptionKeys'] = Object.fromEntries(Object.entries(this.encryptionKeys).map(([k0, v0]) => [k0, v0.map((x1) => x1.toJSON() )]))
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
+		if (this.extensions != undefined) res['extensions'] = this.extensions
+		if (this.customisedTypeId != undefined) res['customisedTypeId'] = this.customisedTypeId
+		if (this.customisedModelVersion != undefined) res['customisedModelVersion'] = this.customisedModelVersion
 		res['isEncrypted'] = true
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.EncryptedForm'
 		return res
 	}
 
@@ -342,6 +409,7 @@ export class EncryptedForm {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== true) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be true. The provided json doesn't represent a EncryptedForm`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.EncryptedForm') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.EncryptedForm". The provided json doesn't represent a EncryptedForm`)
 		const res = new EncryptedForm({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			rev: expectString(extractEntry(jCpy, 'rev', false, path), true, [...path, ".rev"]),
@@ -349,12 +417,15 @@ export class EncryptedForm {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
 			deletionDate: expectNumber(extractEntry(jCpy, 'deletionDate', false, path), true, true, [...path, ".deletionDate"]),
 			openingDate: expectNumber(extractEntry(jCpy, 'openingDate', false, path), true, true, [...path, ".openingDate"]),
 			status: expectString(extractEntry(jCpy, 'status', false, path), true, [...path, ".status"]),
 			version: expectNumber(extractEntry(jCpy, 'version', false, path), true, true, [...path, ".version"]),
+			logicalUuid: expectString(extractEntry(jCpy, 'logicalUuid', false, path), true, [...path, ".logicalUuid"]),
 			descr: expectString(extractEntry(jCpy, 'descr', false, path), true, [...path, ".descr"]),
 			uniqueId: expectString(extractEntry(jCpy, 'uniqueId', false, path), true, [...path, ".uniqueId"]),
 			formTemplateId: expectString(extractEntry(jCpy, 'formTemplateId', false, path), true, [...path, ".formTemplateId"]),
@@ -387,6 +458,9 @@ export class EncryptedForm {
 			),
 			encryptedSelf: expectString(extractEntry(jCpy, 'encryptedSelf', false, path), true, [...path, ".encryptedSelf"]) as Base64String,
 			securityMetadata: expectObject(extractEntry(jCpy, 'securityMetadata', false, path), true, ignoreUnknownKeys, [...path, ".securityMetadata"], SecurityMetadata.fromJSON),
+			extensions: extractEntry(jCpy, 'extensions', false, path),
+			customisedTypeId: expectString(extractEntry(jCpy, 'customisedTypeId', false, path), true, [...path, ".customisedTypeId"]),
+			customisedModelVersion: expectNumber(extractEntry(jCpy, 'customisedModelVersion', false, path), true, true, [...path, ".customisedModelVersion"]),
 		})
 		if (!ignoreUnknownKeys) {
 			const unused = Object.keys(jCpy)

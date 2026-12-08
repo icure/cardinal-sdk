@@ -3,6 +3,7 @@ package com.icure.cardinal.sdk.api
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.ContactDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.ContactShareOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.exceptions.RevisionConflictException
 import com.icure.cardinal.sdk.filters.BaseFilterOptions
@@ -119,6 +120,27 @@ interface ContactBasicFlavourlessApi {
 	 * @return the occurrences for codes of type [codeType] in services.
 	 */
 	suspend fun getServiceCodesOccurrences(codeType: String, minOccurrences: Long): List<LabelledOccurence>
+
+	/**
+	 * Get all data owners with access to the provided contact, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param contact a contact
+	 * @return information on users with access to the provided contact
+	 */
+	suspend fun getDataOwnersWithAccessTo(contact: Contact): EntityAccessInformation
+
+	/**
+	 * Get all data owners with access to the provided service, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata. Services share the security metadata of the contact containing them,
+	 * so this reflects the access to that contact.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param service a service
+	 * @return information on users with access to the provided service
+	 */
+	suspend fun getDataOwnersWithAccessToService(service: Service): EntityAccessInformation
 }
 
 interface ContactBasicFlavourlessInGroupApi {
@@ -166,6 +188,16 @@ interface ContactBasicFlavourlessInGroupApi {
 	 */
 	suspend fun purgeContacts(contacts: List<GroupScoped<Contact>>): List<GroupScoped<StoredDocumentIdentifier>> =
 		purgeContactsByIds(contacts.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * In-group version of [ContactBasicFlavourlessApi.getDataOwnersWithAccessTo].
+	 */
+	suspend fun getDataOwnersWithAccessTo(contact: GroupScoped<Contact>): EntityAccessInformation
+
+	/**
+	 * In-group version of [ContactBasicFlavourlessApi.getDataOwnersWithAccessToService].
+	 */
+	suspend fun getDataOwnersWithAccessToService(service: GroupScoped<Service>): EntityAccessInformation
 }
 
 /* This interface includes the API calls can be used on decrypted items if encryption keys are available *or* encrypted items if no encryption keys are available */
@@ -568,10 +600,20 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 	 * of the access log the method will return an empty set.
 	 * Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 * versions of iCure where this was not a guarantee.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param contact a contact
 	 * @return the encryption keys extracted from the provided contact.
 	 */
 	suspend fun getEncryptionKeysOf(contact: Contact): Set<HexString>
+
+	/**
+	 * Get all the secret ids that the current data owner can access from the provided contact.
+	 * @param contact a contact
+	 * @return a map where the keys are the secret ids of the contact and the value is a set of references
+	 * ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	suspend fun getSecretIdsOf(contact: Contact): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * Specifies if the current user has write access to a contact through delegations.
@@ -588,6 +630,8 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 	 * Attempts to extract the patient id linked to a contact.
 	 * Note: contacts usually should be linked with only one patient, but this method returns a set for compatibility
 	 * with older versions of iCure
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param contact a contact
 	 * @return the id of the patient linked to the contact, or empty if the current user can't access any patient id
 	 * of the contact.
@@ -600,6 +644,8 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 	 * with older versions of iCure
 	 * It is to be noted that only services returned by getServices, or filterServices method will have the metadata necessary
 	 * to deduce the patient id. In the case of services obtained directly from the Contact, you should use decryptPatientIdOf(Contact) instead.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param service a service returned by getServices, or filterServices method.
 	 * @return the id of the patient linked to the service, or empty if the current user can't access any patient id
 	 * of the service.
@@ -634,6 +680,9 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 	 * delegator-delegate pair, you will not be able to see if P has access to a contact that was created by H and
 	 * shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
+	 *
 	 * @param entity a contact
 	 * @param delegates a set of data owner ids
 	 */
@@ -641,6 +690,11 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 
 	suspend fun decrypt(contact: EncryptedContact): DecryptedContact
 
+	/**
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
+	 */
 	suspend fun tryDecrypt(contact: EncryptedContact): Contact
 
 	/**
@@ -659,12 +713,28 @@ interface ContactApi : ContactBasicFlavourlessApi, ContactFlavouredApi<Decrypted
 	 * Note: you should use this function only when you retrieve [Service]s as single entity. If you are retrieving them as part of a
 	 * [Contact], use [tryDecrypt] instead.
 	 *
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
+	 *
 	 * @param service the [EncryptedService] to decrypt.
 	 * @return the [DecryptedService] if the decryption was successful, the original [service] otherwise.
 	 */
 	suspend fun tryDecryptService(service: EncryptedService): Service
 
 	val encrypted: ContactFlavouredApi<EncryptedContact, EncryptedService>
+	/**
+	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
+	 */
 	val tryAndRecover: ContactFlavouredApi<Contact, Service>
 	/**
 	 * Gives access to methods of the api that allow to use entities or work with data owners in groups other than the
@@ -721,6 +791,15 @@ interface ContactInGroupApi : ContactBasicFlavourlessInGroupApi, ContactFlavoure
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: ContactFlavouredInGroupApi<Contact, Service>
 
@@ -761,6 +840,11 @@ interface ContactInGroupApi : ContactBasicFlavourlessInGroupApi, ContactFlavoure
 	 * In-group version of [ContactApi.getEncryptionKeysOf]
 	 */
 	suspend fun getEncryptionKeysOf(contact: GroupScoped<Contact>): Set<HexString>
+
+	/**
+	 * In-group version of [ContactApi.getSecretIdsOf]
+	 */
+	suspend fun getSecretIdsOf(contact: GroupScoped<Contact>): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * In-group version of [ContactApi.hasWriteAccess]

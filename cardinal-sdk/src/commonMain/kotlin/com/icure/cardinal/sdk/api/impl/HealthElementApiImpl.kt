@@ -17,6 +17,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.HealthElementDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.HealthElementShareOptions
 import com.icure.cardinal.sdk.crypto.entities.asIcureStub
@@ -62,6 +63,7 @@ import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.subscription.WebSocketSubscription
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -81,7 +83,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedHealthElement, DecryptedHealthElement> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.HealthElement,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 	encryptors = config.encryptors.healthElement,
 	getRootModelVersion = EncryptedHealthElement::customisedModelVersion,
 )
@@ -91,7 +93,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedHealthElement, HealthElement> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.HealthElement,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 	encryptors = config.encryptors.healthElement,
 	getRootModelVersion = EncryptedHealthElement::customisedModelVersion,
 )
@@ -343,7 +345,7 @@ private abstract class AbstractHealthElementFlavouredApi<E : HealthElement>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId,
 			healthElement,
-			EntityWithEncryptionMetadataTypeName.HealthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			delegates,
 			true,
 			{ doGetHealthElement(entityGroupId, it) ?: throw NotFoundException("HealthElement $it not found") },
@@ -432,7 +434,8 @@ private class HealthElementFlavouredInGroupApiImpl<E : HealthElement>(
 
 @InternalIcureApi
 private abstract class AbstractHealthElementBasicFlavourless(
-	protected val rawApi: RawHealthElementApi
+	protected val rawApi: RawHealthElementApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteHealthElement(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -467,10 +470,20 @@ private abstract class AbstractHealthElementBasicFlavourless(
 				rawApi.purgeHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, healthElement: HealthElement): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			healthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
+		)
 }
 
 @InternalIcureApi
-private class HealthElementBasicFlavourlessApiImpl(rawApi: RawHealthElementApi) : AbstractHealthElementBasicFlavourless(rawApi), HealthElementBasicFlavourlessApi {
+private class HealthElementBasicFlavourlessApiImpl(
+	rawApi: RawHealthElementApi,
+	config: BasicApiConfiguration
+) : AbstractHealthElementBasicFlavourless(rawApi, config), HealthElementBasicFlavourlessApi {
 
 	override suspend fun deleteHealthElementById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteHealthElement(groupId = null, entityId, rev)
@@ -484,10 +497,16 @@ private class HealthElementBasicFlavourlessApiImpl(rawApi: RawHealthElementApi) 
 
 	override suspend fun purgeHealthElementsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeHealthElements(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(healthElement: HealthElement): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, healthElement = healthElement)
 }
 
 @InternalIcureApi
-private class HealthElementBasicFlavourlessInGroupApiImpl(rawApi: RawHealthElementApi) : AbstractHealthElementBasicFlavourless(rawApi), HealthElementBasicFlavourlessInGroupApi {
+private class HealthElementBasicFlavourlessInGroupApiImpl(
+	rawApi: RawHealthElementApi,
+	config: BasicApiConfiguration
+) : AbstractHealthElementBasicFlavourless(rawApi, config), HealthElementBasicFlavourlessInGroupApi {
 	override suspend fun deleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteHealthElement(groupId, it.id, it.rev)
@@ -506,6 +525,9 @@ private class HealthElementBasicFlavourlessInGroupApiImpl(rawApi: RawHealthEleme
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeHealthElements(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(healthElement: GroupScoped<HealthElement>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = healthElement.groupId, healthElement = healthElement.entity)
 }
 
 @InternalIcureApi
@@ -534,14 +556,14 @@ private class HealthElementApiImpl(
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedHealthElement, HealthElement>,
 ) : HealthElementApi,
 	HealthElementFlavouredApi<DecryptedHealthElement> by HealthElementFlavouredApiImpl(rawApi, config, decryptedFlavour),
-	HealthElementBasicFlavourlessApi by HealthElementBasicFlavourlessApiImpl(rawApi) {
+	HealthElementBasicFlavourlessApi by HealthElementBasicFlavourlessApiImpl(rawApi, config) {
 
 	override val encrypted: HealthElementFlavouredApi<EncryptedHealthElement> = HealthElementFlavouredApiImpl(rawApi, config, encryptedFlavour)
 	override val tryAndRecover: HealthElementFlavouredApi<HealthElement> = HealthElementFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 
 	override val inGroup: HealthElementInGroupApi = object : HealthElementInGroupApi,
 		HealthElementFlavouredInGroupApi<DecryptedHealthElement> by HealthElementFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour),
-		HealthElementBasicFlavourlessInGroupApi by HealthElementBasicFlavourlessInGroupApiImpl(rawApi) {
+		HealthElementBasicFlavourlessInGroupApi by HealthElementBasicFlavourlessInGroupApiImpl(rawApi, config) {
 		override val encrypted: HealthElementFlavouredInGroupApi<EncryptedHealthElement> =
 			HealthElementFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
 		override val tryAndRecover: HealthElementFlavouredInGroupApi<HealthElement> =
@@ -621,11 +643,14 @@ private class HealthElementApiImpl(
 		override suspend fun getEncryptionKeysOf(healthElement: GroupScoped<HealthElement>): Set<HexString> =
 			doGetEncryptionKeysOf(healthElement.groupId, healthElement.entity)
 
+		override suspend fun getSecretIdsOf(healthElement: GroupScoped<HealthElement>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(healthElement.groupId, healthElement.entity)
+
 		override suspend fun hasWriteAccess(healthElement: GroupScoped<HealthElement>): Boolean =
 			doHasWriteAccess(healthElement.groupId, healthElement.entity)
 
 		override suspend fun decryptPatientIdOf(healthElement: GroupScoped<HealthElement>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(healthElement.groupId, healthElement.entity).mapNullGroupTo(healthElement.groupId)
+			doDecryptPatientIdOf(healthElement.groupId, healthElement.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<HealthElement>,
@@ -713,15 +738,15 @@ private class HealthElementApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.HealthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			owningEntityDetails = patient.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					patientGroup,
 					patient.id,
 					config.crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -739,15 +764,25 @@ private class HealthElementApiImpl(
 		config.crypto.entity.encryptionKeysOf(
 			groupId,
 			healthElement,
-			EntityWithEncryptionMetadataTypeName.HealthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			null
 		)
+
+	override suspend fun getSecretIdsOf(healthElement: HealthElement): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, healthElement)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, healthElement: HealthElement): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(healthElement), EntityWithEncryptionMetadataTypeName.Builtin.HealthElement).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single health element"
+		}
 
 	override suspend fun hasWriteAccess(healthElement: HealthElement): Boolean =
 		doHasWriteAccess(null, healthElement)
 
 	private suspend fun doHasWriteAccess(groupId: String?, healthElement: HealthElement): Boolean =
-		config.crypto.entity.hasWriteAccess(groupId, healthElement, EntityWithEncryptionMetadataTypeName.HealthElement)
+		config.crypto.entity.hasWriteAccess(groupId, healthElement, EntityWithEncryptionMetadataTypeName.Builtin.HealthElement)
 
 	override suspend fun decryptPatientIdOf(healthElement: HealthElement): Set<EntityReferenceInGroup> =
 		doDecryptPatientIdOf(null, healthElement)
@@ -756,7 +791,7 @@ private class HealthElementApiImpl(
 		config.crypto.entity.owningEntityIdsOf(
 			groupId,
 			healthElement,
-			EntityWithEncryptionMetadataTypeName.HealthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			null
 		).mapTo(mutableSetOf()) { config.crypto.entity.parseReference(groupId, it) }
 
@@ -767,7 +802,7 @@ private class HealthElementApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			groupId,
 			entity,
-			EntityWithEncryptionMetadataTypeName.HealthElement,
+			EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			delegates
 		)
 	}
@@ -790,7 +825,7 @@ private class HealthElementApiImpl(
 		val stubs = rawApi.listHealthElementsDelegationsStubById(healthElementIds = ListOfIds(distinctIds.toList())).successBody()
 		val result = config.crypto.entity.simpleBulkShareOrUpdateEncryptedEntityMetadataNoEntities(
 			entities = stubs,
-			entitiesType = EntityWithEncryptionMetadataTypeName.HealthElement,
+			entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.HealthElement,
 			delegates = normalizedDelegates,
 			autoRetry = true,
 			getUpdatedEntity = { rawApi.getHealthElement(healthElementId = it).successBody().asIcureStub() },
@@ -860,10 +895,10 @@ private class HealthElementBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedHealthElement, EncryptedHealthElement>,
 ) : HealthElementBasicApi,
 	HealthElementBasicFlavouredApi<EncryptedHealthElement> by HealthElementBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	HealthElementBasicFlavourlessApi by HealthElementBasicFlavourlessApiImpl(rawApi) {
+	HealthElementBasicFlavourlessApi by HealthElementBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: HealthElementBasicInGroupApi = object : HealthElementBasicInGroupApi,
 		HealthElementBasicFlavouredInGroupApi<EncryptedHealthElement> by HealthElementBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour),
-		HealthElementBasicFlavourlessInGroupApi by HealthElementBasicFlavourlessInGroupApiImpl(rawApi) {
+		HealthElementBasicFlavourlessInGroupApi by HealthElementBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override suspend fun matchHealthElementsBy(groupId: String, filter: BaseFilterOptions<HealthElement>): List<String> =
 			rawApi.doMatchHealthElementsBy(config = config, groupId = groupId, filter = filter)

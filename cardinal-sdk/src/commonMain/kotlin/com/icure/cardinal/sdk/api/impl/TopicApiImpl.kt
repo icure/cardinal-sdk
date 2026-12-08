@@ -15,6 +15,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.crypto.entities.TopicDelegateOptions
@@ -61,6 +62,7 @@ import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.subscription.WebSocketSubscription
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -80,7 +82,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedTopic, DecryptedTopic> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Topic,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 	encryptors = config.encryptors.topic,
 	getRootModelVersion = EncryptedTopic::customisedModelVersion,
 )
@@ -90,7 +92,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedTopic, Topic> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Topic,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 	encryptors = config.encryptors.topic,
 	getRootModelVersion = EncryptedTopic::customisedModelVersion,
 )
@@ -349,7 +351,7 @@ private abstract class AbstractTopicFlavouredApi<E : Topic>(
 	): E  = config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 		entityGroupId = entityGroupId,
 		entity = topic,
-		entityType = EntityWithEncryptionMetadataTypeName.Topic,
+		entityType = EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 		delegates,
 		autoRetry = true,
 		getUpdatedEntity = { doGetTopic(entityGroupId, it) ?: throw NotFoundException("Topic $it not found") },
@@ -436,7 +438,8 @@ private class TopicFlavouredInGroupApiImpl<E : Topic>(
 
 @InternalIcureApi
 private abstract class AbstractTopicBasicFlavourless(
-	protected val rawApi: RawTopicApi
+	protected val rawApi: RawTopicApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteTopic(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -471,10 +474,20 @@ private abstract class AbstractTopicBasicFlavourless(
 				rawApi.purgeTopicsInGroup(groupId = groupId, topicIds = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, topic: Topic): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			topic,
+			EntityWithEncryptionMetadataTypeName.Builtin.Topic,
+		)
 }
 
 @InternalIcureApi
-private class TopicBasicFlavourlessApiImpl(rawApi: RawTopicApi) : AbstractTopicBasicFlavourless(rawApi), TopicBasicFlavourlessApi {
+private class TopicBasicFlavourlessApiImpl(
+	rawApi: RawTopicApi,
+	config: BasicApiConfiguration
+) : AbstractTopicBasicFlavourless(rawApi, config), TopicBasicFlavourlessApi {
 
 	override suspend fun deleteTopicById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteTopic(groupId = null, entityId, rev)
@@ -488,10 +501,16 @@ private class TopicBasicFlavourlessApiImpl(rawApi: RawTopicApi) : AbstractTopicB
 
 	override suspend fun purgeTopicsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeTopics(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(topic: Topic): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, topic = topic)
 }
 
 @InternalIcureApi
-private class TopicBasicFlavourlessInGroupApiImpl(rawApi: RawTopicApi) : AbstractTopicBasicFlavourless(rawApi), TopicBasicFlavourlessInGroupApi {
+private class TopicBasicFlavourlessInGroupApiImpl(
+	rawApi: RawTopicApi,
+	config: BasicApiConfiguration
+) : AbstractTopicBasicFlavourless(rawApi, config), TopicBasicFlavourlessInGroupApi {
 	override suspend fun deleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteTopic(groupId, it.id, it.rev)
@@ -510,6 +529,9 @@ private class TopicBasicFlavourlessInGroupApiImpl(rawApi: RawTopicApi) : Abstrac
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeTopics(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(topic: GroupScoped<Topic>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = topic.groupId, topic = topic.entity)
 }
 
 @InternalIcureApi
@@ -538,12 +560,12 @@ private class TopicApiImpl(
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedTopic, Topic>,
 ) : TopicApi,
 	TopicFlavouredApi<DecryptedTopic> by TopicFlavouredApiImpl(rawApi, config, decryptedFlavour),
-	TopicBasicFlavourlessApi by TopicBasicFlavourlessApiImpl(rawApi) {
+	TopicBasicFlavourlessApi by TopicBasicFlavourlessApiImpl(rawApi, config) {
 	override val encrypted: TopicFlavouredApi<EncryptedTopic> = TopicFlavouredApiImpl(rawApi, config, encryptedFlavour)
 	override val tryAndRecover: TopicFlavouredApi<Topic> = TopicFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 	override val inGroup: TopicInGroupApi = object : TopicInGroupApi,
 		TopicFlavouredInGroupApi<DecryptedTopic> by TopicFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour),
-		TopicBasicFlavourlessInGroupApi by TopicBasicFlavourlessInGroupApiImpl(rawApi) {
+		TopicBasicFlavourlessInGroupApi by TopicBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override val encrypted: TopicFlavouredInGroupApi<EncryptedTopic> = TopicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
 		override val tryAndRecover: TopicFlavouredInGroupApi<Topic> = TopicFlavouredInGroupApiImpl(rawApi, config, tryAndRecoverFlavour)
@@ -599,6 +621,9 @@ private class TopicApiImpl(
 
 		override suspend fun getEncryptionKeysOf(topic: GroupScoped<Topic>): Set<HexString> =
 			doGetEncryptionKeysOf(groupId = topic.groupId, entity = topic.entity)
+
+		override suspend fun getSecretIdsOf(topic: GroupScoped<Topic>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(topic.groupId, topic.entity)
 
 		override suspend fun hasWriteAccess(topic: GroupScoped<Topic>): Boolean  =
 			doHasWriteAccess(groupId = topic.groupId, entity = topic.entity)
@@ -714,7 +739,7 @@ private class TopicApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.Topic,
+			EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 			patient?.let {
 				OwningEntityDetails(
 					patientGroupId,
@@ -722,7 +747,7 @@ private class TopicApiImpl(
 					config.crypto.entity.resolveSecretIdOption(
 						patientGroupId,
 						it,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -737,13 +762,23 @@ private class TopicApiImpl(
 		doGetEncryptionKeysOf(groupId = null, entity = topic)
 
 	private suspend fun doGetEncryptionKeysOf(groupId: String?, entity: Topic): Set<HexString> =
-		config.crypto.entity.encryptionKeysOf(groupId, entity, EntityWithEncryptionMetadataTypeName.Topic, null)
+		config.crypto.entity.encryptionKeysOf(groupId, entity, EntityWithEncryptionMetadataTypeName.Builtin.Topic, null)
+
+	override suspend fun getSecretIdsOf(topic: Topic): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, topic)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, topic: Topic): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(topic), EntityWithEncryptionMetadataTypeName.Builtin.Topic).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single topic"
+		}
 
 	override suspend fun hasWriteAccess(topic: Topic): Boolean =
 		doHasWriteAccess(groupId = null, entity = topic)
 
 	private suspend fun doHasWriteAccess(groupId: String?, entity: Topic): Boolean =
-		config.crypto.entity.hasWriteAccess(groupId, entity, EntityWithEncryptionMetadataTypeName.Topic)
+		config.crypto.entity.hasWriteAccess(groupId, entity, EntityWithEncryptionMetadataTypeName.Builtin.Topic)
 
 	override suspend fun decryptPatientIdOf(topic: Topic): Set<EntityReferenceInGroup> =
 		doDecryptPatientIdOf(groupId = null, topic = topic)
@@ -752,7 +787,7 @@ private class TopicApiImpl(
 		config.crypto.entity.owningEntityIdsOf(
 			entityGroupId = groupId,
 			entity = topic,
-			entityType = EntityWithEncryptionMetadataTypeName.Topic,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 			dataOwnerId = null
 		).mapTo(mutableSetOf()) { config.crypto.entity.parseReference(groupId, it) }
 
@@ -765,7 +800,7 @@ private class TopicApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			groupId,
 			entity,
-			EntityWithEncryptionMetadataTypeName.Topic,
+			EntityWithEncryptionMetadataTypeName.Builtin.Topic,
 			delegates
 		)
 	}
@@ -833,10 +868,10 @@ private class TopicBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedTopic, EncryptedTopic>,
 ) : TopicBasicApi,
 	TopicBasicFlavouredApi<EncryptedTopic> by TopicBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	TopicBasicFlavourlessApi by TopicBasicFlavourlessApiImpl(rawApi) {
+	TopicBasicFlavourlessApi by TopicBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: TopicBasicInGroupApi = object : TopicBasicInGroupApi,
 		TopicBasicFlavouredInGroupApi<EncryptedTopic> by TopicBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour),
-		TopicBasicFlavourlessInGroupApi by TopicBasicFlavourlessInGroupApiImpl(rawApi) {
+		TopicBasicFlavourlessInGroupApi by TopicBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override suspend fun matchTopicsBy(groupId: String, filter: BaseFilterOptions<Topic>): List<String> =
 			rawApi.doMatchTopicsBy(config = config, groupId = groupId, filter = filter)

@@ -16,6 +16,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.FormShareOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.FormDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
@@ -56,6 +57,7 @@ import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -75,9 +77,9 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedForm, DecryptedForm> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Form,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 	encryptors = config.encryptors.form,
-	getRootModelVersion = { null },
+	getRootModelVersion = EncryptedForm::customisedModelVersion,
 )
 
 @InternalIcureApi
@@ -85,9 +87,9 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedForm, Form> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Form,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 	encryptors = config.encryptors.form,
-	getRootModelVersion = { null },
+	getRootModelVersion = EncryptedForm::customisedModelVersion,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -308,7 +310,7 @@ private abstract class AbstractFormFlavouredApi<E : Form>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			groupId,
 			form,
-			EntityWithEncryptionMetadataTypeName.Form,
+			EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			delegates,
 			true,
 			{ doGetForm(groupId, it) ?: throw NotFoundException("Form $it not found") },
@@ -546,6 +548,13 @@ private abstract class AbstractFormBasicFlavourless(
 		} else {
 			rawApi.matchFormTemplatesInGroupBy(groupId = groupId, filter = mapFormTemplateFilterOptions(filter, config, groupId))
 		}.successBody()
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, form: Form): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			form,
+			EntityWithEncryptionMetadataTypeName.Builtin.Form,
+		)
 }
 
 @InternalIcureApi
@@ -618,6 +627,8 @@ private class FormBasicFlavourlessApiImpl(
 	override suspend fun matchFormTemplateBy(filter: BaseFilterOptions<FormTemplate>): List<String> =
 		doMatchFormTemplatesBy(groupId = null, filter = filter)
 
+	override suspend fun getDataOwnersWithAccessTo(form: Form): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, form = form)
 }
 
 @InternalIcureApi
@@ -706,6 +717,9 @@ private class FormBasicFlavourlessInGroupApiImpl(
 
 	override suspend fun matchFormTemplateBy(groupId: String, filter: BaseFilterOptions<FormTemplate>): List<String> =
 		doMatchFormTemplatesBy(groupId, filter)
+
+	override suspend fun getDataOwnersWithAccessTo(form: GroupScoped<Form>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = form.groupId, form = form.entity)
 }
 
 @InternalIcureApi
@@ -809,7 +823,7 @@ private class FormApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(form: GroupScoped<Form>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(form.groupId, form.entity).mapNullGroupTo(form.groupId)
+			doDecryptPatientIdOf(form.groupId, form.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Form>,
@@ -819,6 +833,9 @@ private class FormApiImpl(
 
 		override suspend fun getEncryptionKeysOf(form: GroupScoped<Form>): Set<HexString> =
 			doGetEncryptionKeysOf(form.groupId, form.entity)
+
+		override suspend fun getSecretIdsOf(form: GroupScoped<Form>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(form.groupId, form.entity)
 
 		override suspend fun hasWriteAccess(form: GroupScoped<Form>): Boolean =
 			doHasWriteAccess(form.groupId, form.entity)
@@ -909,15 +926,15 @@ private class FormApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			entityType = EntityWithEncryptionMetadataTypeName.Form,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			owningEntityDetails = patientInGroup?.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					groupId = patientGroup,
 					id = patient.id,
 					secretIds = crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -933,14 +950,24 @@ private class FormApiImpl(
 		config.crypto.entity.encryptionKeysOf(
 			entityGroupId = groupId,
 			entity = form,
-			entityType = EntityWithEncryptionMetadataTypeName.Form,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			dataOwnerId = null
 		)
+
+	override suspend fun getSecretIdsOf(form: Form): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, form)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, form: Form): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(form), EntityWithEncryptionMetadataTypeName.Builtin.Form).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single form"
+		}
 
 	override suspend fun hasWriteAccess(form: Form): Boolean = doHasWriteAccess(groupId = null, form = form)
 
 	private suspend fun doHasWriteAccess(groupId: String?, form: Form): Boolean =
-		config.crypto.entity.hasWriteAccess(entityGroupId = groupId, entity = form, entityType =  EntityWithEncryptionMetadataTypeName.Form)
+		config.crypto.entity.hasWriteAccess(entityGroupId = groupId, entity = form, entityType =  EntityWithEncryptionMetadataTypeName.Builtin.Form)
 
 	override suspend fun decryptPatientIdOf(form: Form): Set<EntityReferenceInGroup> = doDecryptPatientIdOf(groupId = null, form = form)
 
@@ -948,7 +975,7 @@ private class FormApiImpl(
 		config.crypto.entity.owningEntityIdsOf(
 			entityGroupId = groupId,
 			entity = form,
-			entityType = EntityWithEncryptionMetadataTypeName.Form,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			dataOwnerId = null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -962,7 +989,7 @@ private class FormApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			entityGroupId = groupId,
 			entity = entity,
-			entityType = EntityWithEncryptionMetadataTypeName.Form,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			shareWithDataOwners = delegates
 		)
 	}
@@ -1012,7 +1039,7 @@ private class FormApiImpl(
 		val stubs = rawApi.findFormsDelegationsStubsByIds(formIds = ListOfIds(distinctIds.toList())).successBody()
 		val result = config.crypto.entity.simpleBulkShareOrUpdateEncryptedEntityMetadataNoEntities(
 			entities = stubs,
-			entitiesType = EntityWithEncryptionMetadataTypeName.Form,
+			entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.Form,
 			delegates = normalizedDelegates,
 			autoRetry = true,
 			getUpdatedEntity = { rawApi.getForm(formId = it).successBody().asIcureStub() },

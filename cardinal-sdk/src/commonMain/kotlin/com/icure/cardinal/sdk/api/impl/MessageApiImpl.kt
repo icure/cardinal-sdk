@@ -15,6 +15,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.MessageDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.MessageShareOptions
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
@@ -79,7 +80,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedMessage, DecryptedMessage> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Message,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Message,
 	encryptors = config.encryptors.message,
 	getRootModelVersion = EncryptedMessage::customisedModelVersion,
 )
@@ -89,7 +90,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedMessage, Message> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Message,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Message,
 	encryptors = config.encryptors.message,
 	getRootModelVersion = EncryptedMessage::customisedModelVersion,
 )
@@ -359,7 +360,7 @@ private abstract class AbstractMessageFlavouredApi<E : Message>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId,
 			message,
-			EntityWithEncryptionMetadataTypeName.Message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
 			delegates,
 			true,
 			{ doGetMessage(entityGroupId, it) ?: throw NotFoundException("Message $it not found") },
@@ -450,7 +451,8 @@ private class MessageFlavouredInGroupApiImpl<E : Message>(
 
 @InternalIcureApi
 private abstract class AbstractMessageBasicFlavourless(
-	protected val rawApi: RawMessageApi
+	protected val rawApi: RawMessageApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteMessage(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -485,10 +487,20 @@ private abstract class AbstractMessageBasicFlavourless(
 				rawApi.purgeMessagesInGroup(groupId = groupId, messageIds = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, message: Message): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
+		)
 }
 
 @InternalIcureApi
-private class MessageBasicFlavourlessApiImpl(rawApi: RawMessageApi) : AbstractMessageBasicFlavourless(rawApi), MessageBasicFlavourlessApi {
+private class MessageBasicFlavourlessApiImpl(
+	rawApi: RawMessageApi,
+	config: BasicApiConfiguration
+) : AbstractMessageBasicFlavourless(rawApi, config), MessageBasicFlavourlessApi {
 
 	override suspend fun deleteMessageById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteMessage(groupId = null, entityId, rev)
@@ -502,10 +514,16 @@ private class MessageBasicFlavourlessApiImpl(rawApi: RawMessageApi) : AbstractMe
 
 	override suspend fun purgeMessagesByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeMessages(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(message: Message): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, message = message)
 }
 
 @InternalIcureApi
-private class MessageBasicFlavourlessInGroupApiImpl(rawApi: RawMessageApi) : AbstractMessageBasicFlavourless(rawApi), MessageBasicFlavourlessInGroupApi {
+private class MessageBasicFlavourlessInGroupApiImpl(
+	rawApi: RawMessageApi,
+	config: BasicApiConfiguration
+) : AbstractMessageBasicFlavourless(rawApi, config), MessageBasicFlavourlessInGroupApi {
 	override suspend fun deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteMessage(groupId, it.id, it.rev)
@@ -524,6 +542,9 @@ private class MessageBasicFlavourlessInGroupApiImpl(rawApi: RawMessageApi) : Abs
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeMessages(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(message: GroupScoped<Message>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = message.groupId, message = message.entity)
 }
 
 @InternalIcureApi
@@ -552,14 +573,14 @@ private class MessageApiImpl(
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedMessage, Message>,
 ) : MessageApi,
 	MessageFlavouredApi<DecryptedMessage> by MessageFlavouredApiImpl(rawApi, config, decryptedFlavour),
-	MessageBasicFlavourlessApi by MessageBasicFlavourlessApiImpl(rawApi) {
+	MessageBasicFlavourlessApi by MessageBasicFlavourlessApiImpl(rawApi, config) {
 
 	override val encrypted: MessageFlavouredApi<EncryptedMessage> = MessageFlavouredApiImpl(rawApi, config, encryptedFlavour)
 	override val tryAndRecover: MessageFlavouredApi<Message> = MessageFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 
 	override val inGroup: MessageInGroupApi = object : MessageInGroupApi,
 		MessageFlavouredInGroupApi<DecryptedMessage> by MessageFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour),
-		MessageBasicFlavourlessInGroupApi by MessageBasicFlavourlessInGroupApiImpl(rawApi) {
+		MessageBasicFlavourlessInGroupApi by MessageBasicFlavourlessInGroupApiImpl(rawApi, config) {
 		override val encrypted: MessageFlavouredInGroupApi<EncryptedMessage> =
 			MessageFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
 		override val tryAndRecover: MessageFlavouredInGroupApi<Message> =
@@ -634,11 +655,14 @@ private class MessageApiImpl(
 		override suspend fun getEncryptionKeysOf(message: GroupScoped<Message>): Set<HexString> =
 			doGetEncryptionKeysOf(message.groupId, message.entity)
 
+		override suspend fun getSecretIdsOf(message: GroupScoped<Message>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(message.groupId, message.entity)
+
 		override suspend fun hasWriteAccess(message: GroupScoped<Message>): Boolean =
 			doHasWriteAccess(message.groupId, message.entity)
 
 		override suspend fun decryptPatientIdOf(message: GroupScoped<Message>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(message.groupId, message.entity).mapNullGroupTo(message.groupId)
+			doDecryptPatientIdOf(message.groupId, message.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Message>,
@@ -726,15 +750,15 @@ private class MessageApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.Message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
 			owningEntityDetails = patient?.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					patientGroup,
 					patient.id,
 					config.crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -752,7 +776,7 @@ private class MessageApiImpl(
 		config.crypto.entity.encryptionKeysOf(
 			groupId,
 			message,
-			EntityWithEncryptionMetadataTypeName.Message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
 			null
 		)
 
@@ -760,7 +784,7 @@ private class MessageApiImpl(
 		doHasWriteAccess(null, message)
 
 	private suspend fun doHasWriteAccess(groupId: String?, message: Message): Boolean =
-		config.crypto.entity.hasWriteAccess(groupId, message, EntityWithEncryptionMetadataTypeName.Message)
+		config.crypto.entity.hasWriteAccess(groupId, message, EntityWithEncryptionMetadataTypeName.Builtin.Message)
 
 	override suspend fun decryptPatientIdOf(message: Message): Set<EntityReferenceInGroup> =
 		doDecryptPatientIdOf(null, message)
@@ -769,7 +793,7 @@ private class MessageApiImpl(
 		config.crypto.entity.owningEntityIdsOf(
 			groupId,
 			message,
-			EntityWithEncryptionMetadataTypeName.Message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
 			null
 		).mapTo(mutableSetOf()) { config.crypto.entity.parseReference(groupId, it) }
 
@@ -780,7 +804,7 @@ private class MessageApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			groupId,
 			entity,
-			EntityWithEncryptionMetadataTypeName.Message,
+			EntityWithEncryptionMetadataTypeName.Builtin.Message,
 			delegates
 		)
 	}
@@ -830,7 +854,7 @@ private class MessageApiImpl(
 		doGetSecretIdsOf(null, message)
 
 	private suspend fun doGetSecretIdsOf(groupId: String?, message: Message): Map<String, Set<EntityReferenceInGroup>> =
-		ensureNonNull(config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(message), EntityWithEncryptionMetadataTypeName.Patient).values.singleOrNull()) {
+		ensureNonNull(config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(message), EntityWithEncryptionMetadataTypeName.Builtin.Message).values.singleOrNull()) {
 			"Method secretIdsWithDataOwnersInfo should have returned single item for single message"
 		}
 
@@ -859,10 +883,10 @@ private class MessageBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedMessage, EncryptedMessage>,
 ) : MessageBasicApi,
 	MessageBasicFlavouredApi<EncryptedMessage> by MessageBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	MessageBasicFlavourlessApi by MessageBasicFlavourlessApiImpl(rawApi) {
+	MessageBasicFlavourlessApi by MessageBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: MessageBasicInGroupApi = object : MessageBasicInGroupApi,
 		MessageBasicFlavouredInGroupApi<EncryptedMessage> by MessageBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour),
-		MessageBasicFlavourlessInGroupApi by MessageBasicFlavourlessInGroupApiImpl(rawApi) {
+		MessageBasicFlavourlessInGroupApi by MessageBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override suspend fun matchMessagesBy(groupId: String, filter: BaseFilterOptions<Message>): List<String> =
 			rawApi.doMatchMessagesBy(config = config, groupId = groupId, filter = filter)

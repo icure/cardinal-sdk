@@ -3,7 +3,7 @@
 package com.icure.cardinal.sdk.model
 
 import com.icure.cardinal.sdk.model.base.CodeStub
-import com.icure.cardinal.sdk.model.base.CustomisableRoot
+import com.icure.cardinal.sdk.model.base.CustomisableBuiltinRoot
 import com.icure.cardinal.sdk.model.base.Extendable
 import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.base.HasMedicalLocation
@@ -16,11 +16,13 @@ import com.icure.cardinal.sdk.model.specializations.Base64String
 import com.icure.cardinal.sdk.utils.DefaultValue
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import kotlin.Deprecated
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.Map
 import kotlin.collections.Set
+import com.icure.cardinal.sdk.model.base.CustomisableRoot
 
 /**
  * Represents a topic for secure messaging between healthcare parties. A topic groups messages in a conversation
@@ -34,7 +36,7 @@ sealed interface Topic :
 	HasMedicalLocation,
 	HasEncryptionMetadata,
 	Encryptable,
-	CustomisableRoot,
+	CustomisableBuiltinRoot,
 	Extendable {
 	/**
 	 * The unique identifier of the topic.
@@ -92,6 +94,18 @@ sealed interface Topic :
 	override val responsible: String?
 
 	/**
+	 * The id of the medical location where this topic was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String?
+
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	public val endOfLife: Long?
+
+	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
 	override val deletionDate: Long?
@@ -145,6 +159,8 @@ sealed interface Topic :
 	 * Set of ids of services linked to this topic.
 	 */
 	override val extensions: JsonObject?
+
+	override val customisedTypeId: String?
 
 	override val customisedModelVersion: Int?
 	// region Topic-Topic
@@ -208,6 +224,16 @@ data class DecryptedTopic(
 	 */
 	override val responsible: String? = null,
 	/**
+	 * The id of the medical location where this topic was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
+	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
 	override val deletionDate: Long? = null,
@@ -258,6 +284,7 @@ data class DecryptedTopic(
 	 * Set of ids of services linked to this topic.
 	 */
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : Topic {
 	// region Topic-DecryptedTopic
@@ -320,6 +347,16 @@ data class EncryptedTopic(
 	 */
 	override val responsible: String? = null,
 	/**
+	 * The id of the medical location where this topic was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
+	/**
+	 * Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
+	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
 	override val deletionDate: Long? = null,
@@ -370,6 +407,7 @@ data class EncryptedTopic(
 	 * Set of ids of services linked to this topic.
 	 */
 	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
 	override val customisedModelVersion: Int? = null,
 ) : Topic {
 	// region Topic-EncryptedTopic

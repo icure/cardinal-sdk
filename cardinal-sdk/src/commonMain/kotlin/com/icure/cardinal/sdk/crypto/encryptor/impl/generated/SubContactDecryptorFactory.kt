@@ -36,7 +36,7 @@ internal object SubContactDecryptorFactory : EntityDecryptorFactory<EncryptedSub
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedSubContact, DecryptedSubContact> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
+		val manifest = entityManifestName?.let { encryptorsFactoryContext.getEmbeddedManifest(it) }
 		val extensionsDecryptorsByVersion =
 			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
@@ -45,7 +45,7 @@ internal object SubContactDecryptorFactory : EntityDecryptorFactory<EncryptedSub
 					decryptedClass = DecryptedSubContact::class,
 				)
 			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+		val patchDecryptedSelfJson = manifest?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
 		return SubContactDecryptor(
 			encryptedContentDecoder = encryptedContentDecoder,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
@@ -115,6 +115,12 @@ private class SubContactDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -127,6 +133,12 @@ private class SubContactDecryptor(
 						encryptedEntity.codes,
 						entityCustomisedModelVersion,
 					),
+				endOfLife =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["endOfLife"]?.also { usedEncryptedContent += "endOfLife" },
+						encryptedEntity.endOfLife,
+						entityCustomisedModelVersion,
+					),
 				descr =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["descr"]?.also { usedEncryptedContent += "descr" },
@@ -137,6 +149,12 @@ private class SubContactDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["protocol"]?.also { usedEncryptedContent += "protocol" },
 						encryptedEntity.protocol,
+						entityCustomisedModelVersion,
+					),
+				status =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["status"]?.also { usedEncryptedContent += "status" },
+						encryptedEntity.status,
 						entityCustomisedModelVersion,
 					),
 				formId =
@@ -155,6 +173,12 @@ private class SubContactDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["healthElementId"]?.also { usedEncryptedContent += "healthElementId" },
 						encryptedEntity.healthElementId,
+						entityCustomisedModelVersion,
+					),
+				classificationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["classificationId"]?.also { usedEncryptedContent += "classificationId" },
+						encryptedEntity.classificationId,
 						entityCustomisedModelVersion,
 					),
 				services =

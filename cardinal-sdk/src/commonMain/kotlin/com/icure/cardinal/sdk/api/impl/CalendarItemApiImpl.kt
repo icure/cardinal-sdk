@@ -20,6 +20,7 @@ import com.icure.cardinal.sdk.crypto.entities.CalendarItemDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.CalendarItemShareOptions
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.DelegateShareOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.FailedRequestDetails
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
@@ -70,6 +71,7 @@ import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.subscription.WebSocketSubscription
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -89,7 +91,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedCalendarItem, DecryptedCalendarItem> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.CalendarItem,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 	encryptors = config.encryptors.calendarItem,
 	getRootModelVersion = EncryptedCalendarItem::customisedModelVersion,
 )
@@ -99,7 +101,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedCalendarItem, CalendarItem> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.CalendarItem,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 	encryptors = config.encryptors.calendarItem,
 	getRootModelVersion = EncryptedCalendarItem::customisedModelVersion,
 )
@@ -340,7 +342,7 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			groupId,
 			calendarItem,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			delegates,
 			true,
 			{ doGetCalendarItem(groupId, it) ?: throw NotFoundException("CalendarItem $it not found") },
@@ -427,7 +429,7 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 		val decryptedOwningEntityIds = config.crypto.entity.owningEntityIdsOf(
 			null,
 			calendarItem,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			null
 		)
 		val calendarItemHasAnyOwningEntityId = config.crypto.securityMetadataDecryptor.hasAnyValueOfType(
@@ -457,7 +459,7 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 		val newSecretForeignKeys = config.crypto.entity.resolveSecretIdOption(
 			null,
 			patient,
-			EntityWithEncryptionMetadataTypeName.Patient,
+			EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 			secretIdUseOption,
 		)
 		require(decryptedOwningEntityIds.isEmpty() || newSecretForeignKeys.isNotEmpty()) {
@@ -479,7 +481,7 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 					}.keyAsLocalDataOwnerReferences()
 				)
 			),
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			true,
 			{ id ->
 				rawApi.getCalendarItem(calendarItemId = id).successBody().let {
@@ -569,7 +571,8 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 
 @InternalIcureApi
 private abstract class AbstractCalendarItemBasicFlavourless(
-	protected val rawApi: RawCalendarItemApi
+	protected val rawApi: RawCalendarItemApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteCalendarItemById(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -604,10 +607,20 @@ private abstract class AbstractCalendarItemBasicFlavourless(
 				rawApi.purgeCalendarItemsInGroup(groupId = groupId, calendarItemIdsAndRevs = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, calendarItem: CalendarItem): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			calendarItem,
+			EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
+		)
 }
 
 @InternalIcureApi
-private class CalendarItemBasicFlavourlessApiImpl(rawApi: RawCalendarItemApi) : AbstractCalendarItemBasicFlavourless(rawApi), CalendarItemBasicFlavourlessApi {
+private class CalendarItemBasicFlavourlessApiImpl(
+	rawApi: RawCalendarItemApi,
+	config: BasicApiConfiguration
+) : AbstractCalendarItemBasicFlavourless(rawApi, config), CalendarItemBasicFlavourlessApi {
 
 	override suspend fun deleteCalendarItemById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteCalendarItemById(groupId = null, entityId, rev)
@@ -621,10 +634,16 @@ private class CalendarItemBasicFlavourlessApiImpl(rawApi: RawCalendarItemApi) : 
 
 	override suspend fun purgeCalendarItemsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeCalendarItemsByIds(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(calendarItem: CalendarItem): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, calendarItem = calendarItem)
 }
 
 @InternalIcureApi
-private class CalendarItemBasicFlavourlessInGroupApiImpl(rawApi: RawCalendarItemApi) : AbstractCalendarItemBasicFlavourless(rawApi), CalendarItemBasicFlavourlessInGroupApi {
+private class CalendarItemBasicFlavourlessInGroupApiImpl(
+	rawApi: RawCalendarItemApi,
+	config: BasicApiConfiguration
+) : AbstractCalendarItemBasicFlavourless(rawApi, config), CalendarItemBasicFlavourlessInGroupApi {
 	override suspend fun deleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		GroupScoped(doDeleteCalendarItemById(entityId.groupId, entityId.entity.id, entityId.entity.rev), entityId.groupId)
 
@@ -641,6 +660,9 @@ private class CalendarItemBasicFlavourlessInGroupApiImpl(rawApi: RawCalendarItem
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeCalendarItemsByIds(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(calendarItem: GroupScoped<CalendarItem>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = calendarItem.groupId, calendarItem = calendarItem.entity)
 }
 
 @InternalIcureApi
@@ -674,7 +696,7 @@ private class CalendarItemApiImpl(
 	private val decryptedFlavour: FlavouredApi<EncryptedCalendarItem, DecryptedCalendarItem>,
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedCalendarItem, CalendarItem>
 ) : CalendarItemApi,
-	CalendarItemBasicFlavourlessApi by CalendarItemBasicFlavourlessApiImpl(rawApi),
+	CalendarItemBasicFlavourlessApi by CalendarItemBasicFlavourlessApiImpl(rawApi, config),
 	CalendarItemFlavouredApi<DecryptedCalendarItem> by CalendarItemFlavouredApiImpl(rawApi, config, decryptedFlavour, rawDataOwnerApi, rawPatientApi) {
 	override val encrypted: CalendarItemFlavouredApi<EncryptedCalendarItem> =
 		CalendarItemFlavouredApiImpl(rawApi, config, encryptedFlavour, rawDataOwnerApi, rawPatientApi)
@@ -683,7 +705,7 @@ private class CalendarItemApiImpl(
 		CalendarItemFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour, rawDataOwnerApi, rawPatientApi)
 
 	override val inGroup: CalendarItemInGroupApi = object : CalendarItemInGroupApi,
-		CalendarItemBasicFlavourlessInGroupApi by CalendarItemBasicFlavourlessInGroupApiImpl(rawApi),
+		CalendarItemBasicFlavourlessInGroupApi by CalendarItemBasicFlavourlessInGroupApiImpl(rawApi, config),
 		CalendarItemFlavouredInGroupApi<DecryptedCalendarItem> by CalendarItemFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour) {
 		override val encrypted: CalendarItemFlavouredInGroupApi<EncryptedCalendarItem> =
 			CalendarItemFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
@@ -756,7 +778,7 @@ private class CalendarItemApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(calendarItem: GroupScoped<CalendarItem>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(calendarItem.groupId, calendarItem.entity).mapNullGroupTo(calendarItem.groupId)
+			doDecryptPatientIdOf(calendarItem.groupId, calendarItem.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<CalendarItem>,
@@ -766,6 +788,9 @@ private class CalendarItemApiImpl(
 
 		override suspend fun getEncryptionKeysOf(calendarItem: GroupScoped<CalendarItem>): Set<HexString> =
 			doGetEncryptionKeysOf(calendarItem.groupId, calendarItem.entity)
+
+		override suspend fun getSecretIdsOf(calendarItem: GroupScoped<CalendarItem>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(calendarItem.groupId, calendarItem.entity)
 
 		override suspend fun hasWriteAccess(calendarItem: GroupScoped<CalendarItem>): Boolean =
 			doHasWriteAccess(calendarItem.groupId, calendarItem.entity)
@@ -904,15 +929,15 @@ private class CalendarItemApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			entityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			owningEntityDetails = patientInGroup?.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					patientGroup,
 					patient.id,
 					crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -926,13 +951,23 @@ private class CalendarItemApiImpl(
 		doGetEncryptionKeysOf(null, calendarItem)
 
 	private suspend fun doGetEncryptionKeysOf(groupId: String?, calendarItem: CalendarItem): Set<HexString> =
-		crypto.entity.encryptionKeysOf(groupId, calendarItem, EntityWithEncryptionMetadataTypeName.CalendarItem, null)
+		crypto.entity.encryptionKeysOf(groupId, calendarItem, EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem, null)
+
+	override suspend fun getSecretIdsOf(calendarItem: CalendarItem): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, calendarItem)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, calendarItem: CalendarItem): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(calendarItem), EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single calendar item"
+		}
 
 	override suspend fun hasWriteAccess(calendarItem: CalendarItem): Boolean =
 		doHasWriteAccess(null, calendarItem)
 
 	private suspend fun doHasWriteAccess(groupId: String?, calendarItem: CalendarItem): Boolean =
-		crypto.entity.hasWriteAccess(groupId, calendarItem, EntityWithEncryptionMetadataTypeName.CalendarItem)
+		crypto.entity.hasWriteAccess(groupId, calendarItem, EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem)
 
 	override suspend fun decryptPatientIdOf(calendarItem: CalendarItem): Set<EntityReferenceInGroup> =
 		doDecryptPatientIdOf(null, calendarItem)
@@ -941,7 +976,7 @@ private class CalendarItemApiImpl(
 		crypto.entity.owningEntityIdsOf(
 			groupId,
 			calendarItem,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -955,7 +990,7 @@ private class CalendarItemApiImpl(
 		entity: CalendarItem,
 		delegates: Set<EntityReferenceInGroup>
 	) {
-		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.CalendarItem, delegates)
+		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem, delegates)
 	}
 
 	override suspend fun decrypt(calendarItems: List<EncryptedCalendarItem>): List<DecryptedCalendarItem> =
@@ -1011,7 +1046,7 @@ private class CalendarItemApiImpl(
 		val stubs = rawApi.findCalendarItemsDelegationsStubsByIds(calendarItemIds = ListOfIds(distinctIds.toList())).successBody()
 		val result = config.crypto.entity.simpleBulkShareOrUpdateEncryptedEntityMetadataNoEntities(
 			entities = stubs,
-			entitiesType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+			entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.CalendarItem,
 			delegates = normalizedDelegates,
 			autoRetry = true,
 			getUpdatedEntity = { rawApi.getCalendarItem(calendarItemId = it).successBody().asIcureStub() },
@@ -1158,9 +1193,9 @@ private class CalendarItemBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedCalendarItem, EncryptedCalendarItem>,
 ) : CalendarItemBasicApi,
 	CalendarItemBasicFlavouredApi<EncryptedCalendarItem> by CalendarItemBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	CalendarItemBasicFlavourlessApi by CalendarItemBasicFlavourlessApiImpl(rawApi) {
+	CalendarItemBasicFlavourlessApi by CalendarItemBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: CalendarItemBasicInGroupApi = object : CalendarItemBasicInGroupApi,
-		CalendarItemBasicFlavourlessInGroupApi by CalendarItemBasicFlavourlessInGroupApiImpl(rawApi),
+		CalendarItemBasicFlavourlessInGroupApi by CalendarItemBasicFlavourlessInGroupApiImpl(rawApi, config),
 		CalendarItemBasicFlavouredInGroupApi<EncryptedCalendarItem> by CalendarItemBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour) {
 
 		override suspend fun matchCalendarItemsBy(

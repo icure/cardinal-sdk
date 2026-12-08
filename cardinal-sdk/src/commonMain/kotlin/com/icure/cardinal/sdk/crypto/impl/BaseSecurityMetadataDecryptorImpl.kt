@@ -159,7 +159,7 @@ internal class BaseSecurityMetadataDecryptorImpl(
 		)
 		val cachedByDelegationKey = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
 			entitiesGroupId,
-			toSearchByDelegationKey
+			toSearchByDelegationKey,
 		)
 		return entities.associate { entity ->
 			entity.id to entity.securityMetadata?.secureDelegations?.flatMapTo(mutableSetOf()) { (delegationKey, delegation) ->

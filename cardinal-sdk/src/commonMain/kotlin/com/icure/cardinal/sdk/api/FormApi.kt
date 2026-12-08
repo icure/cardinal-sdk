@@ -3,6 +3,7 @@ package com.icure.cardinal.sdk.api
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.FormDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.FormShareOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.exceptions.RevisionConflictException
 import com.icure.cardinal.sdk.filters.BaseFilterOptions
@@ -100,6 +101,16 @@ interface FormBasicFlavourlessApi : FormTemplateApi {
 	 */
 	suspend fun purgeForms(forms: List<Form>): List<StoredDocumentIdentifier> =
 		purgeFormsByIds(forms.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * Get all data owners with access to the provided form, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param form a form
+	 * @return information on users with access to the provided form
+	 */
+	suspend fun getDataOwnersWithAccessTo(form: Form): EntityAccessInformation
 }
 
 interface FormBasicFlavourlessInGroupApi : FormTemplateInGroupApi {
@@ -147,6 +158,11 @@ interface FormBasicFlavourlessInGroupApi : FormTemplateInGroupApi {
 	 */
 	suspend fun purgeForms(forms: List<GroupScoped<Form>>): List<GroupScoped<StoredDocumentIdentifier>> =
 		purgeFormsByIds(forms.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * In-group version of [FormBasicFlavourlessApi.getDataOwnersWithAccessTo].
+	 */
+	suspend fun getDataOwnersWithAccessTo(form: GroupScoped<Form>): EntityAccessInformation
 }
 
 /* This interface includes the API calls can be used on decrypted items if encryption keys are available *or* encrypted items if no encryption keys are available */
@@ -462,10 +478,20 @@ interface FormApi : FormBasicFlavourlessApi, FormFlavouredApi<DecryptedForm> {
 	 * of the access log the method will return an empty set.
 	 * Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 * versions of Cardinal where this was not a guarantee.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param form a form
 	 * @return the encryption keys extracted from the provided form.
 	 */
 	suspend fun getEncryptionKeysOf(form: Form): Set<HexString>
+
+	/**
+	 * Get all the secret ids that the current data owner can access from the provided form.
+	 * @param form a form
+	 * @return a map where the keys are the secret ids of the form and the value is a set of references
+	 * ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	suspend fun getSecretIdsOf(form: Form): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * Specifies if the current user has write access to a form through delegations.
@@ -482,6 +508,8 @@ interface FormApi : FormBasicFlavourlessApi, FormFlavouredApi<DecryptedForm> {
 	 * Attempts to extract the patient id linked to a form.
 	 * Note: forms usually should be linked with only one patient, but this method returns a set for compatibility
 	 * with older versions of iCure
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param form a form
 	 * @return the id of the patient linked to the form, or empty if the current user can't access any patient id
 	 * of the form.
@@ -516,6 +544,9 @@ interface FormApi : FormBasicFlavourlessApi, FormFlavouredApi<DecryptedForm> {
 	 * delegator-delegate pair, you will not be able to see if P has access to a form that was created by H and
 	 * shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
+	 *
 	 * @param entity a form
 	 * @param delegates a set of data owner ids
 	 */
@@ -531,6 +562,9 @@ interface FormApi : FormBasicFlavourlessApi, FormFlavouredApi<DecryptedForm> {
 
 	/**
 	 * Tries to decrypt a form, returns the input if it is not possible.
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
 	 * @param form an encrypted form
 	 * @return the decrypted form if the decryption was successful or the input if it was not.
 	 */
@@ -543,6 +577,15 @@ interface FormApi : FormBasicFlavourlessApi, FormFlavouredApi<DecryptedForm> {
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: FormFlavouredApi<Form>
 
@@ -610,6 +653,15 @@ interface FormInGroupApi : FormBasicFlavourlessInGroupApi, FormFlavouredInGroupA
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: FormFlavouredInGroupApi<Form>
 
@@ -653,6 +705,11 @@ interface FormInGroupApi : FormBasicFlavourlessInGroupApi, FormFlavouredInGroupA
 	 * In-group version of [FormApi.getEncryptionKeysOf]
 	 */
 	suspend fun getEncryptionKeysOf(form: GroupScoped<Form>): Set<HexString>
+
+	/**
+	 * In-group version of [FormApi.getSecretIdsOf]
+	 */
+	suspend fun getSecretIdsOf(form: GroupScoped<Form>): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * In-group version of [FormApi.hasWriteAccess]

@@ -1,6 +1,7 @@
 package com.icure.cardinal.sdk.api
 
 import com.icure.cardinal.sdk.crypto.entities.DocumentDelegateOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.DocumentShareOptions
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.exceptions.RevisionConflictException
@@ -185,6 +186,16 @@ interface DocumentBasicFlavourlessApi {
 	 * @return the updated document
 	 */
 	suspend fun deleteSecondaryAttachment(documentId: String, key: String, rev: String): EncryptedDocument
+
+	/**
+	 * Get all data owners with access to the provided document, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param document a document
+	 * @return information on users with access to the provided document
+	 */
+	suspend fun getDataOwnersWithAccessTo(document: Document): EntityAccessInformation
 }
 
 interface DocumentBasicFlavourlessInGroupApi {
@@ -232,6 +243,11 @@ interface DocumentBasicFlavourlessInGroupApi {
 	 */
 	suspend fun purgeDocuments(documents: List<GroupScoped<Document>>): List<GroupScoped<StoredDocumentIdentifier>> =
 		purgeDocumentsByIds(documents.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * In-group version of [DocumentBasicFlavourlessApi.getDataOwnersWithAccessTo].
+	 */
+	suspend fun getDataOwnersWithAccessTo(document: GroupScoped<Document>): EntityAccessInformation
 }
 
 /* This interface includes the API calls can be used on decrypted items if encryption keys are available *or* encrypted items if no encryption keys are available */
@@ -720,10 +736,20 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 	 * of the access log the method will return an empty set.
 	 * Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 * versions of iCure where this was not a guarantee.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param document a document
 	 * @return the encryption keys extracted from the provided document.
 	 */
 	suspend fun getEncryptionKeysOf(document: Document): Set<HexString>
+
+	/**
+	 * Get all the secret ids that the current data owner can access from the provided document.
+	 * @param document a document
+	 * @return a map where the keys are the secret ids of the document and the value is a set of references
+	 * ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	suspend fun getSecretIdsOf(document: Document): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * Specifies if the current user has write access to a document through delegations.
@@ -740,6 +766,8 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 	 * Attempts to extract the patient id linked to a document.
 	 * Note: documents usually should be linked with only one patient, but this method returns a set for compatibility
 	 * with older versions of iCure
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param document a document
 	 * @return the id of the patient linked to the document, or empty if the current user can't access any patient id
 	 * of the document.
@@ -774,6 +802,9 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 	 * delegator-delegate pair, you will not be able to see if P has access to a document that was created by H and
 	 * shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
+	 *
 	 * @param entity a document
 	 * @param delegates a set of data owner ids
 	 */
@@ -789,6 +820,9 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 
 	/**
 	 * Tries to decrypt a document, returns the input if it is not possible.
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
 	 * @param document an encrypted document
 	 * @return the decrypted document if the decryption was successful or the input if it was not.
 	 */
@@ -803,6 +837,8 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 	 * the sdk  will also pass the decrypted result to the validator before considering the decryption as successful.
 	 * This is because due to the nature of the AES-CBC encryption algorithm, it is impossible to know with 100%
 	 * certainty if the data was decrypted correctly, therefore additional context is needed.
+	 *
+	 * Failures to load the data needed for decryption (e.g. network errors) are thrown instead of returning null.
 	 *
 	 * @param document a document
 	 * @param encryptedAttachment a raw attachment of the document
@@ -825,6 +861,15 @@ interface DocumentApi : DocumentBasicFlavourlessApi, DocumentFlavouredApi<Decryp
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: DocumentFlavouredApi<Document>
 
@@ -869,6 +914,15 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: DocumentFlavouredInGroupApi<Document>
 
@@ -882,11 +936,11 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("emptyMap()")
-		delegates: Map<String, AccessLevel> = emptyMap(),
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel> = emptyMap(),
 		@DefaultValue("com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption.UseAnySharedWithHierarchy")
 		secretId: SecretIdUseOption = SecretIdUseOption.UseAnySharedWithHierarchy,
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
 
 	/**
@@ -896,13 +950,13 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 		entityGroupId: String,
 		base: DecryptedDocument?,
 		message: GroupScoped<Message>,
-		delegates: Map<String, DocumentDelegateOptions>,
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption.UseAnySharedWithHierarchy")
 		secretId: SecretIdUseOption = SecretIdUseOption.UseAnySharedWithHierarchy,
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
 
 	/**
@@ -915,11 +969,11 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("emptyMap()")
-		delegates: Map<String, AccessLevel> = emptyMap(),
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel> = emptyMap(),
 		@DefaultValue("com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption.UseAnySharedWithHierarchy")
 		secretId: SecretIdUseOption = SecretIdUseOption.UseAnySharedWithHierarchy,
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
 
 	/**
@@ -929,13 +983,13 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 		entityGroupId: String,
 		base: DecryptedDocument?,
 		patient: GroupScoped<Patient>,
-		delegates: Map<String, DocumentDelegateOptions>,
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption.UseAnySharedWithHierarchy")
 		secretId: SecretIdUseOption = SecretIdUseOption.UseAnySharedWithHierarchy,
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
 
 	/**
@@ -947,9 +1001,9 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("emptyMap()")
-		delegates: Map<String, AccessLevel> = emptyMap(),
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel> = emptyMap(),
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
 
 	/**
@@ -958,17 +1012,31 @@ interface DocumentInGroupApi : DocumentBasicFlavourlessInGroupApi, DocumentFlavo
 	suspend fun withEncryptionMetadataAndDelegatesUnlinked(
 		entityGroupId: String,
 		base: DecryptedDocument?,
-		delegates: Map<String, DocumentDelegateOptions>,
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 		@DefaultValue("null")
 		user: User? = null,
 		@DefaultValue("null")
-		alternateRootDelegateId: String? = null,
+		alternateRootDelegateReference: EntityReferenceInGroup? = null,
 	): GroupScoped<DecryptedDocument>
+
+	/**
+	 * In-group version of [DocumentApi.encryptAndSetMainAttachment]
+	 */
+	suspend fun encryptAndSetMainAttachment(
+		document: GroupScoped<Document>,
+		utis: List<String>?,
+		attachment: ByteArray,
+	): GroupScoped<EncryptedDocument>
 
 	/**
 	 * In-group version of [DocumentApi.getEncryptionKeysOf]
 	 */
 	suspend fun getEncryptionKeysOf(document: GroupScoped<Document>): Set<HexString>
+
+	/**
+	 * In-group version of [DocumentApi.getSecretIdsOf]
+	 */
+	suspend fun getSecretIdsOf(document: GroupScoped<Document>): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * In-group version of [DocumentApi.hasWriteAccess]

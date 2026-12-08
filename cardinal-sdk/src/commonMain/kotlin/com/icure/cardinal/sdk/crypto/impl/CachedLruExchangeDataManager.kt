@@ -41,7 +41,8 @@ class CachedLruExchangeDataManager(
 	dataOwnerApi: DataOwnerApi,
 	cryptoService: CryptoService,
 	sdkScope: CoroutineScope,
-	sdkBoundGroup: SdkBoundGroup?
+	sdkBoundGroup: SdkBoundGroup?,
+	knownEntityTypes: Set<EntityWithEncryptionMetadataTypeName>,
 ) : AbstractExchangeDataManager(
 	base,
 	userEncryptionKeys,
@@ -49,7 +50,8 @@ class CachedLruExchangeDataManager(
 	dataOwnerApi,
 	cryptoService,
 	sdkScope,
-	sdkBoundGroup
+	sdkBoundGroup,
+	knownEntityTypes,
 ) {
 	override fun createManagerForGroup(groupId: String?): AbstractExchangeDataManagerInGroup =
 		CachedLruExchangeDataManagerInGroup(
@@ -61,7 +63,8 @@ class CachedLruExchangeDataManager(
 			sdkBoundGroup = sdkBoundGroup,
 			sdkScope = sdkScope,
 			requestGroup = groupId,
-			maxCacheSize = 500
+			maxCacheSize = 500,
+			knownEntityTypes = knownEntityTypes,
 		)
 }
 
@@ -75,7 +78,8 @@ private class CachedLruExchangeDataManagerInGroup(
 	sdkBoundGroup: SdkBoundGroup?,
 	sdkScope: CoroutineScope,
 	requestGroup: String?,
-	private val maxCacheSize: Int
+	private val maxCacheSize: Int,
+	knownEntityTypes: Set<EntityWithEncryptionMetadataTypeName>,
 ) : AbstractExchangeDataManagerInGroup(
 	base = base,
 	userEncryptionKeys = userEncryptionKeys,
@@ -83,7 +87,8 @@ private class CachedLruExchangeDataManagerInGroup(
 	dataOwnerApi = dataOwnerApi,
 	cryptoService = cryptoService,
 	sdkBoundGroup = sdkBoundGroup,
-	requestGroup = requestGroup
+	requestGroup = requestGroup,
+	knownEntityTypes = knownEntityTypes,
 ) {
 	// TODO test that even with small cache everything works fine.
 
@@ -232,7 +237,7 @@ private class CachedLruExchangeDataManagerInGroup(
 	}
 
 	override suspend fun getCachedDecryptionDataKeyByAccessControlHash(
-		hashes: Set<SecureDelegationKeyString>
+		hashes: Set<SecureDelegationKeyString>,
 	): Map<SecureDelegationKeyString, ExchangeDataWithUnencryptedContent> {
 		val allCachedValues = cacheMutex.withLock {
 			hashes.mapNotNull { h ->
@@ -341,16 +346,16 @@ private class CachedLruExchangeDataManagerInGroup(
 
 	private suspend fun prepareCachedDetails(
 		exchangeData: ExchangeData,
-		decryptedInfo: Pair<UnencryptedExchangeDataContent, Boolean>?
+		decryptedInfo: Pair<UnencryptedExchangeDataContent, Boolean>?,
 	) = CachedExchangeDataDetails(
 		exchangeData,
 		decryptedInfo?.let {
 			CachedDecryptedDetails(
 				it.first,
 				it.second,
-				it.first.accessControlSecret.allAccessControlKeys(cryptoService).mapTo(
-					mutableSetOf()
-				) { k -> k.toSecureDelegationKeyString(cryptoService) }
+				knownEntityTypes.mapTo(mutableSetOf()) { t ->
+					it.first.accessControlSecret.toSecureDelegationKeyFor(t, cryptoService)
+				}
 			)
 		}
 	)
@@ -359,7 +364,23 @@ private class CachedLruExchangeDataManagerInGroup(
 		null
 
 	override suspend fun cacheInjectedExchangeData(exchangeDataDetails: List<Pair<ExchangeDataWithUnencryptedContent, Boolean>>) {
-		TODO("Not yet implemented")
+		val selfReference = EntityReferenceInGroup(userEncryptionKeys.delegatorActorId(), null)
+			.asReferenceStringInGroup(requestGroup, sdkBoundGroup)
+		// Minimize expensive operations in lock: calculate hashes here
+		val toCache = exchangeDataDetails.map { (data, verified) ->
+			prepareCachedDetails(
+				data.exchangeData,
+				// Only verified data from the current data owner may be used to share new data with its delegate:
+				// data injected where the current data owner is the delegate is only usable for decryption.
+				Pair(data.unencryptedContent, verified && data.exchangeData.delegator == selfReference)
+			)
+		}
+		cacheMutex.withLock {
+			toCache.forEach {
+				cacheMainInfoJobMustHaveLock(it.exchangeData.groupId, CompletableDeferred(it))
+				cacheAdditionalInfoMustHaveLock(it)
+			}
+		}
 	}
 
 	override fun dispose() =

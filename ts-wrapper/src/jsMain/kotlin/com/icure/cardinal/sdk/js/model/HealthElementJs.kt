@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEncryptionMetadataJs
 import com.icure.cardinal.sdk.js.model.base.HasEndOfLifeJs
@@ -39,8 +39,8 @@ import kotlin.js.JsQualifier
 
 @JsName("HealthElement")
 public sealed external interface HealthElementJs : StoredDocumentJs, ICureDocumentJs<String>,
-		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, HasEndOfLifeJs, CustomisableRootJs,
-		ExtendableJs {
+		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, HasEndOfLifeJs,
+		CustomisableBuiltinRootJs, ExtendableJs {
 	public val identifiers: Array<out IdentifierJs>
 
 	public val healthElementId: String?
@@ -64,6 +64,8 @@ public sealed external interface HealthElementJs : StoredDocumentJs, ICureDocume
 	public val idClosingContact: String?
 
 	public val idService: String?
+
+	public val status: Double
 
 	public val laterality: String?
 
@@ -98,6 +100,8 @@ public external class DecryptedHealthElementJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -128,6 +132,8 @@ public external class DecryptedHealthElementJs(
 
 	override val idService: String?
 
+	override val status: Double
+
 	override val laterality: String?
 
 	override val plansOfAction: Array<DecryptedPlanOfActionJs>
@@ -154,9 +160,13 @@ public external class DecryptedHealthElementJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedHealthElement")
@@ -176,6 +186,8 @@ public external class EncryptedHealthElementJs(
 	override val author: String?
 
 	override val responsible: String?
+
+	override val medicalLocationId: String?
 
 	override val tags: Array<CodeStubJs>
 
@@ -207,6 +219,8 @@ public external class EncryptedHealthElementJs(
 
 	override val idService: String?
 
+	override val status: Double
+
 	override val laterality: String?
 
 	override val plansOfAction: Array<EncryptedPlanOfActionJs>
@@ -233,7 +247,11 @@ public external class EncryptedHealthElementJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

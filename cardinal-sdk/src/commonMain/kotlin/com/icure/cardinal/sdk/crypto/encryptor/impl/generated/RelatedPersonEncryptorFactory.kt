@@ -3,10 +3,11 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityEncryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.encryptExtension
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityEncryptor
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.EncryptableFieldConfig
@@ -25,63 +26,19 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlin.Boolean
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
 
 @InternalIcureApi
-internal object RelatedPersonEncryptorFactory : EntityEncryptorFactory<EncryptedRelatedPerson, DecryptedRelatedPerson> {
-	override val empty: EntityEncryptor<EncryptedRelatedPerson, DecryptedRelatedPerson> =
-		object : EntityEncryptor<EncryptedRelatedPerson, DecryptedRelatedPerson> {
-			override suspend fun encrypt(
-				encryptionKey: AesKey<AesAlgorithm.CbcWithPkcs7Padding>,
-				clearEntity: DecryptedRelatedPerson,
-			): EncryptedRelatedPerson =
-				EncryptedRelatedPerson(
-					id = clearEntity.id,
-					rev = clearEntity.rev,
-					identifier = clearEntity.identifier,
-					created = clearEntity.created,
-					modified = clearEntity.modified,
-					author = clearEntity.author,
-					responsible = clearEntity.responsible,
-					tags = clearEntity.tags,
-					codes = clearEntity.codes,
-					endOfLife = clearEntity.endOfLife,
-					deletionDate = clearEntity.deletionDate,
-					firstName = clearEntity.firstName,
-					lastName = clearEntity.lastName,
-					names = clearEntity.names,
-					companyName = clearEntity.companyName,
-					languages = clearEntity.languages,
-					addresses =
-						clearEntity.addresses.map { x0 ->
-							AddressEncryptorFactory.empty.encrypt(encryptionKey, x0)
-						},
-					civility = clearEntity.civility,
-					gender = clearEntity.gender,
-					properties =
-						clearEntity.properties.mapTo(mutableSetOf()) { x0 ->
-							PropertyStubEncryptorFactory.empty.encrypt(encryptionKey, x0)
-						},
-					secretForeignKeys = clearEntity.secretForeignKeys,
-					cryptedForeignKeys = clearEntity.cryptedForeignKeys,
-					delegations = clearEntity.delegations,
-					encryptionKeys = clearEntity.encryptionKeys,
-					encryptedSelf = null,
-					securityMetadata = clearEntity.securityMetadata,
-					customisedModelVersion = clearEntity.customisedModelVersion,
-					extensions = clearEntity.extensions,
-				)
-		}
-
+internal object RelatedPersonEncryptorFactory : RootEntityEncryptorFactory<EncryptedRelatedPerson, DecryptedRelatedPerson> {
 	override fun create(
-		entityManifestName: String,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		encodingJson: Json,
 		cryptoService: CryptoService,
 	): EntityEncryptor<EncryptedRelatedPerson, DecryptedRelatedPerson> {
-		val manifest = encryptorsFactoryContext.getManifest(entityManifestName)
 		val extensionsEncryptor =
 			manifest.currentExtensionsManifest?.let {
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
@@ -136,6 +93,8 @@ internal object RelatedPersonEncryptorFactory : EntityEncryptorFactory<Encrypted
 			extensionsEncryptor = extensionsEncryptor,
 			encodingJson = encodingJson,
 			cryptoService = cryptoService,
+			currentVersion = manifest.currentVersion,
+			customisedTypeId = manifest.customisedTypeId,
 		)
 	}
 }
@@ -161,11 +120,19 @@ private class RelatedPersonEncryptor(
 	private val extensionsEncryptor: Lazy<ExtensionsEncryptors>?,
 	private val encodingJson: Json,
 	cryptoService: CryptoService,
+	private val currentVersion: Int?,
+	private val customisedTypeId: String?,
 ) : AbstractEntityEncryptor<EncryptedRelatedPerson, DecryptedRelatedPerson>(cryptoService) {
 	override suspend fun encrypt(
 		encryptionKey: AesKey<AesAlgorithm.CbcWithPkcs7Padding>,
 		clearEntity: DecryptedRelatedPerson,
 	): EncryptedRelatedPerson {
+		require(
+			clearEntity.customisedTypeId == customisedTypeId &&
+				clearEntity.customisedModelVersion == currentVersion,
+		) {
+			"""Can't encrypt RelatedPerson with customised type ${clearEntity.customisedTypeId} and version ${clearEntity.customisedModelVersion}: only entities of the current customised type $customisedTypeId at the current version $currentVersion can be encrypted, the entity must be migrated first"""
+		}
 		val dataToEncrypt = mutableMapOf<String, JsonElement>()
 		if (identifier_e && clearEntity.identifier.isNotEmpty()) {
 			dataToEncrypt["identifier"] =
@@ -258,6 +225,7 @@ private class RelatedPersonEncryptor(
 			encryptionKeys = clearEntity.encryptionKeys,
 			encryptedSelf = getUpdatedEncryptSelf(encryptionKey, clearEntity, JsonObject(dataToEncrypt)),
 			securityMetadata = clearEntity.securityMetadata,
+			customisedTypeId = clearEntity.customisedTypeId,
 			customisedModelVersion = clearEntity.customisedModelVersion,
 			extensions = extensionsEncryptor?.value?.encryptExtension(encryptionKey, clearEntity.extensions) ?: clearEntity.extensions,
 		)

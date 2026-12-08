@@ -3,12 +3,12 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityDecryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityDecryptor
-import com.icure.cardinal.sdk.crypto.encryptor.`impl`.loadExtensionsEncryptors
 import com.icure.cardinal.sdk.customsdk.commons.model.CustomisedModelVersion
 import com.icure.cardinal.sdk.model.DecryptedMessage
 import com.icure.cardinal.sdk.model.DecryptedPropertyStub
@@ -22,6 +22,7 @@ import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
@@ -30,26 +31,25 @@ import kotlin.collections.Collection
 import kotlin.collections.Map
 
 @InternalIcureApi
-internal object MessageDecryptorFactory : EntityDecryptorFactory<EncryptedMessage, DecryptedMessage> {
+internal object MessageDecryptorFactory : RootEntityDecryptorFactory<EncryptedMessage, DecryptedMessage> {
 	override fun create(
-		entityManifestName: String?,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		cryptoService: CryptoService,
 		encryptedContentDecoder: Json,
 		unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
 	): EntityDecryptor<EncryptedMessage, DecryptedMessage> {
-		val manifest = entityManifestName?.let { encryptorsFactoryContext.getManifest(it) }
 		val extensionsDecryptorsByVersion =
-			manifest?.extensionsManifestsByModelVersion?.loadExtensionsEncryptors { extensionsManifestName ->
+			manifest.extensionsManifestsByModelVersion.mapValues { (_, extensionsManifestName) ->
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
 					extensionsManifestName = extensionsManifestName,
 					encryptedClass = EncryptedMessage::class,
 					decryptedClass = DecryptedMessage::class,
 				)
-			} ?: emptyMap()
-		val patchDecryptedSelfJson = entityManifestName?.let { encryptorsFactoryContext.getManifestDecryptedJsonPatcher(it) }
+			}
+		val patchDecryptedSelfJson = encryptorsFactoryContext.getManifestDecryptedJsonPatcher(manifest)
 		val propertiesDecryptor =
-			manifest?.recursiveEncryption?.get("properties")?.let { nestedManifestName ->
+			manifest.recursiveEncryption["properties"]?.let { nestedManifestName ->
 				val pairLazy =
 					encryptorsFactoryContext.getEntityEncryptorsProvider(
 						entityManifestName = nestedManifestName,
@@ -65,6 +65,7 @@ internal object MessageDecryptorFactory : EntityDecryptorFactory<EncryptedMessag
 			encryptedContentDecoder = encryptedContentDecoder,
 			propertiesDecryptor = propertiesDecryptor,
 			extensionsDecryptorsByVersion = extensionsDecryptorsByVersion,
+			customisedTypeId = manifest.customisedTypeId,
 			patchDecryptedSelfJson = patchDecryptedSelfJson,
 			cryptoService = cryptoService,
 			unversionedEntitiesDecryptedJsonStrictness = unversionedEntitiesDecryptedJsonStrictness,
@@ -76,7 +77,8 @@ internal object MessageDecryptorFactory : EntityDecryptorFactory<EncryptedMessag
 private class MessageDecryptor(
 	private val encryptedContentDecoder: Json,
 	private val propertiesDecryptor: Lazy<EntityDecryptor<EncryptedPropertyStub, DecryptedPropertyStub>>,
-	private val extensionsDecryptorsByVersion: Map<CustomisedModelVersion, Lazy<ExtensionsEncryptors>>,
+	private val extensionsDecryptorsByVersion: Map<Int, Lazy<ExtensionsEncryptors>>,
+	private val customisedTypeId: String?,
 	patchDecryptedSelfJson: ((JsonObject) -> JsonObject)?,
 	cryptoService: CryptoService,
 	unversionedEntitiesDecryptedJsonStrictness: DecryptedJsonStrictness,
@@ -92,9 +94,14 @@ private class MessageDecryptor(
 	): DecryptedMessage {
 		val extensions =
 			if (customisedModelVersion != null) {
+				if (encryptedEntity.customisedTypeId != customisedTypeId) {
+					throw UnsupportedOperationException(
+						"This instance of the SDK is not capable of handling Message entities of customised type ${encryptedEntity.customisedTypeId}.",
+					)
+				}
 				val extensionsDecryptor =
 					(
-						extensionsDecryptorsByVersion[customisedModelVersion] ?: throw UnsupportedOperationException(
+						extensionsDecryptorsByVersion[customisedModelVersion.typeVersion] ?: throw UnsupportedOperationException(
 							"This instance of the SDK is not capable of handling Message entities of version $customisedModelVersion.",
 						)
 					).value
@@ -133,6 +140,12 @@ private class MessageDecryptor(
 						encryptedEntity.responsible,
 						entityCustomisedModelVersion,
 					),
+				medicalLocationId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["medicalLocationId"]?.also { usedEncryptedContent += "medicalLocationId" },
+						encryptedEntity.medicalLocationId,
+						entityCustomisedModelVersion,
+					),
 				tags =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["tags"]?.also { usedEncryptedContent += "tags" },
@@ -143,6 +156,12 @@ private class MessageDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["codes"]?.also { usedEncryptedContent += "codes" },
 						encryptedEntity.codes,
+						entityCustomisedModelVersion,
+					),
+				endOfLife =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["endOfLife"]?.also { usedEncryptedContent += "endOfLife" },
+						encryptedEntity.endOfLife,
 						entityCustomisedModelVersion,
 					),
 				deletionDate = encryptedEntity.deletionDate,
@@ -156,6 +175,24 @@ private class MessageDecryptor(
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["fromHealthcarePartyId"]?.also { usedEncryptedContent += "fromHealthcarePartyId" },
 						encryptedEntity.fromHealthcarePartyId,
+						entityCustomisedModelVersion,
+					),
+				formId =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["formId"]?.also { usedEncryptedContent += "formId" },
+						encryptedEntity.formId,
+						entityCustomisedModelVersion,
+					),
+				status =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["status"]?.also { usedEncryptedContent += "status" },
+						encryptedEntity.status,
+						entityCustomisedModelVersion,
+					),
+				recipientsType =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["recipientsType"]?.also { usedEncryptedContent += "recipientsType" },
+						encryptedEntity.recipientsType,
 						entityCustomisedModelVersion,
 					),
 				recipients =
@@ -194,6 +231,12 @@ private class MessageDecryptor(
 						encryptedEntity.readStatus,
 						entityCustomisedModelVersion,
 					),
+				messageAttachments =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["messageAttachments"]?.also { usedEncryptedContent += "messageAttachments" },
+						encryptedEntity.messageAttachments,
+						entityCustomisedModelVersion,
+					),
 				transportGuid =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["transportGuid"]?.also { usedEncryptedContent += "transportGuid" },
@@ -230,6 +273,30 @@ private class MessageDecryptor(
 						encryptedEntity.parentId,
 						entityCustomisedModelVersion,
 					),
+				externalRef =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["externalRef"]?.also { usedEncryptedContent += "externalRef" },
+						encryptedEntity.externalRef,
+						entityCustomisedModelVersion,
+					),
+				unassignedResults =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["unassignedResults"]?.also { usedEncryptedContent += "unassignedResults" },
+						encryptedEntity.unassignedResults,
+						entityCustomisedModelVersion,
+					),
+				assignedResults =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["assignedResults"]?.also { usedEncryptedContent += "assignedResults" },
+						encryptedEntity.assignedResults,
+						entityCustomisedModelVersion,
+					),
+				senderReferences =
+					encryptedContentDecoder.decodeDecrypted(
+						decryptedContent["senderReferences"]?.also { usedEncryptedContent += "senderReferences" },
+						encryptedEntity.senderReferences,
+						entityCustomisedModelVersion,
+					),
 				properties =
 					encryptedContentDecoder.decodeDecrypted(
 						decryptedContent["properties"]?.also { usedEncryptedContent += "properties" },
@@ -249,6 +316,7 @@ private class MessageDecryptor(
 				encryptedSelf = encryptedEntity.encryptedSelf,
 				securityMetadata = encryptedEntity.securityMetadata,
 				extensions = extensions,
+				customisedTypeId = encryptedEntity.customisedTypeId,
 				customisedModelVersion = encryptedEntity.customisedModelVersion,
 			)
 		val hasUnexpectedDecryptedContent =

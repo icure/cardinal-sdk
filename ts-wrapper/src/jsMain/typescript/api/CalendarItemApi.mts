@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {BulkShareByIdsResult} from '../crypto/entities/BulkShareByIdsResult.mjs';
 import {CalendarItemDelegateOptions} from '../crypto/entities/CalendarItemDelegateOptions.mjs';
 import {CalendarItemShareOptions} from '../crypto/entities/CalendarItemShareOptions.mjs';
+import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
 import {CalendarItem, DecryptedCalendarItem, EncryptedCalendarItem} from '../model/CalendarItem.mjs';
 import {CalendarItemOccupancy} from '../model/CalendarItemOccupancy.mjs';
@@ -72,10 +73,21 @@ export interface CalendarItemApi {
 	 *  of the access log the method will return an empty set.
 	 *  Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 *  versions of iCure where this was not a guarantee.
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param calendarItem a calendar item
 	 *  @return the encryption keys extracted from the provided calendar item.
 	 */
 	getEncryptionKeysOf(calendarItem: CalendarItem): Promise<Array<HexString>>;
+
+	/**
+	 *
+	 *  Get all the secret ids that the current data owner can access from the provided calendar item.
+	 *  @param calendarItem a calendar item
+	 *  @return a map where the keys are the secret ids of the calendar item and the value is a set of references
+	 *  ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	getSecretIdsOf(calendarItem: CalendarItem): Promise<{ [ key: string ]: Array<EntityReferenceInGroup> }>;
 
 	/**
 	 *
@@ -94,6 +106,8 @@ export interface CalendarItemApi {
 	 *  Attempts to extract the patient id linked to a calendar item.
 	 *  Note: calendar items usually should be linked with only one patient, but this method returns a set for compatibility
 	 *  with older versions of iCure
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param calendarItem a calendar item
 	 *  @return the id of the patient linked to the calendar item, or empty if the current user can't access any patient id
 	 *  of the calendar item.
@@ -129,6 +143,9 @@ export interface CalendarItemApi {
 	 *  delegator-delegate pair, you will not be able to see if P has access to a calendar item that was created by H and
 	 *  shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 *
 	 *  @param entity a calendar item
 	 *  @param delegates a set of data owner ids
 	 */
@@ -147,6 +164,9 @@ export interface CalendarItemApi {
 	/**
 	 *
 	 *  Tries to decrypt a CalendarItem, returns the input if it is not possible.
+	 *  Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 *  or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 *  thrown instead.
 	 *  @param calendarItems encrypted CalendarItems
 	 *  @return all the provided CalendarItems, each of them decrypted if possible or unchanged (still encrypted)
 	 */
@@ -325,6 +345,17 @@ export interface CalendarItemApi {
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
 	purgeCalendarItems(calendarItems: Array<CalendarItem>): Promise<Array<StoredDocumentIdentifier>>;
+
+	/**
+	 *
+	 *  Get all data owners with access to the provided calendar item, attempting to identify any unknown anonymous data owners
+	 *  using delegations de-anonymization metadata.
+	 *  See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 *  anonymous data owners and the behaviour of basic apis.
+	 *  @param calendarItem a calendar item
+	 *  @return information on users with access to the provided calendar item
+	 */
+	getDataOwnersWithAccessTo(calendarItem: CalendarItem): Promise<EntityAccessInformation>;
 
 	/**
 	 *

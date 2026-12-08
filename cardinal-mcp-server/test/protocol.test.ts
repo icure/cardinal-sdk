@@ -20,6 +20,12 @@ describe("server identity & capabilities", () => {
 		expect(caps?.tools).toBeDefined();
 		expect(caps?.resources).toBeDefined();
 	});
+
+	it("sends instructions on whose database the tools are meant for", () => {
+		const instructions = client.getInstructions();
+		expect(instructions).toContain("database the user owns");
+		expect(instructions).toContain("cardinal://docs/guide/policy-agents");
+	});
 });
 
 describe("tools/list", () => {
@@ -118,6 +124,7 @@ describe("resources/templates/list", () => {
  *   - a stub that returns a value -> serialized JSON payload
  *   - a stub that returns a {hasNext,next} iterator -> first page + cardinal_continue_iteration paging
  * (Error shapes verified: dispatch.ts errorResult vs. McpServer createToolError for thrown errors.)
+ * test/dispatch-object-params.test.ts already uses that stub approach for the argument-building part.
  */
 describe.skip("operational tool behaviour — DEFERRED (tools not finalized)", () => {
 	it("placeholder", () => {});

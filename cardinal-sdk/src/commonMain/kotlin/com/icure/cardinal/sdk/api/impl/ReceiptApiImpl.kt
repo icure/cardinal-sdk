@@ -13,7 +13,15 @@ import com.icure.cardinal.sdk.api.ReceiptInGroupApi
 import com.icure.cardinal.sdk.api.raw.RawReceiptApi
 import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
+import com.icure.cardinal.sdk.crypto.encryptor.DecryptorOptions
+import com.icure.cardinal.sdk.crypto.encryptor.EncryptorOptions
+import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.SharedEncryptorsOptions
+import com.icure.cardinal.sdk.crypto.encryptor.impl.generated.GeneratedEntitiesEncryptorInitializer
+import com.icure.cardinal.sdk.crypto.encryptor.initializeSingleEntityEncryptors
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
 import com.icure.cardinal.sdk.crypto.entities.ReceiptDelegateOptions
@@ -45,9 +53,12 @@ import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
+import com.icure.cardinal.sdk.options.DecryptedJsonStrictness
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
+import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.UnavailableEncryptionKeyException
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -63,21 +74,23 @@ private fun encryptedApiFlavour(
 
 @InternalIcureApi
 private fun decryptedApiFlavour(
-	config: ApiConfiguration
+	config: ApiConfiguration,
+	receiptEncryptors: EntityEncryptors<EncryptedReceipt, DecryptedReceipt>,
 ): FlavouredApi<EncryptedReceipt, DecryptedReceipt> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Receipt,
-	encryptors = config.encryptors.receipt,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
+	encryptors = receiptEncryptors,
 	getRootModelVersion = { null },
 )
 
 @InternalIcureApi
 private fun tryAndRecoverApiFlavour(
-	config: ApiConfiguration
+	config: ApiConfiguration,
+	receiptEncryptors: EntityEncryptors<EncryptedReceipt, DecryptedReceipt>,
 ): FlavouredApi<EncryptedReceipt, Receipt> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Receipt,
-	encryptors = config.encryptors.receipt,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
+	encryptors = receiptEncryptors,
 	getRootModelVersion = { null },
 )
 
@@ -311,7 +324,7 @@ private abstract class AbstractReceiptFlavouredApi<E : Receipt>(
 	): E = config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId = entityGroupId,
 			entity = receipt,
-			entityType = EntityWithEncryptionMetadataTypeName.Receipt,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
 			delegates = delegates,
 			autoRetry = true,
 			getUpdatedEntity = { doGetReceipt(entityGroupId, it) ?: throw NotFoundException("Receipt $it not found") },
@@ -381,7 +394,8 @@ private class ReceiptFlavouredInGroupApiImpl<E : Receipt>(
 
 @InternalIcureApi
 private abstract class AbstractReceiptBasicFlavourless(
-	protected val rawApi: RawReceiptApi
+	protected val rawApi: RawReceiptApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteReceipt(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -425,10 +439,20 @@ private abstract class AbstractReceiptBasicFlavourless(
 
 	suspend fun setRawReceiptAttachment(receiptId: String, rev: String, blobType: String, attachment: ByteArray): EncryptedReceipt =
 		rawApi.setReceiptAttachment(receiptId = receiptId, blobType = blobType, rev = rev, payload = attachment).successBody()
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, receipt: Receipt): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			receipt,
+			EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
+		)
 }
 
 @InternalIcureApi
-private class ReceiptBasicFlavourlessApiImpl(rawApi: RawReceiptApi) : AbstractReceiptBasicFlavourless(rawApi), ReceiptBasicFlavourlessApi {
+private class ReceiptBasicFlavourlessApiImpl(
+	rawApi: RawReceiptApi,
+	config: BasicApiConfiguration
+) : AbstractReceiptBasicFlavourless(rawApi, config), ReceiptBasicFlavourlessApi {
 
 	override suspend fun deleteReceiptById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteReceipt(groupId = null, entityId, rev)
@@ -442,10 +466,16 @@ private class ReceiptBasicFlavourlessApiImpl(rawApi: RawReceiptApi) : AbstractRe
 
 	override suspend fun purgeReceiptsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeReceipts(groupId = null, entityIds = entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(receipt: Receipt): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, receipt = receipt)
 }
 
 @InternalIcureApi
-private class ReceiptBasicFlavourlessInGroupApiImpl(rawApi: RawReceiptApi) : AbstractReceiptBasicFlavourless(rawApi), ReceiptBasicFlavourlessInGroupApi {
+private class ReceiptBasicFlavourlessInGroupApiImpl(
+	rawApi: RawReceiptApi,
+	config: BasicApiConfiguration
+) : AbstractReceiptBasicFlavourless(rawApi, config), ReceiptBasicFlavourlessInGroupApi {
 	override suspend fun deleteReceiptById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteReceipt(groupId, it.id, it.rev)
@@ -464,16 +494,46 @@ private class ReceiptBasicFlavourlessInGroupApiImpl(rawApi: RawReceiptApi) : Abs
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeReceipts(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(receipt: GroupScoped<Receipt>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = receipt.groupId, receipt = receipt.entity)
 }
+
+@InternalIcureApi
+private fun fixedReceiptEncryptors(
+	config: ApiConfiguration,
+): EntityEncryptors<EncryptedReceipt, DecryptedReceipt> =
+	// Receipt is a legacy entity type: its encryption is not configurable, and like for maintenance tasks we always use
+	// the same fixed configuration.
+	GeneratedEntitiesEncryptorInitializer.initializeSingleEntityEncryptors<EncryptedReceipt, DecryptedReceipt>(
+		BuiltinRootEntityEncryptionManifest(
+			fieldsToEncrypt = setOf("references"),
+			recursiveEncryption = emptyMap(),
+		),
+		emptyMap(),
+		// The receipt encryptor does not depend on these options (no legacy content or renamed fields)
+		EncryptorOptions(
+			useLegacyServiceContentEncryption = false,
+			serializeEncryptedSelfUsingLegacyNames = false
+		),
+		DecryptorOptions(
+			unversionedEntitiesDecryptedJsonStrictness = DecryptedJsonStrictness.IgnoreBadValues
+		),
+		SharedEncryptorsOptions(
+			json = Serialization.lenientJson,
+			cryptoService = config.crypto.primitives,
+		)
+	)
 
 @InternalIcureApi
 internal fun initReceiptApi(
 	rawApi: RawReceiptApi,
 	config: ApiConfiguration
 ): ReceiptApi {
-	val decryptedFlavour = decryptedApiFlavour(config)
+	val receiptEncryptors = fixedReceiptEncryptors(config)
+	val decryptedFlavour = decryptedApiFlavour(config, receiptEncryptors)
 	val encryptedFlavour = encryptedApiFlavour(config)
-	val tryAndRecoverFlavour = tryAndRecoverApiFlavour(config)
+	val tryAndRecoverFlavour = tryAndRecoverApiFlavour(config, receiptEncryptors)
 	return ReceiptApiImpl(
 		rawApi,
 		config,
@@ -492,12 +552,12 @@ private class ReceiptApiImpl(
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedReceipt, Receipt>,
 ) : ReceiptApi,
 	ReceiptFlavouredApi<DecryptedReceipt> by ReceiptFlavouredApiImpl(rawApi, config, decryptedFlavour),
-	ReceiptBasicFlavourlessApi by ReceiptBasicFlavourlessApiImpl(rawApi) {
+	ReceiptBasicFlavourlessApi by ReceiptBasicFlavourlessApiImpl(rawApi, config) {
 	override val encrypted: ReceiptFlavouredApi<EncryptedReceipt> = ReceiptFlavouredApiImpl(rawApi, config, encryptedFlavour)
 	override val tryAndRecover: ReceiptFlavouredApi<Receipt> = ReceiptFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 	override val inGroup: ReceiptInGroupApi = object : ReceiptInGroupApi,
 		ReceiptFlavouredInGroupApi<DecryptedReceipt> by ReceiptFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour),
-		ReceiptBasicFlavourlessInGroupApi by ReceiptBasicFlavourlessInGroupApiImpl(rawApi) {
+		ReceiptBasicFlavourlessInGroupApi by ReceiptBasicFlavourlessInGroupApiImpl(rawApi, config) {
 
 		override val encrypted: ReceiptFlavouredInGroupApi<EncryptedReceipt> =
 			ReceiptFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
@@ -552,6 +612,9 @@ private class ReceiptApiImpl(
 
 		override suspend fun getEncryptionKeysOf(receipt: GroupScoped<Receipt>): Set<HexString> =
 			doGetEncryptionKeysOf(groupId = receipt.groupId, receipt = receipt.entity)
+
+		override suspend fun getSecretIdsOf(receipt: GroupScoped<Receipt>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(receipt.groupId, receipt.entity)
 
 		override suspend fun hasWriteAccess(receipt: GroupScoped<Receipt>): Boolean =
 			doHasWriteAccess(groupId = receipt.groupId, receipt = receipt.entity)
@@ -662,7 +725,7 @@ private class ReceiptApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.Receipt,
+			EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
 			patient?.let {
 				OwningEntityDetails(
 					patientGroupId,
@@ -670,7 +733,7 @@ private class ReceiptApiImpl(
 					config.crypto.entity.resolveSecretIdOption(
 						patientGroupId,
 						it,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -686,7 +749,7 @@ private class ReceiptApiImpl(
 			val aesKey = config.crypto.entity.tryDecryptAndImportAnyEncryptionKey(
 				null,
 				listOf(receipt),
-				EntityWithEncryptionMetadataTypeName.Receipt
+				EntityWithEncryptionMetadataTypeName.Builtin.Receipt
 			)[receipt.id]?.key
 				?: throw UnavailableEncryptionKeyException("Cannot extract decryption key from Receipt(\"${receipt.id}\")")
 			config.crypto.primitives.aes.decrypt(it, aesKey)
@@ -695,12 +758,22 @@ private class ReceiptApiImpl(
 	override suspend fun getEncryptionKeysOf(receipt: Receipt): Set<HexString> = doGetEncryptionKeysOf(groupId = null, receipt = receipt)
 
 	private suspend fun doGetEncryptionKeysOf(groupId: String?, receipt: Receipt): Set<HexString> =
-		config.crypto.entity.encryptionKeysOf(groupId, receipt, EntityWithEncryptionMetadataTypeName.Receipt, null)
+		config.crypto.entity.encryptionKeysOf(groupId, receipt, EntityWithEncryptionMetadataTypeName.Builtin.Receipt, null)
+
+	override suspend fun getSecretIdsOf(receipt: Receipt): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, receipt)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, receipt: Receipt): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			config.crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(receipt), EntityWithEncryptionMetadataTypeName.Builtin.Receipt).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single receipt"
+		}
 
 	override suspend fun hasWriteAccess(receipt: Receipt): Boolean = doHasWriteAccess(groupId = null, receipt = receipt)
 
 	private suspend fun doHasWriteAccess(groupId: String?, receipt: Receipt): Boolean =
-		config.crypto.entity.hasWriteAccess(groupId, receipt, EntityWithEncryptionMetadataTypeName.Receipt)
+		config.crypto.entity.hasWriteAccess(groupId, receipt, EntityWithEncryptionMetadataTypeName.Builtin.Receipt)
 
 	override suspend fun decryptPatientIdOf(receipt: Receipt): Set<EntityReferenceInGroup> =
 		doDecryptPatientIdOf(groupId = null, receipt = receipt)
@@ -709,7 +782,7 @@ private class ReceiptApiImpl(
 		config.crypto.entity.owningEntityIdsOf(
 			groupId,
 			receipt,
-			EntityWithEncryptionMetadataTypeName.Receipt,
+			EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
 			null
 		).mapTo(mutableSetOf()) { config.crypto.entity.parseReference(groupId, it) }
 
@@ -721,7 +794,7 @@ private class ReceiptApiImpl(
 		config.crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			groupId,
 			entity,
-			EntityWithEncryptionMetadataTypeName.Receipt,
+			EntityWithEncryptionMetadataTypeName.Builtin.Receipt,
 			delegates
 		)
 	}
@@ -751,15 +824,15 @@ private class ReceiptApiImpl(
 		val aesKey = config.crypto.entity.tryDecryptAndImportAnyEncryptionKey(
 			null,
 			listOf(receipt),
-			EntityWithEncryptionMetadataTypeName.Receipt
+			EntityWithEncryptionMetadataTypeName.Builtin.Receipt
 		)[receipt.id]?.key
 			?: throw UnavailableEncryptionKeyException("Cannot extract encryption key from receipt")
 		val payload = config.crypto.primitives.aes.encrypt(attachment, aesKey)
 		return rawApi.setReceiptAttachment(
-			receipt.id,
-			receipt.rev ?: throw IllegalArgumentException("Receipt must have a revision set before setting the attachment"),
-			blobType,
-			payload,
+			receiptId = receipt.id,
+			rev = receipt.rev ?: throw IllegalArgumentException("Receipt must have a revision set before setting the attachment"),
+			blobType = blobType,
+			payload = payload,
 		).successBody()
 	}
 
@@ -794,10 +867,10 @@ private class ReceiptBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedReceipt, EncryptedReceipt>,
 ) : ReceiptBasicApi,
 	ReceiptBasicFlavouredApi<EncryptedReceipt> by ReceiptBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	ReceiptBasicFlavourlessApi by ReceiptBasicFlavourlessApiImpl(rawApi) {
+	ReceiptBasicFlavourlessApi by ReceiptBasicFlavourlessApiImpl(rawApi, config) {
 	override val inGroup: ReceiptBasicInGroupApi = object : ReceiptBasicInGroupApi,
 		ReceiptBasicFlavouredInGroupApi<EncryptedReceipt> by ReceiptBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour),
-		ReceiptBasicFlavourlessInGroupApi by ReceiptBasicFlavourlessInGroupApiImpl(rawApi) {
+		ReceiptBasicFlavourlessInGroupApi by ReceiptBasicFlavourlessInGroupApiImpl(rawApi, config) {
 		override suspend fun matchReceiptsByCustomFilter(groupId: String, filter: BasicCustomFilterOption): PaginatedListIterator<String> =
 			rawApi.doMatchReceiptsByCustomFilter(
 				groupId = groupId,

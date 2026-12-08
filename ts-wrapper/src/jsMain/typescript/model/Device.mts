@@ -1,10 +1,11 @@
 // auto-generated file
+import {decodeBase64, encodeBase64} from '../internal/BytesEncoding.mjs';
 import {expectArray, expectMap, expectNumber, expectObject, expectString, expectStringEnum, extractEntry} from '../internal/JsonDecodeUtils.mjs';
 import {randomUuid} from '../utils/Id.mjs';
 import {DecryptedPropertyStub} from './PropertyStub.mjs';
 import {CodeStub} from './base/CodeStub.mjs';
 import {CryptoActor} from './base/CryptoActor.mjs';
-import {CustomisableRoot} from './base/CustomisableRoot.mjs';
+import {CustomisableBuiltinRoot} from './base/CustomisableBuiltinRoot.mjs';
 import {DataOwner} from './base/DataOwner.mjs';
 import {DataOwnerGroupLink} from './base/DataOwnerGroupLink.mjs';
 import {DataOwnerGroupLinkType} from './base/DataOwnerGroupLinkType.mjs';
@@ -26,7 +27,7 @@ import {SpkiHexString} from './specializations/SpkiHexString.mjs';
  *  A device can act as a data owner and crypto actor for secure data exchange.
  *  /
  */
-export class Device implements StoredDocument, ICureDocument<string>, HasMedicalLocation, Named, CryptoActor, DataOwner, CustomisableRoot, Extendable {
+export class Device implements StoredDocument, ICureDocument<string>, HasMedicalLocation, Named, CryptoActor, DataOwner, CustomisableBuiltinRoot, Extendable {
 
 	/**
 	 *
@@ -90,6 +91,24 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 
 	/**
 	 *
+	 *  Soft delete (unix epoch in ms) timestamp of the object.
+	 */
+	endOfLife: number | undefined = undefined;
+
+	/**
+	 *
+	 *  The medical location where this entity was created.
+	 */
+	medicalLocationId: string | undefined = undefined;
+
+	/**
+	 *
+	 *  A non-official external id for the device, not guaranteed to be unique.
+	 */
+	externalId: string | undefined = undefined;
+
+	/**
+	 *
 	 *  The name of the device.
 	 */
 	name: string | undefined = undefined;
@@ -120,11 +139,23 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 
 	/**
 	 *
+	 *  The id of the parent of the user representing the device.
+	 */
+	parentId: string | undefined = undefined;
+
+	/**
+	 *
 	 *  The links to the data owners representing the groups this device belongs to.
 	 */
 	dataOwnerGroups: Array<DataOwnerGroupLink> = [];
 
 	groupLinkType: DataOwnerGroupLinkType | undefined = undefined;
+
+	/**
+	 *
+	 *  A picture of the device, usually in JPEG format.
+	 */
+	picture: Int8Array | undefined = undefined;
 
 	/**
 	 *
@@ -180,6 +211,8 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 	 */
 	extensions: Record<string, any> | undefined = undefined;
 
+	customisedTypeId: string | undefined = undefined;
+
 	customisedModelVersion: number | undefined = undefined;
 
 	readonly $ktClass: 'com.icure.cardinal.sdk.model.Device' = 'com.icure.cardinal.sdk.model.Device';
@@ -195,13 +228,18 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 		if ('responsible' in partial) this.responsible = partial.responsible;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
+		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
+		if ('externalId' in partial) this.externalId = partial.externalId;
 		if ('name' in partial) this.name = partial.name;
 		if ('type' in partial) this.type = partial.type;
 		if ('brand' in partial) this.brand = partial.brand;
 		if ('model' in partial) this.model = partial.model;
 		if ('serialNumber' in partial) this.serialNumber = partial.serialNumber;
+		if ('parentId' in partial) this.parentId = partial.parentId;
 		if ('dataOwnerGroups' in partial && partial.dataOwnerGroups !== undefined) this.dataOwnerGroups = partial.dataOwnerGroups;
 		if ('groupLinkType' in partial) this.groupLinkType = partial.groupLinkType;
+		if ('picture' in partial) this.picture = partial.picture;
 		if ('properties' in partial && partial.properties !== undefined) this.properties = partial.properties;
 		if ('hcPartyKeys' in partial && partial.hcPartyKeys !== undefined) this.hcPartyKeys = partial.hcPartyKeys;
 		if ('aesExchangeKeys' in partial && partial.aesExchangeKeys !== undefined) this.aesExchangeKeys = partial.aesExchangeKeys;
@@ -211,6 +249,7 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 		if ('publicKeysForOaepWithSha256' in partial && partial.publicKeysForOaepWithSha256 !== undefined) this.publicKeysForOaepWithSha256 = partial.publicKeysForOaepWithSha256;
 		if ('cryptoActorProperties' in partial && partial.cryptoActorProperties !== undefined) this.cryptoActorProperties = partial.cryptoActorProperties;
 		if ('extensions' in partial) this.extensions = partial.extensions;
+		if ('customisedTypeId' in partial) this.customisedTypeId = partial.customisedTypeId;
 		if ('customisedModelVersion' in partial) this.customisedModelVersion = partial.customisedModelVersion;
 	}
 
@@ -226,13 +265,18 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 		if (this.responsible != undefined) res['responsible'] = this.responsible
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
+		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
+		if (this.externalId != undefined) res['externalId'] = this.externalId
 		if (this.name != undefined) res['name'] = this.name
 		if (this.type != undefined) res['type'] = this.type
 		if (this.brand != undefined) res['brand'] = this.brand
 		if (this.model != undefined) res['model'] = this.model
 		if (this.serialNumber != undefined) res['serialNumber'] = this.serialNumber
+		if (this.parentId != undefined) res['parentId'] = this.parentId
 		res['dataOwnerGroups'] = this.dataOwnerGroups.map((x0) => x0.toJSON() )
 		if (this.groupLinkType != undefined) res['groupLinkType'] = this.groupLinkType
+		if (this.picture != undefined) res['picture'] = encodeBase64(this.picture)
 		res['properties'] = this.properties.map((x0) => x0.toJSON() )
 		res['hcPartyKeys'] = Object.fromEntries(Object.entries(this.hcPartyKeys).map(([k0, v0]) => [k0, v0.map((x1) => x1 )]))
 		res['aesExchangeKeys'] = Object.fromEntries(Object.entries(this.aesExchangeKeys).map(([k0, v0]) => [k0, Object.fromEntries(Object.entries(v0).map(([k1, v1]) => [k1, Object.fromEntries(Object.entries(v1).map(([k2, v2]) => [k2, v2]))]))]))
@@ -242,6 +286,7 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 		res['publicKeysForOaepWithSha256'] = this.publicKeysForOaepWithSha256.map((x0) => x0 )
 		res['cryptoActorProperties'] = this.cryptoActorProperties.map((x0) => x0.toJSON() )
 		if (this.extensions != undefined) res['extensions'] = this.extensions
+		if (this.customisedTypeId != undefined) res['customisedTypeId'] = this.customisedTypeId
 		if (this.customisedModelVersion != undefined) res['customisedModelVersion'] = this.customisedModelVersion
 		res['$ktClass'] = 'com.icure.cardinal.sdk.model.Device'
 		return res
@@ -263,13 +308,18 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
+			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
+			externalId: expectString(extractEntry(jCpy, 'externalId', false, path), true, [...path, ".externalId"]),
 			name: expectString(extractEntry(jCpy, 'name', false, path), true, [...path, ".name"]),
 			type: expectString(extractEntry(jCpy, 'type', false, path), true, [...path, ".type"]),
 			brand: expectString(extractEntry(jCpy, 'brand', false, path), true, [...path, ".brand"]),
 			model: expectString(extractEntry(jCpy, 'model', false, path), true, [...path, ".model"]),
 			serialNumber: expectString(extractEntry(jCpy, 'serialNumber', false, path), true, [...path, ".serialNumber"]),
+			parentId: expectString(extractEntry(jCpy, 'parentId', false, path), true, [...path, ".parentId"]),
 			dataOwnerGroups: expectArray(extractEntry(jCpy, 'dataOwnerGroups', false, path), false, [...path, ".dataOwnerGroups"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, DataOwnerGroupLink.fromJSON)),
 			groupLinkType: expectStringEnum(extractEntry(jCpy, 'groupLinkType', false, path), true, [...path, ".groupLinkType"], DataOwnerGroupLinkType, 'DataOwnerGroupLinkType'),
+			picture: decodeBase64(expectString(extractEntry(jCpy, 'picture', false, path), true, [...path, ".picture"]), [...path, ".picture"]),
 			properties: expectArray(extractEntry(jCpy, 'properties', false, path), false, [...path, ".properties"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, DecryptedPropertyStub.fromJSON)),
 			hcPartyKeys: expectMap(
 				extractEntry(jCpy, 'hcPartyKeys', false, path),
@@ -321,6 +371,7 @@ export class Device implements StoredDocument, ICureDocument<string>, HasMedical
 			publicKeysForOaepWithSha256: expectArray(extractEntry(jCpy, 'publicKeysForOaepWithSha256', false, path), false, [...path, ".publicKeysForOaepWithSha256"], (x0, p0) => expectString(x0, false, p0) as SpkiHexString),
 			cryptoActorProperties: expectArray(extractEntry(jCpy, 'cryptoActorProperties', false, path), false, [...path, ".cryptoActorProperties"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, DecryptedPropertyStub.fromJSON)),
 			extensions: extractEntry(jCpy, 'extensions', false, path),
+			customisedTypeId: expectString(extractEntry(jCpy, 'customisedTypeId', false, path), true, [...path, ".customisedTypeId"]),
 			customisedModelVersion: expectNumber(extractEntry(jCpy, 'customisedModelVersion', false, path), true, true, [...path, ".customisedModelVersion"]),
 		})
 		if (!ignoreUnknownKeys) {

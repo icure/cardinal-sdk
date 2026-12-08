@@ -3,10 +3,11 @@
 
 package com.icure.cardinal.sdk.crypto.encryptor.`impl`.generated
 
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptor
-import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptorsFactoryContext
 import com.icure.cardinal.sdk.crypto.encryptor.ExtensionsEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.RootEntityEncryptorFactory
 import com.icure.cardinal.sdk.crypto.encryptor.encryptExtension
 import com.icure.cardinal.sdk.crypto.encryptor.`impl`.AbstractEntityEncryptor
 import com.icure.cardinal.sdk.model.DecryptedTopic
@@ -20,52 +21,19 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlin.Boolean
+import kotlin.Int
 import kotlin.Lazy
 import kotlin.String
 import kotlin.Suppress
 
 @InternalIcureApi
-internal object TopicEncryptorFactory : EntityEncryptorFactory<EncryptedTopic, DecryptedTopic> {
-	override val empty: EntityEncryptor<EncryptedTopic, DecryptedTopic> =
-		object : EntityEncryptor<EncryptedTopic, DecryptedTopic> {
-			override suspend fun encrypt(
-				encryptionKey: AesKey<AesAlgorithm.CbcWithPkcs7Padding>,
-				clearEntity: DecryptedTopic,
-			): EncryptedTopic =
-				EncryptedTopic(
-					id = clearEntity.id,
-					rev = clearEntity.rev,
-					created = clearEntity.created,
-					modified = clearEntity.modified,
-					healthElementId = clearEntity.healthElementId,
-					contactId = clearEntity.contactId,
-					description = clearEntity.description,
-					codes = clearEntity.codes,
-					tags = clearEntity.tags,
-					author = clearEntity.author,
-					responsible = clearEntity.responsible,
-					deletionDate = clearEntity.deletionDate,
-					activeParticipants = clearEntity.activeParticipants,
-					securityMetadata = clearEntity.securityMetadata,
-					secretForeignKeys = clearEntity.secretForeignKeys,
-					cryptedForeignKeys = clearEntity.cryptedForeignKeys,
-					delegations = clearEntity.delegations,
-					encryptionKeys = clearEntity.encryptionKeys,
-					encryptedSelf = null,
-					linkedHealthElements = clearEntity.linkedHealthElements,
-					linkedServices = clearEntity.linkedServices,
-					extensions = clearEntity.extensions,
-					customisedModelVersion = clearEntity.customisedModelVersion,
-				)
-		}
-
+internal object TopicEncryptorFactory : RootEntityEncryptorFactory<EncryptedTopic, DecryptedTopic> {
 	override fun create(
-		entityManifestName: String,
+		manifest: BuiltinRootEntityEncryptionManifest,
 		encryptorsFactoryContext: EntityEncryptorsFactoryContext,
 		encodingJson: Json,
 		cryptoService: CryptoService,
 	): EntityEncryptor<EncryptedTopic, DecryptedTopic> {
-		val manifest = encryptorsFactoryContext.getManifest(entityManifestName)
 		val extensionsEncryptor =
 			manifest.currentExtensionsManifest?.let {
 				encryptorsFactoryContext.getExtensionEncryptorsProvider(
@@ -84,11 +52,15 @@ internal object TopicEncryptorFactory : EntityEncryptorFactory<EncryptedTopic, D
 			tags_e = "tags" in manifest.fieldsToEncrypt,
 			author_e = "author" in manifest.fieldsToEncrypt,
 			responsible_e = "responsible" in manifest.fieldsToEncrypt,
+			medicalLocationId_e = "medicalLocationId" in manifest.fieldsToEncrypt,
+			endOfLife_e = "endOfLife" in manifest.fieldsToEncrypt,
 			linkedHealthElements_e = "linkedHealthElements" in manifest.fieldsToEncrypt,
 			linkedServices_e = "linkedServices" in manifest.fieldsToEncrypt,
 			extensionsEncryptor = extensionsEncryptor,
 			encodingJson = encodingJson,
 			cryptoService = cryptoService,
+			currentVersion = manifest.currentVersion,
+			customisedTypeId = manifest.customisedTypeId,
 		)
 	}
 }
@@ -104,16 +76,26 @@ private class TopicEncryptor(
 	private val tags_e: Boolean,
 	private val author_e: Boolean,
 	private val responsible_e: Boolean,
+	private val medicalLocationId_e: Boolean,
+	private val endOfLife_e: Boolean,
 	private val linkedHealthElements_e: Boolean,
 	private val linkedServices_e: Boolean,
 	private val extensionsEncryptor: Lazy<ExtensionsEncryptors>?,
 	private val encodingJson: Json,
 	cryptoService: CryptoService,
+	private val currentVersion: Int?,
+	private val customisedTypeId: String?,
 ) : AbstractEntityEncryptor<EncryptedTopic, DecryptedTopic>(cryptoService) {
 	override suspend fun encrypt(
 		encryptionKey: AesKey<AesAlgorithm.CbcWithPkcs7Padding>,
 		clearEntity: DecryptedTopic,
 	): EncryptedTopic {
+		require(
+			clearEntity.customisedTypeId == customisedTypeId &&
+				clearEntity.customisedModelVersion == currentVersion,
+		) {
+			"""Can't encrypt Topic with customised type ${clearEntity.customisedTypeId} and version ${clearEntity.customisedModelVersion}: only entities of the current customised type $customisedTypeId at the current version $currentVersion can be encrypted, the entity must be migrated first"""
+		}
 		val dataToEncrypt = mutableMapOf<String, JsonElement>()
 		if (created_e && clearEntity.created != null) dataToEncrypt["created"] = encodingJson.encodeToJsonElement(clearEntity.created)
 		if (modified_e && clearEntity.modified != null) dataToEncrypt["modified"] = encodingJson.encodeToJsonElement(clearEntity.modified)
@@ -139,6 +121,13 @@ private class TopicEncryptor(
 					clearEntity.responsible,
 				)
 		}
+		if (medicalLocationId_e && clearEntity.medicalLocationId != null) {
+			dataToEncrypt["medicalLocationId"] =
+				encodingJson.encodeToJsonElement(
+					clearEntity.medicalLocationId,
+				)
+		}
+		if (endOfLife_e && clearEntity.endOfLife != null) dataToEncrypt["endOfLife"] = encodingJson.encodeToJsonElement(clearEntity.endOfLife)
 		if (linkedHealthElements_e && clearEntity.linkedHealthElements.isNotEmpty()) {
 			dataToEncrypt["linkedHealthElements"] =
 				encodingJson.encodeToJsonElement(
@@ -163,6 +152,8 @@ private class TopicEncryptor(
 			tags = if (tags_e) emptySet() else clearEntity.tags,
 			author = if (author_e) null else clearEntity.author,
 			responsible = if (responsible_e) null else clearEntity.responsible,
+			medicalLocationId = if (medicalLocationId_e) null else clearEntity.medicalLocationId,
+			endOfLife = if (endOfLife_e) null else clearEntity.endOfLife,
 			deletionDate = clearEntity.deletionDate,
 			activeParticipants = clearEntity.activeParticipants,
 			securityMetadata = clearEntity.securityMetadata,
@@ -174,6 +165,7 @@ private class TopicEncryptor(
 			linkedHealthElements = if (linkedHealthElements_e) emptySet() else clearEntity.linkedHealthElements,
 			linkedServices = if (linkedServices_e) emptySet() else clearEntity.linkedServices,
 			extensions = extensionsEncryptor?.value?.encryptExtension(encryptionKey, clearEntity.extensions) ?: clearEntity.extensions,
+			customisedTypeId = clearEntity.customisedTypeId,
 			customisedModelVersion = clearEntity.customisedModelVersion,
 		)
 	}

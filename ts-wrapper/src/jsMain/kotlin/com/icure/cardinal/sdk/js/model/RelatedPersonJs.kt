@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEncryptionMetadataJs
 import com.icure.cardinal.sdk.js.model.base.HasEndOfLifeJs
@@ -30,7 +30,7 @@ import kotlin.js.JsQualifier
 @JsName("RelatedPerson")
 public sealed external interface RelatedPersonJs : StoredDocumentJs, ICureDocumentJs<String>,
 		PersonJs, HasEncryptionMetadataJs, EncryptableJs, HasIdentifierJs, HasEndOfLifeJs,
-		CustomisableRootJs, ExtendableJs {
+		CustomisableBuiltinRootJs, ExtendableJs {
 	public val properties: Array<out PropertyStubJs>
 
 	public val isEncrypted: Boolean
@@ -92,11 +92,15 @@ public external class DecryptedRelatedPersonJs(
 
 	override val securityMetadata: SecurityMetadataJs?
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val extensions: dynamic
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedRelatedPerson")
@@ -155,9 +159,13 @@ public external class EncryptedRelatedPersonJs(
 
 	override val securityMetadata: SecurityMetadataJs?
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val extensions: dynamic
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

@@ -8,6 +8,13 @@ import com.icure.cardinal.sdk.api.ClassificationFlavouredApi
 import com.icure.cardinal.sdk.api.raw.RawClassificationApi
 import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
+import com.icure.cardinal.sdk.crypto.encryptor.BuiltinRootEntityEncryptionManifest
+import com.icure.cardinal.sdk.crypto.encryptor.DecryptorOptions
+import com.icure.cardinal.sdk.crypto.encryptor.EncryptorOptions
+import com.icure.cardinal.sdk.crypto.encryptor.EntityEncryptors
+import com.icure.cardinal.sdk.crypto.encryptor.SharedEncryptorsOptions
+import com.icure.cardinal.sdk.crypto.encryptor.impl.generated.GeneratedEntitiesEncryptorInitializer
+import com.icure.cardinal.sdk.crypto.encryptor.initializeSingleEntityEncryptors
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.ClassificationShareOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
@@ -36,7 +43,10 @@ import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
+import com.icure.cardinal.sdk.options.DecryptedJsonStrictness
+import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.pagination.IdsPageIterator
 import com.icure.cardinal.sdk.utils.pagination.PaginatedListIterator
 import com.icure.utils.InternalIcureApi
@@ -50,21 +60,23 @@ private fun encryptedApiFlavour(
 
 @InternalIcureApi
 private fun decryptedApiFlavour(
-	config: ApiConfiguration
+	config: ApiConfiguration,
+	classificationEncryptors: EntityEncryptors<EncryptedClassification, DecryptedClassification>,
 ): FlavouredApi<EncryptedClassification, DecryptedClassification> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Classification,
-	encryptors = config.encryptors.classification,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Classification,
+	encryptors = classificationEncryptors,
 	getRootModelVersion = { null },
 )
 
 @InternalIcureApi
 private fun tryAndRecoverApiFlavour(
-	config: ApiConfiguration
+	config: ApiConfiguration,
+	classificationEncryptors: EntityEncryptors<EncryptedClassification, DecryptedClassification>,
 ): FlavouredApi<EncryptedClassification, Classification> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Classification,
-	encryptors = config.encryptors.classification,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Classification,
+	encryptors = classificationEncryptors,
 	getRootModelVersion = { null },
 )
 
@@ -115,7 +127,7 @@ private class ClassificationFlavouredApiImpl<E : Classification>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			null,
 			classification,
-			EntityWithEncryptionMetadataTypeName.Classification,
+			EntityWithEncryptionMetadataTypeName.Builtin.Classification,
 			delegates.keyAsLocalDataOwnerReferences(),
 			true,
 			{ getClassification(it) ?: throw NotFoundException("Classification $it not found") },
@@ -139,7 +151,7 @@ private class ClassificationFlavouredApiImpl<E : Classification>(
 				config.crypto.entity.secretIdsOf(
 					null,
 					patient,
-					EntityWithEncryptionMetadataTypeName.Patient,
+					EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 					null
 				).toList())
 		).successBody()
@@ -176,13 +188,40 @@ private class AbstractClassificationBasicFlavourlessApi(val rawApi: RawClassific
 }
 
 @InternalIcureApi
+private fun fixedClassificationEncryptors(
+	config: ApiConfiguration,
+): EntityEncryptors<EncryptedClassification, DecryptedClassification> =
+	// Classification is a legacy entity type: its encryption is not configurable, and like for maintenance tasks we always use
+	// the same fixed configuration.
+	GeneratedEntitiesEncryptorInitializer.initializeSingleEntityEncryptors<EncryptedClassification, DecryptedClassification>(
+		BuiltinRootEntityEncryptionManifest(
+			fieldsToEncrypt = setOf("label"),
+			recursiveEncryption = emptyMap(),
+		),
+		emptyMap(),
+		// The classification encryptor does not depend on these options (no legacy content or renamed fields)
+		EncryptorOptions(
+			useLegacyServiceContentEncryption = false,
+			serializeEncryptedSelfUsingLegacyNames = false
+		),
+		DecryptorOptions(
+			unversionedEntitiesDecryptedJsonStrictness = DecryptedJsonStrictness.IgnoreBadValues
+		),
+		SharedEncryptorsOptions(
+			json = Serialization.lenientJson,
+			cryptoService = config.crypto.primitives,
+		)
+	)
+
+@InternalIcureApi
 internal fun initClassificationApi(
 	rawApi: RawClassificationApi,
 	config: ApiConfiguration,
 ): ClassificationApi {
-	val decryptedFlavour = decryptedApiFlavour(config)
+	val classificationEncryptors = fixedClassificationEncryptors(config)
+	val decryptedFlavour = decryptedApiFlavour(config, classificationEncryptors)
 	val encryptedFlavour = encryptedApiFlavour(config)
-	val tryAndRecoverFlavour = tryAndRecoverApiFlavour(config)
+	val tryAndRecoverFlavour = tryAndRecoverApiFlavour(config, classificationEncryptors)
 	return ClassificationApiImpl(
 		rawApi,
 		config,
@@ -226,25 +265,32 @@ private class ClassificationApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			EntityWithEncryptionMetadataTypeName.Classification,
+			EntityWithEncryptionMetadataTypeName.Builtin.Classification,
 			OwningEntityDetails(
 				null,
 				patient.id,
-				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Patient, secretId),
+				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Builtin.Patient, secretId),
 			),
 			initializeEncryptionKey = true,
 			autoDelegations = (delegates.mapValues { it.value.toDefaultDelegateOptions() } + user?.autoDelegationsFor(DelegationTag.MedicalInformation).orEmpty()).keyAsLocalDataOwnerReferences(),
 			alternateRootDataOwnerReference = alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
 		).updatedEntity
 
-	override suspend fun getEncryptionKeysOf(classification: Classification): Set<HexString> = crypto.entity.encryptionKeysOf(null, classification, EntityWithEncryptionMetadataTypeName.Classification, null)
+	override suspend fun getEncryptionKeysOf(classification: Classification): Set<HexString> = crypto.entity.encryptionKeysOf(null, classification, EntityWithEncryptionMetadataTypeName.Builtin.Classification, null)
 
-	override suspend fun hasWriteAccess(classification: Classification): Boolean = crypto.entity.hasWriteAccess(null, classification, EntityWithEncryptionMetadataTypeName.Classification)
+	override suspend fun getSecretIdsOf(classification: Classification): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			crypto.entity.secretIdsWithDataOwnersInfo(null, listOf(classification), EntityWithEncryptionMetadataTypeName.Builtin.Classification).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single classification"
+		}
 
-	override suspend fun decryptPatientIdOf(classification: Classification): Set<String> = crypto.entity.owningEntityIdsOf(null, classification, EntityWithEncryptionMetadataTypeName.Classification, null)
+	override suspend fun hasWriteAccess(classification: Classification): Boolean = crypto.entity.hasWriteAccess(null, classification, EntityWithEncryptionMetadataTypeName.Builtin.Classification)
+
+	override suspend fun decryptPatientIdOf(classification: Classification): Set<String> = crypto.entity.owningEntityIdsOf(null, classification, EntityWithEncryptionMetadataTypeName.Builtin.Classification, null)
 
 	override suspend fun createDelegationDeAnonymizationMetadata(entity: Classification, delegates: Set<String>) {
-		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(null, entity, EntityWithEncryptionMetadataTypeName.Classification, delegates.asLocalDataOwnerReferences())
+		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(null, entity, EntityWithEncryptionMetadataTypeName.Builtin.Classification, delegates.asLocalDataOwnerReferences())
 	}
 
 	override suspend fun decrypt(classification: EncryptedClassification): DecryptedClassification =
@@ -277,7 +323,7 @@ private class ClassificationApiImpl(
 		val stubs = rawApi.findClassificationsDelegationsStubsByIds(classificationIds = ListOfIds(distinctIds.toList())).successBody()
 		val result = config.crypto.entity.simpleBulkShareOrUpdateEncryptedEntityMetadataNoEntities(
 			entities = stubs,
-			entitiesType = EntityWithEncryptionMetadataTypeName.Classification,
+			entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.Classification,
 			delegates = normalizedDelegates,
 			autoRetry = true,
 			getUpdatedEntity = { rawApi.getClassification(classificationId = it).successBody().asIcureStub() },

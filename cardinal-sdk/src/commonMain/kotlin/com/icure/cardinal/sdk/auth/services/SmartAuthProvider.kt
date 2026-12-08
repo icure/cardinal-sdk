@@ -30,8 +30,11 @@ internal class SmartAuthProvider private constructor(
 			allowSecretRetry: Boolean,
 			messageGatewayApi: RawMessageGatewayApi,
 			krakenUrl: String,
+			designDocSchemaVersion: Int?,
+			requireValidInitialRefreshToken: Boolean = false,
 		) = SmartAuthProvider(
 			SmartTokenProvider(
+				requireValidInitialRefreshToken = requireValidInitialRefreshToken,
 				loginUsername = loginUsername,
 				groupId = groupId,
 				projectId = projectId,
@@ -46,6 +49,7 @@ internal class SmartAuthProvider private constructor(
 				messageGatewayApi = messageGatewayApi,
 				krakenUrl = krakenUrl,
 				scopeDataOwnerId = null,
+				designDocSchemaVersion = designDocSchemaVersion
 			),
 			groupId
 		)

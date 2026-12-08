@@ -12,7 +12,9 @@ import com.icure.cardinal.sdk.js.options.external.BasicToFullSdkOptionsJs
  import com.icure.cardinal.sdk.js.options.external.SdkOptionsJs
 import com.icure.cardinal.sdk.js.storage.loadKeyStorageOptions
  import com.icure.cardinal.sdk.js.utils.cardinalInternalGlobals
+ import com.icure.cardinal.sdk.crypto.encryptor.EntitiesEncryptionManifests
  import com.icure.cardinal.sdk.options.AnonymousSdkOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.options.BasicSdkOptions
 import com.icure.cardinal.sdk.options.BasicToFullSdkOptions
  import com.icure.cardinal.sdk.options.CustomisedSdkOptions
@@ -20,7 +22,6 @@ import com.icure.cardinal.sdk.options.BasicToFullSdkOptions
  import com.icure.cardinal.sdk.options.EncryptedFieldsOptions
  import com.icure.cardinal.sdk.options.EntityListDecodingStrategy
  import com.icure.cardinal.sdk.options.MalformedEntity
- import com.icure.cardinal.sdk.options.PartialEncryptedManifest
  import com.icure.cardinal.sdk.options.SdkOptions
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.kryptom.crypto.external.XCryptoService
@@ -55,6 +56,7 @@ suspend fun SdkOptionsJs.toKt(): SdkOptions {
 		} ?: defaultSdkOptions.unversionedEntitiesDecryptedJsonStrictness,
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultSdkOptions.entityListDecodingStrategy,
+		designDocSchemaVersion = this.designDocSchemaVersion,
 	)
 }
 
@@ -71,6 +73,7 @@ suspend fun BasicSdkOptionsJs.toKt(): BasicSdkOptions {
 		dataOwnerScope = this.dataOwnerScope ?: defaultApiOptions.dataOwnerScope,
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultApiOptions.entityListDecodingStrategy,
+		designDocSchemaVersion = this.designDocSchemaVersion,
 	)
 }
 
@@ -103,6 +106,12 @@ fun CustomisedSdkOptionsJs.toKt(): CustomisedSdkOptions {
 	val defaultSdkOptions = CustomisedSdkOptions()
 	return CustomisedSdkOptions(
 		encryptedFieldsOptions = parseEncryptedFieldOptions(encryptedFieldsOptions) ?: defaultSdkOptions.encryptedFieldsOptions,
+		knownCustomEntityTypes = knownCustomEntityTypes?.mapTo(mutableSetOf()) {
+			EntityWithEncryptionMetadataTypeName.Custom(it)
+		} ?: defaultSdkOptions.knownCustomEntityTypes,
+		hiddenBuiltinEntityTypes = hiddenBuiltinEntityTypes?.mapTo(mutableSetOf()) {
+			EntityWithEncryptionMetadataTypeName.Builtin.valueOf(it)
+		} ?: defaultSdkOptions.hiddenBuiltinEntityTypes,
 	)
 }
 
@@ -128,7 +137,11 @@ private fun parseEncryptedFieldOptions(options: dynamic): EncryptedFieldsOptions
 	if (options == "Default") return EncryptedFieldsOptions.Default
 	val manifestsJson = options.manifestsJson
 	if (manifestsJson != null) {
-		return EncryptedFieldsOptions.Custom(Json.decodeFromDynamic(PartialEncryptedManifest.serializer(), manifestsJson))
+		return EncryptedFieldsOptions.Custom(
+			manifests = Json.decodeFromDynamic(EntitiesEncryptionManifests.serializer(), manifestsJson),
+			useLegacyServiceContentEncryption = options.useLegacyServiceContentEncryption == true,
+			serializeEncryptedSelfUsingLegacyNames = options.serializeEncryptedSelfUsingLegacyNames == true,
+		)
 	}
 	throw IllegalArgumentException("Invalid encryptedFieldsOptions: $options")
 }

@@ -4,6 +4,7 @@ import {BulkShareByIdsResult} from '../crypto/entities/BulkShareByIdsResult.mjs'
 import {ClassificationShareOptions} from '../crypto/entities/ClassificationShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
 import {Classification, DecryptedClassification, EncryptedClassification} from '../model/Classification.mjs';
+import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {Patient} from '../model/Patient.mjs';
 import {User} from '../model/User.mjs';
 import {DocIdentifier} from '../model/couchdb/DocIdentifier.mjs';
@@ -40,10 +41,21 @@ export interface ClassificationApi {
 	 *  of the access log the method will return an empty set.
 	 *  Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 *  versions of iCure where this was not a guarantee.
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param classification a classification
 	 *  @return the encryption keys extracted from the provided classification.
 	 */
 	getEncryptionKeysOf(classification: Classification): Promise<Array<HexString>>;
+
+	/**
+	 *
+	 *  Get all the secret ids that the current data owner can access from the provided classification.
+	 *  @param classification a classification
+	 *  @return a map where the keys are the secret ids of the classification and the value is a set of references
+	 *  ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	getSecretIdsOf(classification: Classification): Promise<{ [ key: string ]: Array<EntityReferenceInGroup> }>;
 
 	/**
 	 *
@@ -62,6 +74,8 @@ export interface ClassificationApi {
 	 *  Attempts to extract the patient id linked to a classification.
 	 *  Note: classifications usually should be linked with only one patient, but this method returns a set for compatibility
 	 *  with older versions of iCure
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param classification a classification
 	 *  @return the id of the patient linked to the classification, or empty if the current user can't access any patient id
 	 *  of the classification.
@@ -97,6 +111,9 @@ export interface ClassificationApi {
 	 *  delegator-delegate pair, you will not be able to see if P has access to a classification that was created by H and
 	 *  shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 *
 	 *  @param entity a classification
 	 *  @param delegates a set of data owner ids
 	 */
@@ -115,6 +132,9 @@ export interface ClassificationApi {
 	/**
 	 *
 	 *  Tries to decrypt a classification, returns the input if it is not possible.
+	 *  Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 *  or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 *  thrown instead.
 	 *  @param classification an encrypted classification
 	 *  @return the decrypted classification if the decryption was successful or the input if it was not.
 	 */

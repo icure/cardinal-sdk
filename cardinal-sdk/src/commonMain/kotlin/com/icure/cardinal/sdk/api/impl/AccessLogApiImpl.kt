@@ -16,6 +16,7 @@ import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
 import com.icure.cardinal.sdk.crypto.entities.AccessLogDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.AccessLogShareOptions
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
@@ -51,6 +52,7 @@ import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -70,7 +72,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedAccessLog, DecryptedAccessLog> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.AccessLog,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 	encryptors = config.encryptors.accessLog,
 	getRootModelVersion = EncryptedAccessLog::customisedModelVersion,
 )
@@ -80,7 +82,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedAccessLog, AccessLog> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.AccessLog,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 	encryptors = config.encryptors.accessLog,
 	getRootModelVersion = EncryptedAccessLog::customisedModelVersion,
 )
@@ -309,7 +311,7 @@ private abstract class AbstractAccessLogFlavouredApi<E : AccessLog>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId = groupId,
 			entity = accessLog,
-			entityType = EntityWithEncryptionMetadataTypeName.AccessLog,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 			delegates = delegates,
 			autoRetry = true,
 			getUpdatedEntity = { doGetAccessLog(groupId = groupId, entityId = it) ?: throw NotFoundException("Access log $it not found") },
@@ -412,7 +414,8 @@ private class AccessLogFlavouredInGroupApiImpl<E : AccessLog>(
 
 @InternalIcureApi
 private abstract class AbstractAccessLogBasicFlavourless(
-	protected val rawApi: RawAccessLogApi
+	protected val rawApi: RawAccessLogApi,
+	protected val config: BasicApiConfiguration
 ) {
 	protected suspend fun doDeleteAccessLogById(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
 		(
@@ -448,10 +451,20 @@ private abstract class AbstractAccessLogBasicFlavourless(
 				rawApi.purgeAccessLogsInGroup(groupId = groupId, accessLogIdsAndRevs = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, accessLog: AccessLog): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			accessLog,
+			EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
+		)
 }
 
 @InternalIcureApi
-private class AbstractAccessLogBasicFlavourlessApi(rawApi: RawAccessLogApi) : AbstractAccessLogBasicFlavourless(rawApi), AccessLogBasicFlavourlessApi {
+private class AbstractAccessLogBasicFlavourlessApi(
+	rawApi: RawAccessLogApi,
+	config: BasicApiConfiguration
+) : AbstractAccessLogBasicFlavourless(rawApi, config), AccessLogBasicFlavourlessApi {
 
 	override suspend fun deleteAccessLogById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteAccessLogById(groupId = null, entityId, rev)
@@ -465,10 +478,16 @@ private class AbstractAccessLogBasicFlavourlessApi(rawApi: RawAccessLogApi) : Ab
 
 	override suspend fun purgeAccessLogsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
 		doPurgeAccessLogsByIds(groupId = null, entityIds)
+
+	override suspend fun getDataOwnersWithAccessTo(accessLog: AccessLog): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, accessLog = accessLog)
 }
 
 @InternalIcureApi
-private class AccessLogBasicFlavourlessInGroupApiImpl(rawApi: RawAccessLogApi) : AbstractAccessLogBasicFlavourless(rawApi), AccessLogBasicFlavourlessInGroupApi {
+private class AccessLogBasicFlavourlessInGroupApiImpl(
+	rawApi: RawAccessLogApi,
+	config: BasicApiConfiguration
+) : AbstractAccessLogBasicFlavourless(rawApi, config), AccessLogBasicFlavourlessInGroupApi {
 	override suspend fun deleteAccessLogById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		GroupScoped(doDeleteAccessLogById(entityId.groupId, entityId.entity.id, entityId.entity.rev), entityId.groupId)
 
@@ -485,6 +504,9 @@ private class AccessLogBasicFlavourlessInGroupApiImpl(rawApi: RawAccessLogApi) :
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeAccessLogsByIds(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(accessLog: GroupScoped<AccessLog>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = accessLog.groupId, accessLog = accessLog.entity)
 }
 
 @InternalIcureApi
@@ -507,7 +529,7 @@ private class AccessLogApiImpl(
 	private val decryptedFlavour: FlavouredApi<EncryptedAccessLog, DecryptedAccessLog>,
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedAccessLog, AccessLog>
 ) : AccessLogApi,
-	AccessLogBasicFlavourlessApi by AbstractAccessLogBasicFlavourlessApi(rawApi),
+	AccessLogBasicFlavourlessApi by AbstractAccessLogBasicFlavourlessApi(rawApi, config),
 	AccessLogFlavouredApi<DecryptedAccessLog> by AccessLogFlavouredApiImpl(rawApi, config, decryptedFlavour) {
 
 	override val encrypted: AccessLogFlavouredApi<EncryptedAccessLog> = AccessLogFlavouredApiImpl(rawApi, config, encryptedFlavour)
@@ -515,7 +537,7 @@ private class AccessLogApiImpl(
 	override val tryAndRecover: AccessLogFlavouredApi<AccessLog> = AccessLogFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 
 	override val inGroup: AccessLogInGroupApi = object : AccessLogInGroupApi,
-		AccessLogBasicFlavourlessInGroupApi by AccessLogBasicFlavourlessInGroupApiImpl(rawApi),
+		AccessLogBasicFlavourlessInGroupApi by AccessLogBasicFlavourlessInGroupApiImpl(rawApi, config),
 		AccessLogFlavouredInGroupApi<DecryptedAccessLog> by AccessLogFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour) {
 		override val encrypted: AccessLogFlavouredInGroupApi<EncryptedAccessLog> =
 			AccessLogFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
@@ -584,7 +606,7 @@ private class AccessLogApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(accessLog: GroupScoped<AccessLog>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(accessLog.groupId, accessLog.entity).mapNullGroupTo(accessLog.groupId)
+			doDecryptPatientIdOf(accessLog.groupId, accessLog.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<AccessLog>,
@@ -593,6 +615,9 @@ private class AccessLogApiImpl(
 
 		override suspend fun getEncryptionKeysOf(accessLog: GroupScoped<AccessLog>): Set<HexString> =
 			doGetEncryptionKeysOf(accessLog.groupId, accessLog.entity)
+
+		override suspend fun getSecretIdsOf(accessLog: GroupScoped<AccessLog>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(accessLog.groupId, accessLog.entity)
 
 		override suspend fun hasWriteAccess(accessLog: GroupScoped<AccessLog>): Boolean =
 			doHasWriteAccess(accessLog.groupId, accessLog.entity)
@@ -618,12 +643,22 @@ private class AccessLogApiImpl(
 	override suspend fun getEncryptionKeysOf(accessLog: AccessLog): Set<HexString> = doGetEncryptionKeysOf(null, accessLog)
 
 	private suspend fun doGetEncryptionKeysOf(groupId: String?, accessLog: AccessLog): Set<HexString> =
-		crypto.entity.encryptionKeysOf(groupId, accessLog, EntityWithEncryptionMetadataTypeName.AccessLog, null)
+		crypto.entity.encryptionKeysOf(groupId, accessLog, EntityWithEncryptionMetadataTypeName.Builtin.AccessLog, null)
+
+	override suspend fun getSecretIdsOf(accessLog: AccessLog): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, accessLog)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, accessLog: AccessLog): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(accessLog), EntityWithEncryptionMetadataTypeName.Builtin.AccessLog).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single access log"
+		}
 
 	override suspend fun hasWriteAccess(accessLog: AccessLog): Boolean = doHasWriteAccess(null, accessLog)
 
 	private suspend fun doHasWriteAccess(groupId: String?, accessLog: AccessLog): Boolean =
-		crypto.entity.hasWriteAccess(groupId, accessLog, EntityWithEncryptionMetadataTypeName.AccessLog)
+		crypto.entity.hasWriteAccess(groupId, accessLog, EntityWithEncryptionMetadataTypeName.Builtin.AccessLog)
 
 	override suspend fun decryptPatientIdOf(accessLog: AccessLog) = doDecryptPatientIdOf(null, accessLog)
 
@@ -631,7 +666,7 @@ private class AccessLogApiImpl(
 		crypto.entity.owningEntityIdsOf(
 			groupId,
 			accessLog,
-			EntityWithEncryptionMetadataTypeName.AccessLog,
+			EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 			null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -646,7 +681,7 @@ private class AccessLogApiImpl(
 		entity: AccessLog,
 		delegates: Set<EntityReferenceInGroup>
 	) {
-		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.AccessLog, delegates)
+		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.Builtin.AccessLog, delegates)
 	}
 
 	override suspend fun withEncryptionMetadata(
@@ -721,15 +756,15 @@ private class AccessLogApiImpl(
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			entityType = EntityWithEncryptionMetadataTypeName.AccessLog,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.AccessLog,
 			owningEntityDetails = patientInGroup?.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					patientGroup,
 					patient.id,
 					crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -802,10 +837,10 @@ private class AccessLogBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedAccessLog, EncryptedAccessLog>,
 ) : AccessLogBasicApi,
 	AccessLogBasicFlavouredApi<EncryptedAccessLog> by AccessLogBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	AccessLogBasicFlavourlessApi by AbstractAccessLogBasicFlavourlessApi(rawApi) {
+	AccessLogBasicFlavourlessApi by AbstractAccessLogBasicFlavourlessApi(rawApi, config) {
 
 	override val inGroup: AccessLogBasicInGroupApi = object : AccessLogBasicInGroupApi,
-		AccessLogBasicFlavourlessInGroupApi by AccessLogBasicFlavourlessInGroupApiImpl(rawApi),
+		AccessLogBasicFlavourlessInGroupApi by AccessLogBasicFlavourlessInGroupApiImpl(rawApi, config),
 		AccessLogBasicFlavouredInGroupApi<EncryptedAccessLog> by AccessLogBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour) {
 
 		override suspend fun matchAccessLogsBy(

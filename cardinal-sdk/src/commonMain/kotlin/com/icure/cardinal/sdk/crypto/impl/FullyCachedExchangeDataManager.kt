@@ -37,6 +37,7 @@ class FullyCachedExchangeDataManager(
 	cryptoService: CryptoService,
 	sdkScope: CoroutineScope,
 	sdkBoundGroup: SdkBoundGroup?,
+	knownEntityTypes: Set<EntityWithEncryptionMetadataTypeName>,
 ) : AbstractExchangeDataManager(
 	base = base,
 	userEncryptionKeys = userEncryptionKeys,
@@ -45,6 +46,7 @@ class FullyCachedExchangeDataManager(
 	cryptoService = cryptoService,
 	sdkScope = sdkScope,
 	sdkBoundGroup = sdkBoundGroup,
+	knownEntityTypes = knownEntityTypes,
 ) {
 	override fun createManagerForGroup(groupId: String?): AbstractExchangeDataManagerInGroup =
 		FullyCachedExchangeDataManagerInGroup(
@@ -56,6 +58,7 @@ class FullyCachedExchangeDataManager(
 			sdkBoundGroup = sdkBoundGroup,
 			sdkScope = sdkScope,
 			requestGroup = groupId,
+			knownEntityTypes = knownEntityTypes,
 		)
 }
 
@@ -69,6 +72,7 @@ private class FullyCachedExchangeDataManagerInGroup(
 	sdkBoundGroup: SdkBoundGroup?,
 	sdkScope: CoroutineScope,
 	requestGroup: String?,
+	knownEntityTypes: Set<EntityWithEncryptionMetadataTypeName>,
 ) : AbstractExchangeDataManagerInGroup(
 	base = base,
 	userEncryptionKeys = userEncryptionKeys,
@@ -77,14 +81,39 @@ private class FullyCachedExchangeDataManagerInGroup(
 	cryptoService = cryptoService,
 	sdkBoundGroup = sdkBoundGroup,
 	requestGroup = requestGroup,
+	knownEntityTypes = knownEntityTypes,
 ) {
 	private class Caches(
 		// TODO Currently this is exchange data only by real group id; we don't support yet anonymous data owners part of simple type groups, might change in future
 		val dataById: Map<String, CachedExchangeDataDetails>,
 		val dataByDelegationKey: Map<SecureDelegationKeyString, CachedExchangeDataDetails>,
 		val verifiedDataByDelegateId: Map<String, CachedExchangeDataDetails>,
-		val entityTypeToAccessControlKeysValue: Map<EntityWithEncryptionMetadataTypeName, List<Base64String>>,
 	) {
+		private val accessControlKeysCacheLock = Mutex()
+		@Volatile
+		private var entityTypeToAccessControlKeysValueCache: Map<String, List<Base64String>> = emptyMap()
+
+		suspend fun getAccessControlKeysValue(
+			entityType: EntityWithEncryptionMetadataTypeName,
+			cryptoService: CryptoService
+		): List<Base64String> =
+			entityTypeToAccessControlKeysValueCache[entityType.id] ?: accessControlKeysCacheLock.withLock {
+				// First check again if it exists after we got the lock, maybe someone added it since then
+				entityTypeToAccessControlKeysValueCache[entityType.id] ?: kotlin.run {
+					val allAccessControlSecrets = dataById.values.mapNotNull {
+						it.decryptedDetails?.decryptedContent?.accessControlSecret
+					}
+					// Compute inside the lock, blocks potentially parallel computation for other kinds of entities, but
+					// at least prevents many parallel computation for same entity.
+					val computed = allAccessControlSecrets.map { s ->
+						s.toAccessControlKeyStringFor(entityType, cryptoService)
+					}.encodeAsAccessControlHeaders()
+					entityTypeToAccessControlKeysValueCache += entityType.id to computed
+					computed
+				}
+			}
+
+
 		fun getEncryptionDataTo(delegateReferenceString: String): ExchangeDataWithUnencryptedContent? =
 			verifiedDataByDelegateId[delegateReferenceString]?.let { data ->
 				ExchangeDataWithUnencryptedContent(
@@ -224,9 +253,10 @@ private class FullyCachedExchangeDataManagerInGroup(
 			val prevCaches = caches
 			caches = cacheUpdateAndNewDataCreationScope.async {
 				val awaitedPrevCaches = prevCaches.await()
-				val secureDelegationKeys = created.unencryptedContent.accessControlSecret
-					.allAccessControlKeys(cryptoService)
-					.mapTo(mutableSetOf()) { it.toSecureDelegationKeyString(cryptoService) }
+				val secureDelegationKeys = knownEntityTypes.mapTo(mutableSetOf()) {
+					created.unencryptedContent.accessControlSecret
+						.toSecureDelegationKeyFor(it, cryptoService)
+				}
 				val cachedDetails = CachedExchangeDataDetails(
 					created.exchangeData,
 					CachedDecryptedDetails(
@@ -282,26 +312,26 @@ private class FullyCachedExchangeDataManagerInGroup(
 		}
 
 	override suspend fun getEncodedAccessControlKeysValue(entityType: EntityWithEncryptionMetadataTypeName): List<Base64String> =
-		getCachesAndAwaited().second.entityTypeToAccessControlKeysValue.getValue(entityType)
+		getCachesAndAwaited().second.getAccessControlKeysValue(entityType, cryptoService)
 
 	override suspend fun cacheInjectedExchangeData(exchangeDataDetails: List<Pair<ExchangeDataWithUnencryptedContent, Boolean>>) {
-		val exchangeDataDetailsMap = exchangeDataDetails.associate { (data, isVerified) ->
-			val secureDelegationKeys = data.unencryptedContent.accessControlSecret.allAccessControlKeys(cryptoService)
-				.map { it.toSecureDelegationKeyString(cryptoService) }.toSet()
-
-			data.exchangeData.id to CachedExchangeDataDetails(
-				data.exchangeData,
-				CachedDecryptedDetails(
-					data.unencryptedContent, isVerified,
-					secureDelegationKeys,
-				),
-			)
-		}
-
 		creationAndCachesErrorReloadMutex.withLock {
 			val currCaches = caches
 			cacheUpdateAndNewDataCreationScope.async {
 				val awaited = currCaches.await()
+				val exchangeDataDetailsMap = exchangeDataDetails.associate { (data, isVerified) ->
+					val secureDelegationKeys = knownEntityTypes.mapTo(mutableSetOf()) {
+						data.unencryptedContent.accessControlSecret.toSecureDelegationKeyFor(it, cryptoService)
+					}
+
+					data.exchangeData.id to CachedExchangeDataDetails(
+						data.exchangeData,
+						CachedDecryptedDetails(
+							data.unencryptedContent, isVerified,
+							secureDelegationKeys,
+						),
+					)
+				}
 				cachesFrom(
 					dataById = awaited.dataById + exchangeDataDetailsMap,
 					dataByDelegationKey = awaited.dataByDelegationKey + exchangeDataDetailsMap.values
@@ -328,9 +358,9 @@ private class FullyCachedExchangeDataManagerInGroup(
 		base.getAllExchangeDataForDataOwner(userEncryptionKeys.delegatorActorId(), requestGroup).forEach { exchangeData ->
 			val decryptedInfo = decryptData(exchangeData)
 			if (decryptedInfo != null) {
-				val secureDelegationKeys = decryptedInfo.first.accessControlSecret
-					.allAccessControlKeys(cryptoService)
-					.mapTo(mutableSetOf()) { it.toSecureDelegationKeyString(cryptoService) }
+				val secureDelegationKeys = knownEntityTypes.mapTo(mutableSetOf()) {
+					decryptedInfo.first.accessControlSecret.toSecureDelegationKeyFor(it, cryptoService)
+				}
 				val cachedDetails = CachedExchangeDataDetails(
 					exchangeData,
 					CachedDecryptedDetails(
@@ -353,7 +383,7 @@ private class FullyCachedExchangeDataManagerInGroup(
 		return cachesFrom(cacheById, cacheByHash, cacheByDelegateId)
 	}
 
-	private suspend fun cachesFrom(
+	private fun cachesFrom(
 		dataById: Map<String, CachedExchangeDataDetails>,
 		dataByDelegationKey: Map<SecureDelegationKeyString, CachedExchangeDataDetails>,
 		verifiedDataByDelegateId: Map<String, CachedExchangeDataDetails>,
@@ -361,11 +391,6 @@ private class FullyCachedExchangeDataManagerInGroup(
 		dataById,
 		dataByDelegationKey,
 		verifiedDataByDelegateId,
-		dataById.values.mapNotNull { it.decryptedDetails?.decryptedContent?.accessControlSecret }.let { allAccessControlSecrets ->
-			EntityWithEncryptionMetadataTypeName.entries.associateWith {
-				allAccessControlSecrets.map { s -> s.toAccessControlKeyStringFor(it, cryptoService) }.encodeAsAccessControlHeaders()
-			}
-		},
 	)
 
 	private fun UserEncryptionKeysManager.delegatorActorReferenceString() =

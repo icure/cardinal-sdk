@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEncryptionMetadataJs
 import com.icure.cardinal.sdk.js.model.base.HasMedicalLocationJs
@@ -12,6 +12,7 @@ import com.icure.cardinal.sdk.js.model.base.ICureDocumentJs
 import com.icure.cardinal.sdk.js.model.base.StoredDocumentJs
 import com.icure.cardinal.sdk.js.model.embed.DelegationJs
 import com.icure.cardinal.sdk.js.model.embed.EncryptableJs
+import com.icure.cardinal.sdk.js.model.embed.MessageAttachmentJs
 import com.icure.cardinal.sdk.js.model.embed.MessageReadStatusJs
 import com.icure.cardinal.sdk.js.model.embed.SecurityMetadataJs
 import com.icure.cardinal.sdk.js.utils.Record
@@ -24,10 +25,19 @@ import kotlin.js.JsQualifier
 
 @JsName("Message")
 public sealed external interface MessageJs : StoredDocumentJs, ICureDocumentJs<String>,
-		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, CustomisableRootJs, ExtendableJs {
+		HasMedicalLocationJs, HasEncryptionMetadataJs, EncryptableJs, CustomisableBuiltinRootJs,
+		ExtendableJs {
+	public val endOfLife: Double?
+
 	public val fromAddress: String?
 
 	public val fromHealthcarePartyId: String?
+
+	public val formId: String?
+
+	public val status: Double?
+
+	public val recipientsType: String?
 
 	public val recipients: Array<out String>
 
@@ -41,6 +51,8 @@ public sealed external interface MessageJs : StoredDocumentJs, ICureDocumentJs<S
 
 	public val readStatus: Record<String, out MessageReadStatusJs>
 
+	public val messageAttachments: Array<out MessageAttachmentJs>
+
 	public val transportGuid: String?
 
 	public val remark: String?
@@ -52,6 +64,14 @@ public sealed external interface MessageJs : StoredDocumentJs, ICureDocumentJs<S
 	public val invoiceIds: Array<out String>
 
 	public val parentId: String?
+
+	public val externalRef: String?
+
+	public val unassignedResults: Array<out String>
+
+	public val assignedResults: Record<String, out String>
+
+	public val senderReferences: Record<String, out String>
 
 	public val properties: Array<out PropertyStubJs>
 
@@ -74,15 +94,25 @@ public external class DecryptedMessageJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
+
+	override val endOfLife: Double?
 
 	override val deletionDate: Double?
 
 	override val fromAddress: String?
 
 	override val fromHealthcarePartyId: String?
+
+	override val formId: String?
+
+	override val status: Double?
+
+	override val recipientsType: String?
 
 	override val recipients: Array<String>
 
@@ -96,6 +126,8 @@ public external class DecryptedMessageJs(
 
 	override val readStatus: Record<String, MessageReadStatusJs>
 
+	override val messageAttachments: Array<MessageAttachmentJs>
+
 	override val transportGuid: String?
 
 	override val remark: String?
@@ -107,6 +139,14 @@ public external class DecryptedMessageJs(
 	override val invoiceIds: Array<String>
 
 	override val parentId: String?
+
+	override val externalRef: String?
+
+	override val unassignedResults: Array<String>
+
+	override val assignedResults: Record<String, String>
+
+	override val senderReferences: Record<String, String>
 
 	override val properties: Array<DecryptedPropertyStubJs>
 
@@ -124,9 +164,13 @@ public external class DecryptedMessageJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedMessage")
@@ -145,15 +189,25 @@ public external class EncryptedMessageJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
+
+	override val endOfLife: Double?
 
 	override val deletionDate: Double?
 
 	override val fromAddress: String?
 
 	override val fromHealthcarePartyId: String?
+
+	override val formId: String?
+
+	override val status: Double?
+
+	override val recipientsType: String?
 
 	override val recipients: Array<String>
 
@@ -167,6 +221,8 @@ public external class EncryptedMessageJs(
 
 	override val readStatus: Record<String, MessageReadStatusJs>
 
+	override val messageAttachments: Array<MessageAttachmentJs>
+
 	override val transportGuid: String?
 
 	override val remark: String?
@@ -178,6 +234,14 @@ public external class EncryptedMessageJs(
 	override val invoiceIds: Array<String>
 
 	override val parentId: String?
+
+	override val externalRef: String?
+
+	override val unassignedResults: Array<String>
+
+	override val assignedResults: Record<String, String>
+
+	override val senderReferences: Record<String, String>
 
 	override val properties: Array<EncryptedPropertyStubJs>
 
@@ -195,7 +259,11 @@ public external class EncryptedMessageJs(
 
 	override val extensions: dynamic
 
+	override val customisedTypeId: String?
+
 	override val customisedModelVersion: Double?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

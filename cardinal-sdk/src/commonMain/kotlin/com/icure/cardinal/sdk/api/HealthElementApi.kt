@@ -1,5 +1,6 @@
 package com.icure.cardinal.sdk.api
 
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.HealthElementDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.HealthElementShareOptions
@@ -102,6 +103,16 @@ interface HealthElementBasicFlavourlessApi  {
 	 */
 	suspend fun purgeHealthElements(healthElements: List<HealthElement>): List<StoredDocumentIdentifier> =
 		purgeHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * Get all data owners with access to the provided health element, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param healthElement a health element
+	 * @return information on users with access to the provided health element
+	 */
+	suspend fun getDataOwnersWithAccessTo(healthElement: HealthElement): EntityAccessInformation
 }
 
 interface HealthElementBasicFlavourlessInGroupApi  {
@@ -149,6 +160,11 @@ interface HealthElementBasicFlavourlessInGroupApi  {
 	 */
 	suspend fun purgeHealthElements(healthElements: List<GroupScoped<HealthElement>>): List<GroupScoped<StoredDocumentIdentifier>> =
 		purgeHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * In-group version of [HealthElementBasicFlavourlessApi.getDataOwnersWithAccessTo].
+	 */
+	suspend fun getDataOwnersWithAccessTo(healthElement: GroupScoped<HealthElement>): EntityAccessInformation
 }
 
 /* This interface includes the API calls can be used on decrypted items if encryption keys are available *or* encrypted items if no encryption keys are available */
@@ -402,6 +418,15 @@ interface HealthElementApi : HealthElementBasicFlavourlessApi, HealthElementFlav
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: HealthElementFlavouredApi<HealthElement>
 
@@ -468,10 +493,20 @@ interface HealthElementApi : HealthElementBasicFlavourlessApi, HealthElementFlav
 	 * of the access log the method will return an empty set.
 	 * Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 * versions of iCure where this was not a guarantee.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param healthElement a health element
 	 * @return the encryption keys extracted from the provided health element.
 	 */
 	suspend fun getEncryptionKeysOf(healthElement: HealthElement): Set<HexString>
+
+	/**
+	 * Get all the secret ids that the current data owner can access from the provided health element.
+	 * @param healthElement a health element
+	 * @return a map where the keys are the secret ids of the health element and the value is a set of references
+	 * ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	suspend fun getSecretIdsOf(healthElement: HealthElement): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * Specifies if the current user has write access to a health element through delegations.
@@ -488,6 +523,8 @@ interface HealthElementApi : HealthElementBasicFlavourlessApi, HealthElementFlav
 	 * Attempts to extract the patient id linked to a health element.
 	 * Note: health elements usually should be linked with only one patient, but this method returns a set for compatibility
 	 * with older versions of iCure
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param healthElement a health element
 	 * @return the id of the patient linked to the health element, or empty if the current user can't access any patient id
 	 * of the health element.
@@ -522,6 +559,9 @@ interface HealthElementApi : HealthElementBasicFlavourlessApi, HealthElementFlav
 	 * delegator-delegate pair, you will not be able to see if P has access to a health element that was created by H and
 	 * shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
+	 *
 	 * @param entity a health element
 	 * @param delegates a set of data owner ids
 	 */
@@ -536,6 +576,9 @@ interface HealthElementApi : HealthElementBasicFlavourlessApi, HealthElementFlav
 
 	/**
 	 * Tries to decrypt a HealthElement, returns the input if it is not possible.
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
 	 * @param healthElements encrypted HealthElements
 	 * @return all the provided HealthElements, each of them decrypted if possible or unchanged (still encrypted)
 	 */
@@ -610,6 +653,15 @@ interface HealthElementInGroupApi : HealthElementBasicFlavourlessInGroupApi, Hea
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: HealthElementFlavouredInGroupApi<HealthElement>
 
@@ -653,6 +705,11 @@ interface HealthElementInGroupApi : HealthElementBasicFlavourlessInGroupApi, Hea
 	 * In-group version of [HealthElementApi.getEncryptionKeysOf]
 	 */
 	suspend fun getEncryptionKeysOf(healthElement: GroupScoped<HealthElement>): Set<HexString>
+
+	/**
+	 * In-group version of [HealthElementApi.getSecretIdsOf]
+	 */
+	suspend fun getSecretIdsOf(healthElement: GroupScoped<HealthElement>): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * In-group version of [HealthElementApi.hasWriteAccess]

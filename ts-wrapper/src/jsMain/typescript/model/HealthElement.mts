@@ -2,7 +2,7 @@
 import {expectArray, expectBoolean, expectMap, expectNumber, expectObject, expectString, expectStringEnum, extractEntry} from '../internal/JsonDecodeUtils.mjs';
 import {randomUuid} from '../utils/Id.mjs';
 import {CodeStub} from './base/CodeStub.mjs';
-import {CustomisableRoot} from './base/CustomisableRoot.mjs';
+import {CustomisableBuiltinRoot} from './base/CustomisableBuiltinRoot.mjs';
 import {Extendable} from './base/Extendable.mjs';
 import {HasEncryptionMetadata} from './base/HasEncryptionMetadata.mjs';
 import {HasEndOfLife} from './base/HasEndOfLife.mjs';
@@ -30,7 +30,7 @@ import {Base64String} from './specializations/Base64String.mjs';
  *   that evolves over time in its name/label and characteristics. It is a central element in the organisation of the
  *   electronic health record, used to filter and link medical data in a meaningful way.
  */
-export interface HealthElement extends StoredDocument, ICureDocument<string>, HasMedicalLocation, HasEncryptionMetadata, Encryptable, HasEndOfLife, CustomisableRoot, Extendable {
+export interface HealthElement extends StoredDocument, ICureDocument<string>, HasMedicalLocation, HasEncryptionMetadata, Encryptable, HasEndOfLife, CustomisableBuiltinRoot, Extendable {
 
 	/**
 	 *
@@ -103,6 +103,12 @@ export interface HealthElement extends StoredDocument, ICureDocument<string>, Ha
 	 *  Id of the service when a service is used to create a healthcare element.
 	 */
 	idService: string | undefined;
+
+	/**
+	 *
+	 *  Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	status: number;
 
 	/**
 	 *
@@ -199,6 +205,12 @@ export class DecryptedHealthElement {
 
 	/**
 	 *
+	 *  The id of the medical location where this healthcare element was created.
+	 */
+	medicalLocationId: string | undefined = undefined;
+
+	/**
+	 *
 	 *  Tags that qualify the healthcare element as being member of a certain class.
 	 */
 	tags: Array<CodeStub> = [];
@@ -289,6 +301,12 @@ export class DecryptedHealthElement {
 
 	/**
 	 *
+	 *  Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	status: number = 0;
+
+	/**
+	 *
 	 *  Left or right dominance/preference.
 	 */
 	laterality: Laterality | undefined = undefined;
@@ -361,9 +379,13 @@ export class DecryptedHealthElement {
 
 	extensions: Record<string, any> | undefined = undefined;
 
+	customisedTypeId: string | undefined = undefined;
+
 	customisedModelVersion: number | undefined = undefined;
 
 	readonly isEncrypted: false = false;
+
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.DecryptedHealthElement' = 'com.icure.cardinal.sdk.model.DecryptedHealthElement';
 
 	constructor(partial: Partial<DecryptedHealthElement>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== false) throw new Error('partial.isEncrypted must be undefined or false');
@@ -374,6 +396,7 @@ export class DecryptedHealthElement {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
 		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
@@ -389,6 +412,7 @@ export class DecryptedHealthElement {
 		if ('idOpeningContact' in partial) this.idOpeningContact = partial.idOpeningContact;
 		if ('idClosingContact' in partial) this.idClosingContact = partial.idClosingContact;
 		if ('idService' in partial) this.idService = partial.idService;
+		if ('status' in partial && partial.status !== undefined) this.status = partial.status;
 		if ('laterality' in partial) this.laterality = partial.laterality;
 		if ('plansOfAction' in partial && partial.plansOfAction !== undefined) this.plansOfAction = partial.plansOfAction;
 		if ('episodes' in partial && partial.episodes !== undefined) this.episodes = partial.episodes;
@@ -402,6 +426,7 @@ export class DecryptedHealthElement {
 		if ('encryptedSelf' in partial) this.encryptedSelf = partial.encryptedSelf;
 		if ('securityMetadata' in partial) this.securityMetadata = partial.securityMetadata;
 		if ('extensions' in partial) this.extensions = partial.extensions;
+		if ('customisedTypeId' in partial) this.customisedTypeId = partial.customisedTypeId;
 		if ('customisedModelVersion' in partial) this.customisedModelVersion = partial.customisedModelVersion;
 	}
 
@@ -414,6 +439,7 @@ export class DecryptedHealthElement {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
 		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
@@ -429,6 +455,7 @@ export class DecryptedHealthElement {
 		if (this.idOpeningContact != undefined) res['idOpeningContact'] = this.idOpeningContact
 		if (this.idClosingContact != undefined) res['idClosingContact'] = this.idClosingContact
 		if (this.idService != undefined) res['idService'] = this.idService
+		res['status'] = this.status
 		if (this.laterality != undefined) res['laterality'] = this.laterality
 		res['plansOfAction'] = this.plansOfAction.map((x0) => x0.toJSON() )
 		res['episodes'] = this.episodes.map((x0) => x0.toJSON() )
@@ -442,8 +469,10 @@ export class DecryptedHealthElement {
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
 		if (this.extensions != undefined) res['extensions'] = this.extensions
+		if (this.customisedTypeId != undefined) res['customisedTypeId'] = this.customisedTypeId
 		if (this.customisedModelVersion != undefined) res['customisedModelVersion'] = this.customisedModelVersion
 		res['isEncrypted'] = false
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.DecryptedHealthElement'
 		return res
 	}
 
@@ -452,6 +481,7 @@ export class DecryptedHealthElement {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== false) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be false. The provided json doesn't represent a DecryptedHealthElement`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.DecryptedHealthElement') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.DecryptedHealthElement". The provided json doesn't represent a DecryptedHealthElement`)
 		const res = new DecryptedHealthElement({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			identifiers: expectArray(extractEntry(jCpy, 'identifiers', false, path), false, [...path, ".identifiers"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, Identifier.fromJSON)),
@@ -460,6 +490,7 @@ export class DecryptedHealthElement {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
@@ -475,6 +506,7 @@ export class DecryptedHealthElement {
 			idOpeningContact: expectString(extractEntry(jCpy, 'idOpeningContact', false, path), true, [...path, ".idOpeningContact"]),
 			idClosingContact: expectString(extractEntry(jCpy, 'idClosingContact', false, path), true, [...path, ".idClosingContact"]),
 			idService: expectString(extractEntry(jCpy, 'idService', false, path), true, [...path, ".idService"]),
+			status: expectNumber(extractEntry(jCpy, 'status', false, path), false, true, [...path, ".status"]),
 			laterality: expectStringEnum(extractEntry(jCpy, 'laterality', false, path), true, [...path, ".laterality"], Laterality, 'Laterality'),
 			plansOfAction: expectArray(extractEntry(jCpy, 'plansOfAction', false, path), false, [...path, ".plansOfAction"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, DecryptedPlanOfAction.fromJSON)),
 			episodes: expectArray(extractEntry(jCpy, 'episodes', false, path), false, [...path, ".episodes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, DecryptedEpisode.fromJSON)),
@@ -506,6 +538,7 @@ export class DecryptedHealthElement {
 			encryptedSelf: expectString(extractEntry(jCpy, 'encryptedSelf', false, path), true, [...path, ".encryptedSelf"]) as Base64String,
 			securityMetadata: expectObject(extractEntry(jCpy, 'securityMetadata', false, path), true, ignoreUnknownKeys, [...path, ".securityMetadata"], SecurityMetadata.fromJSON),
 			extensions: extractEntry(jCpy, 'extensions', false, path),
+			customisedTypeId: expectString(extractEntry(jCpy, 'customisedTypeId', false, path), true, [...path, ".customisedTypeId"]),
 			customisedModelVersion: expectNumber(extractEntry(jCpy, 'customisedModelVersion', false, path), true, true, [...path, ".customisedModelVersion"]),
 		})
 		if (!ignoreUnknownKeys) {
@@ -566,6 +599,12 @@ export class EncryptedHealthElement {
 	 *  The id of the HealthcareParty that is responsible for this healthcare element.
 	 */
 	responsible: string | undefined = undefined;
+
+	/**
+	 *
+	 *  The id of the medical location where this healthcare element was created.
+	 */
+	medicalLocationId: string | undefined = undefined;
 
 	/**
 	 *
@@ -659,6 +698,12 @@ export class EncryptedHealthElement {
 
 	/**
 	 *
+	 *  Bit field representing active/inactive, relevant/irrelevant, present/absent states.
+	 */
+	status: number = 0;
+
+	/**
+	 *
 	 *  Left or right dominance/preference.
 	 */
 	laterality: Laterality | undefined = undefined;
@@ -731,9 +776,13 @@ export class EncryptedHealthElement {
 
 	extensions: Record<string, any> | undefined = undefined;
 
+	customisedTypeId: string | undefined = undefined;
+
 	customisedModelVersion: number | undefined = undefined;
 
 	readonly isEncrypted: true = true;
+
+	readonly $ktClass: 'com.icure.cardinal.sdk.model.EncryptedHealthElement' = 'com.icure.cardinal.sdk.model.EncryptedHealthElement';
 
 	constructor(partial: Partial<EncryptedHealthElement>) {
 		if (partial.isEncrypted !== undefined && partial.isEncrypted !== true) throw new Error('partial.isEncrypted must be undefined or true');
@@ -744,6 +793,7 @@ export class EncryptedHealthElement {
 		if ('modified' in partial) this.modified = partial.modified;
 		if ('author' in partial) this.author = partial.author;
 		if ('responsible' in partial) this.responsible = partial.responsible;
+		if ('medicalLocationId' in partial) this.medicalLocationId = partial.medicalLocationId;
 		if ('tags' in partial && partial.tags !== undefined) this.tags = partial.tags;
 		if ('codes' in partial && partial.codes !== undefined) this.codes = partial.codes;
 		if ('endOfLife' in partial) this.endOfLife = partial.endOfLife;
@@ -759,6 +809,7 @@ export class EncryptedHealthElement {
 		if ('idOpeningContact' in partial) this.idOpeningContact = partial.idOpeningContact;
 		if ('idClosingContact' in partial) this.idClosingContact = partial.idClosingContact;
 		if ('idService' in partial) this.idService = partial.idService;
+		if ('status' in partial && partial.status !== undefined) this.status = partial.status;
 		if ('laterality' in partial) this.laterality = partial.laterality;
 		if ('plansOfAction' in partial && partial.plansOfAction !== undefined) this.plansOfAction = partial.plansOfAction;
 		if ('episodes' in partial && partial.episodes !== undefined) this.episodes = partial.episodes;
@@ -772,6 +823,7 @@ export class EncryptedHealthElement {
 		if ('encryptedSelf' in partial) this.encryptedSelf = partial.encryptedSelf;
 		if ('securityMetadata' in partial) this.securityMetadata = partial.securityMetadata;
 		if ('extensions' in partial) this.extensions = partial.extensions;
+		if ('customisedTypeId' in partial) this.customisedTypeId = partial.customisedTypeId;
 		if ('customisedModelVersion' in partial) this.customisedModelVersion = partial.customisedModelVersion;
 	}
 
@@ -784,6 +836,7 @@ export class EncryptedHealthElement {
 		if (this.modified != undefined) res['modified'] = this.modified
 		if (this.author != undefined) res['author'] = this.author
 		if (this.responsible != undefined) res['responsible'] = this.responsible
+		if (this.medicalLocationId != undefined) res['medicalLocationId'] = this.medicalLocationId
 		res['tags'] = this.tags.map((x0) => x0.toJSON() )
 		res['codes'] = this.codes.map((x0) => x0.toJSON() )
 		if (this.endOfLife != undefined) res['endOfLife'] = this.endOfLife
@@ -799,6 +852,7 @@ export class EncryptedHealthElement {
 		if (this.idOpeningContact != undefined) res['idOpeningContact'] = this.idOpeningContact
 		if (this.idClosingContact != undefined) res['idClosingContact'] = this.idClosingContact
 		if (this.idService != undefined) res['idService'] = this.idService
+		res['status'] = this.status
 		if (this.laterality != undefined) res['laterality'] = this.laterality
 		res['plansOfAction'] = this.plansOfAction.map((x0) => x0.toJSON() )
 		res['episodes'] = this.episodes.map((x0) => x0.toJSON() )
@@ -812,8 +866,10 @@ export class EncryptedHealthElement {
 		if (this.encryptedSelf != undefined) res['encryptedSelf'] = this.encryptedSelf
 		if (this.securityMetadata != undefined) res['securityMetadata'] = this.securityMetadata.toJSON()
 		if (this.extensions != undefined) res['extensions'] = this.extensions
+		if (this.customisedTypeId != undefined) res['customisedTypeId'] = this.customisedTypeId
 		if (this.customisedModelVersion != undefined) res['customisedModelVersion'] = this.customisedModelVersion
 		res['isEncrypted'] = true
+		res['$ktClass'] = 'com.icure.cardinal.sdk.model.EncryptedHealthElement'
 		return res
 	}
 
@@ -822,6 +878,7 @@ export class EncryptedHealthElement {
 		if (typeof json != 'object') throw new Error(`Expected json object at path ${path.join("")}`)
 		const jCpy = { ...json }
 		if (extractEntry(jCpy, "isEncrypted", true, path) !== true) throw new Error(`Unexpected value for ${path.join("")} isEncrypted marker, should be true. The provided json doesn't represent a EncryptedHealthElement`)
+		if (extractEntry(jCpy, '\$ktClass', true, path) !== 'com.icure.cardinal.sdk.model.EncryptedHealthElement') throw new Error(`Unexpected value for ${path.join("")} class marker, should be "com.icure.cardinal.sdk.model.EncryptedHealthElement". The provided json doesn't represent a EncryptedHealthElement`)
 		const res = new EncryptedHealthElement({
 			id: expectString(extractEntry(jCpy, 'id', true, path), false, [...path, ".id"]),
 			identifiers: expectArray(extractEntry(jCpy, 'identifiers', false, path), false, [...path, ".identifiers"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, Identifier.fromJSON)),
@@ -830,6 +887,7 @@ export class EncryptedHealthElement {
 			modified: expectNumber(extractEntry(jCpy, 'modified', false, path), true, true, [...path, ".modified"]),
 			author: expectString(extractEntry(jCpy, 'author', false, path), true, [...path, ".author"]),
 			responsible: expectString(extractEntry(jCpy, 'responsible', false, path), true, [...path, ".responsible"]),
+			medicalLocationId: expectString(extractEntry(jCpy, 'medicalLocationId', false, path), true, [...path, ".medicalLocationId"]),
 			tags: expectArray(extractEntry(jCpy, 'tags', false, path), false, [...path, ".tags"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			codes: expectArray(extractEntry(jCpy, 'codes', false, path), false, [...path, ".codes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, CodeStub.fromJSON)),
 			endOfLife: expectNumber(extractEntry(jCpy, 'endOfLife', false, path), true, true, [...path, ".endOfLife"]),
@@ -845,6 +903,7 @@ export class EncryptedHealthElement {
 			idOpeningContact: expectString(extractEntry(jCpy, 'idOpeningContact', false, path), true, [...path, ".idOpeningContact"]),
 			idClosingContact: expectString(extractEntry(jCpy, 'idClosingContact', false, path), true, [...path, ".idClosingContact"]),
 			idService: expectString(extractEntry(jCpy, 'idService', false, path), true, [...path, ".idService"]),
+			status: expectNumber(extractEntry(jCpy, 'status', false, path), false, true, [...path, ".status"]),
 			laterality: expectStringEnum(extractEntry(jCpy, 'laterality', false, path), true, [...path, ".laterality"], Laterality, 'Laterality'),
 			plansOfAction: expectArray(extractEntry(jCpy, 'plansOfAction', false, path), false, [...path, ".plansOfAction"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, EncryptedPlanOfAction.fromJSON)),
 			episodes: expectArray(extractEntry(jCpy, 'episodes', false, path), false, [...path, ".episodes"], (x0, p0) => expectObject(x0, false, ignoreUnknownKeys, p0, EncryptedEpisode.fromJSON)),
@@ -876,6 +935,7 @@ export class EncryptedHealthElement {
 			encryptedSelf: expectString(extractEntry(jCpy, 'encryptedSelf', false, path), true, [...path, ".encryptedSelf"]) as Base64String,
 			securityMetadata: expectObject(extractEntry(jCpy, 'securityMetadata', false, path), true, ignoreUnknownKeys, [...path, ".securityMetadata"], SecurityMetadata.fromJSON),
 			extensions: extractEntry(jCpy, 'extensions', false, path),
+			customisedTypeId: expectString(extractEntry(jCpy, 'customisedTypeId', false, path), true, [...path, ".customisedTypeId"]),
 			customisedModelVersion: expectNumber(extractEntry(jCpy, 'customisedModelVersion', false, path), true, true, [...path, ".customisedModelVersion"]),
 		})
 		if (!ignoreUnknownKeys) {

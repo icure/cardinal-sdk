@@ -14,14 +14,15 @@ import com.icure.cardinal.sdk.model.embed.SecurityMetadata
 import com.icure.cardinal.sdk.model.specializations.Base64String
 import com.icure.cardinal.sdk.utils.DefaultValue
 import kotlinx.serialization.Serializable
+import kotlin.Deprecated
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.Map
 import kotlin.collections.Set
 
 /**
- * Represents an article entity used to store named, classified content items.
- * /
+ *
+ *  Represents an article entity used to store named, classified content items.
  */
 
 sealed interface Article :
@@ -60,6 +61,12 @@ sealed interface Article :
 	 * The id of the data owner that is responsible for this article.
 	 */
 	override val responsible: String?
+
+	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String?
 
 	/**
 	 * Tags that qualify the article as being member of a certain class.
@@ -126,8 +133,8 @@ sealed interface Article :
 }
 
 /**
- * Represents an article entity used to store named, classified content items.
- * /
+ *
+ *  Represents an article entity used to store named, classified content items.
  */
 @Serializable
 data class DecryptedArticle(
@@ -155,6 +162,11 @@ data class DecryptedArticle(
 	 * The id of the data owner that is responsible for this article.
 	 */
 	override val responsible: String? = null,
+	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	/**
 	 * Tags that qualify the article as being member of a certain class.
 	 */
@@ -217,8 +229,8 @@ override fun copyWithSecurityMetadata(securityMetadata: SecurityMetadata, secret
 }
 
 /**
- * Represents an article entity used to store named, classified content items.
- * /
+ *
+ *  Represents an article entity used to store named, classified content items.
  */
 @Serializable
 data class EncryptedArticle(
@@ -246,6 +258,11 @@ data class EncryptedArticle(
 	 * The id of the data owner that is responsible for this article.
 	 */
 	override val responsible: String? = null,
+	/**
+	 * The medical location where this entity was created.
+	 */
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	/**
 	 * Tags that qualify the article as being member of a certain class.
 	 */

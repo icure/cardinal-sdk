@@ -1,5 +1,6 @@
 // auto-generated file
 import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../cardinal-sdk-ts.mjs';
+import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
 import {TopicDelegateOptions} from '../crypto/entities/TopicDelegateOptions.mjs';
 import {TopicShareOptions} from '../crypto/entities/TopicShareOptions.mjs';
@@ -67,10 +68,21 @@ export interface TopicApi {
 	 *  of the access log the method will return an empty set.
 	 *  Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 *  versions of iCure where this was not a guarantee.
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param topic a topic
 	 *  @return the encryption keys extracted from the provided topic.
 	 */
 	getEncryptionKeysOf(topic: Topic): Promise<Array<HexString>>;
+
+	/**
+	 *
+	 *  Get all the secret ids that the current data owner can access from the provided topic.
+	 *  @param topic a topic
+	 *  @return a map where the keys are the secret ids of the topic and the value is a set of references
+	 *  ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	getSecretIdsOf(topic: Topic): Promise<{ [ key: string ]: Array<EntityReferenceInGroup> }>;
 
 	/**
 	 *
@@ -89,6 +101,8 @@ export interface TopicApi {
 	 *  Attempts to extract the patient id linked to a topic.
 	 *  Note: topics usually should be linked with only one patient, but this method returns a set for compatibility
 	 *  with older versions of iCure
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
 	 *  @param topic a topic
 	 *  @return the id of the patient linked to the topic, or empty if the current user can't access any patient id
 	 *  of the topic.
@@ -124,6 +138,9 @@ export interface TopicApi {
 	 *  delegator-delegate pair, you will not be able to see if P has access to a topic that was created by H and
 	 *  shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 *  Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 *  errors).
+	 *
 	 *  @param entity a topic
 	 *  @param delegates a set of data owner ids
 	 */
@@ -141,6 +158,9 @@ export interface TopicApi {
 	/**
 	 *
 	 *  Tries to decrypt a topic, returns the input if it is not possible.
+	 *  Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 *  or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 *  thrown instead.
 	 *  @param topic an encrypted topic
 	 *  @return the decrypted topic if the decryption was successful or the input if it was not.
 	 */
@@ -244,6 +264,17 @@ export interface TopicApi {
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
 	purgeTopics(topics: Array<Topic>): Promise<Array<StoredDocumentIdentifier>>;
+
+	/**
+	 *
+	 *  Get all data owners with access to the provided topic, attempting to identify any unknown anonymous data owners
+	 *  using delegations de-anonymization metadata.
+	 *  See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 *  anonymous data owners and the behaviour of basic apis.
+	 *  @param topic a topic
+	 *  @return information on users with access to the provided topic
+	 */
+	getDataOwnersWithAccessTo(topic: Topic): Promise<EntityAccessInformation>;
 
 	/**
 	 *

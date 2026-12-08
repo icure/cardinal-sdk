@@ -48,6 +48,8 @@ public external class DecryptedClassificationJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -75,6 +77,8 @@ public external class DecryptedClassificationJs(
 	override val securityMetadata: SecurityMetadataJs?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }
 
 @JsName("EncryptedClassification")
@@ -93,6 +97,8 @@ public external class EncryptedClassificationJs(
 
 	override val responsible: String?
 
+	override val medicalLocationId: String?
+
 	override val tags: Array<CodeStubJs>
 
 	override val codes: Array<CodeStubJs>
@@ -120,4 +126,6 @@ public external class EncryptedClassificationJs(
 	override val securityMetadata: SecurityMetadataJs?
 
 	override val isEncrypted: Boolean
+
+	override val ktClass: String
 }

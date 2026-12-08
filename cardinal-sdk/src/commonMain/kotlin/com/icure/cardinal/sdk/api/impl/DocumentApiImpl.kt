@@ -17,6 +17,7 @@ import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.DocumentDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.DocumentShareOptions
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.exceptions.NotFoundException
@@ -51,9 +52,9 @@ import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
-import com.icure.cardinal.sdk.utils.EntityEncryptionException
 import com.icure.cardinal.sdk.utils.UnavailableEncryptionKeyException
 import com.icure.cardinal.sdk.utils.currentEpochMs
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -73,7 +74,7 @@ private fun decryptedApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedDocument, DecryptedDocument> = FlavouredApi.decrypted(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Document,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 	encryptors = config.encryptors.document,
 	getRootModelVersion = EncryptedDocument::customisedModelVersion,
 )
@@ -83,7 +84,7 @@ private fun tryAndRecoverApiFlavour(
 	config: ApiConfiguration
 ): FlavouredApi<EncryptedDocument, Document> = FlavouredApi.tryAndRecover(
 	config = config,
-	type = EntityWithEncryptionMetadataTypeName.Document,
+	type = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 	encryptors = config.encryptors.document,
 	getRootModelVersion = EncryptedDocument::customisedModelVersion,
 )
@@ -308,7 +309,7 @@ private abstract class AbstractDocumentFlavouredApi<E : Document>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId = groupId,
 			entity = document,
-			entityType = EntityWithEncryptionMetadataTypeName.Document,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 			delegates = delegates,
 			autoRetry = true,
 			getUpdatedEntity = { doGetDocument(groupId, it) ?: throw NotFoundException("Document $it not found") },
@@ -411,7 +412,8 @@ private class DocumentFlavouredInGroupApiImpl<E : Document>(
 
 @InternalIcureApi
 private abstract class AbstractDocumentBasicFlavourless(
-	protected val rawApi: RawDocumentApi
+	protected val rawApi: RawDocumentApi,
+	protected val config: BasicApiConfiguration
 ) {
 
 	protected suspend fun doDeleteDocument(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -446,10 +448,20 @@ private abstract class AbstractDocumentBasicFlavourless(
 				rawApi.purgeDocumentsInGroup(groupId = groupId, documentIds = ListOfIdsAndRev(ids))
 			}.successBody().toStoredDocumentIdentifier()
 		}
+
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, document: Document): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			document,
+			EntityWithEncryptionMetadataTypeName.Builtin.Document,
+		)
 }
 
 @InternalIcureApi
-private class DocumentBasicFlavourlessApiImpl(rawApi: RawDocumentApi) : AbstractDocumentBasicFlavourless(rawApi), DocumentBasicFlavourlessApi {
+private class DocumentBasicFlavourlessApiImpl(
+	rawApi: RawDocumentApi,
+	config: BasicApiConfiguration
+) : AbstractDocumentBasicFlavourless(rawApi, config), DocumentBasicFlavourlessApi {
 
 	override suspend fun deleteDocumentById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteDocument(groupId = null, entityId = entityId, rev = rev)
@@ -509,10 +521,16 @@ private class DocumentBasicFlavourlessApiImpl(rawApi: RawDocumentApi) : Abstract
 
 	override suspend fun deleteSecondaryAttachment(documentId: String, key: String, rev: String) =
 		rawApi.deleteSecondaryAttachment(documentId = documentId, key = key, rev = rev).successBody()
+
+	override suspend fun getDataOwnersWithAccessTo(document: Document): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, document = document)
 }
 
 @InternalIcureApi
-private class DocumentBasicFlavourlessInGroupApiImpl(rawApi: RawDocumentApi) : AbstractDocumentBasicFlavourless(rawApi), DocumentBasicFlavourlessInGroupApi {
+private class DocumentBasicFlavourlessInGroupApiImpl(
+	rawApi: RawDocumentApi,
+	config: BasicApiConfiguration
+) : AbstractDocumentBasicFlavourless(rawApi, config), DocumentBasicFlavourlessInGroupApi {
 	override suspend fun deleteDocumentById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
 			doDeleteDocument(groupId = groupId, entityId = it.id, rev = it.rev)
@@ -531,6 +549,9 @@ private class DocumentBasicFlavourlessInGroupApiImpl(rawApi: RawDocumentApi) : A
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeDocuments(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(document: GroupScoped<Document>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = document.groupId, document = document.entity)
 }
 
 @InternalIcureApi
@@ -558,7 +579,7 @@ private class DocumentApiImpl(
 	private val decryptedFlavour: FlavouredApi<EncryptedDocument, DecryptedDocument>,
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedDocument, Document>
 ) : DocumentApi,
-	DocumentBasicFlavourlessApi by DocumentBasicFlavourlessApiImpl(rawApi),
+	DocumentBasicFlavourlessApi by DocumentBasicFlavourlessApiImpl(rawApi, config),
 	DocumentFlavouredApi<DecryptedDocument> by DocumentFlavouredApiImpl(rawApi, config, decryptedFlavour) {
 	override val encrypted: DocumentFlavouredApi<EncryptedDocument> = DocumentFlavouredApiImpl(rawApi, config, encryptedFlavour)
 
@@ -567,7 +588,7 @@ private class DocumentApiImpl(
 	private val crypto get() = config.crypto
 
 	override val inGroup: DocumentInGroupApi = object : DocumentInGroupApi,
-		DocumentBasicFlavourlessInGroupApi by DocumentBasicFlavourlessInGroupApiImpl(rawApi),
+		DocumentBasicFlavourlessInGroupApi by DocumentBasicFlavourlessInGroupApiImpl(rawApi, config),
 		DocumentFlavouredInGroupApi<DecryptedDocument> by DocumentFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour) {
 		override val encrypted: DocumentFlavouredInGroupApi<EncryptedDocument> =
 			DocumentFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
@@ -579,19 +600,20 @@ private class DocumentApiImpl(
 			base: DecryptedDocument?,
 			message: GroupScoped<Message>,
 			user: User?,
-			delegates: Map<String, AccessLevel>,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel>,
 			secretId: SecretIdUseOption,
-			alternateRootDelegateId: String?,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadata(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				OwningEntityDetails(
-					entityGroupId,
+					message.groupId,
 					message.entity.id,
-					crypto.entity.resolveSecretIdOption(entityGroupId, message.entity, EntityWithEncryptionMetadataTypeName.Message, secretId)
+					crypto.entity.resolveSecretIdOption(message.groupId, message.entity, EntityWithEncryptionMetadataTypeName.Builtin.Message, secretId)
 				)
 			),
 			entityGroupId,
@@ -601,20 +623,21 @@ private class DocumentApiImpl(
 			entityGroupId: String,
 			base: DecryptedDocument?,
 			message: GroupScoped<Message>,
-			delegates: Map<String, DocumentDelegateOptions>,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 			user: User?,
 			secretId: SecretIdUseOption,
-			alternateRootDelegateId: String?,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadataAndDelegates(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				OwningEntityDetails(
-					entityGroupId,
+					message.groupId,
 					message.entity.id,
-					crypto.entity.resolveSecretIdOption(entityGroupId, message.entity, EntityWithEncryptionMetadataTypeName.Message, secretId)
+					crypto.entity.resolveSecretIdOption(message.groupId, message.entity, EntityWithEncryptionMetadataTypeName.Builtin.Message, secretId)
 				)
 			),
 			entityGroupId,
@@ -625,19 +648,20 @@ private class DocumentApiImpl(
 			base: DecryptedDocument?,
 			patient: GroupScoped<Patient>,
 			user: User?,
-			delegates: Map<String, AccessLevel>,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel>,
 			secretId: SecretIdUseOption,
-			alternateRootDelegateId: String?,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadata(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				OwningEntityDetails(
-					entityGroupId,
+					patient.groupId,
 					patient.entity.id,
-					crypto.entity.resolveSecretIdOption(entityGroupId, patient.entity, EntityWithEncryptionMetadataTypeName.Patient, secretId)
+					crypto.entity.resolveSecretIdOption(patient.groupId, patient.entity, EntityWithEncryptionMetadataTypeName.Builtin.Patient, secretId)
 				)
 			),
 			entityGroupId,
@@ -647,20 +671,21 @@ private class DocumentApiImpl(
 			entityGroupId: String,
 			base: DecryptedDocument?,
 			patient: GroupScoped<Patient>,
-			delegates: Map<String, DocumentDelegateOptions>,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 			user: User?,
 			secretId: SecretIdUseOption,
-			alternateRootDelegateId: String?,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadataAndDelegates(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				OwningEntityDetails(
-					entityGroupId,
+					patient.groupId,
 					patient.entity.id,
-					crypto.entity.resolveSecretIdOption(entityGroupId, patient.entity, EntityWithEncryptionMetadataTypeName.Patient, secretId)
+					crypto.entity.resolveSecretIdOption(patient.groupId, patient.entity, EntityWithEncryptionMetadataTypeName.Builtin.Patient, secretId)
 				)
 			),
 			entityGroupId,
@@ -670,14 +695,15 @@ private class DocumentApiImpl(
 			entityGroupId: String,
 			base: DecryptedDocument?,
 			user: User?,
-			delegates: Map<String, AccessLevel>,
-			alternateRootDelegateId: String?,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "accessLevel") Map<EntityReferenceInGroup, AccessLevel>,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadata(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				null
 			),
 			entityGroupId,
@@ -686,15 +712,16 @@ private class DocumentApiImpl(
 		override suspend fun withEncryptionMetadataAndDelegatesUnlinked(
 			entityGroupId: String,
 			base: DecryptedDocument?,
-			delegates: Map<String, DocumentDelegateOptions>,
+			delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "delegateOptions") Map<EntityReferenceInGroup, DocumentDelegateOptions>,
 			user: User?,
-			alternateRootDelegateId: String?,
+			alternateRootDelegateReference: EntityReferenceInGroup?,
 		): GroupScoped<DecryptedDocument> = GroupScoped(
 			doWithEncryptionMetadataAndDelegates(
+				entityGroupId,
 				base,
 				user,
 				delegates,
-				alternateRootDelegateId,
+				alternateRootDelegateReference,
 				null
 			),
 			entityGroupId,
@@ -715,14 +742,39 @@ private class DocumentApiImpl(
 			delegates: Set<EntityReferenceInGroup>
 		) = doCreateDelegationDeAnonymizationMetadata(entity.groupId, entity.entity, delegates)
 
+		override suspend fun encryptAndSetMainAttachment(
+			document: GroupScoped<Document>,
+			utis: List<String>?,
+			attachment: ByteArray,
+		): GroupScoped<EncryptedDocument> {
+			val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(document.groupId, listOf(document.entity), EntityWithEncryptionMetadataTypeName.Builtin.Document)[document.entity.id]?.key
+				?: throw UnavailableEncryptionKeyException("Cannot extract encryption key from document")
+			val payload = crypto.primitives.aes.encrypt(attachment, aesKey)
+			return GroupScoped(
+				rawApi.setDocumentAttachmentInGroup(
+					groupId = document.groupId,
+					documentId = document.entity.id,
+					rev = document.entity.rev ?: throw IllegalArgumentException("Document must have a revision set before setting the attachment"),
+					utis = utis,
+					payload = payload,
+					lengthHeader = attachment.size.toLong(),
+					encrypted = true,
+				).successBody(),
+				document.groupId,
+			)
+		}
+
 		override suspend fun getEncryptionKeysOf(document: GroupScoped<Document>): Set<HexString> =
 			doGetEncryptionKeysOf(document.groupId, document.entity)
+
+		override suspend fun getSecretIdsOf(document: GroupScoped<Document>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(document.groupId, document.entity)
 
 		override suspend fun hasWriteAccess(document: GroupScoped<Document>): Boolean =
 			doHasWriteAccess(document.groupId, document.entity)
 
 		override suspend fun decryptOwningEntityIdsOf(document: GroupScoped<Document>): Set<EntityReferenceInGroup> =
-			doDecryptOwningEntityIdsOf(document.groupId, document.entity)
+			doDecryptOwningEntityIdsOf(document.groupId, document.entity).withExplicitBoundGroup(config)
 
 		override suspend fun matchDocumentsBy(groupId: String, filter: FilterOptions<Document>): List<String> =
 			doMatchDocumentsBy(groupId, filter)
@@ -749,14 +801,15 @@ private class DocumentApiImpl(
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
 		doWithEncryptionMetadata(
+			null,
 			base,
 			user,
-			delegates,
-			alternateRootDelegateId,
+			delegates.keyAsLocalDataOwnerReferences(),
+			alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
 			OwningEntityDetails(
 				null,
 				patient.id,
-				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Patient, secretId)
+				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Builtin.Patient, secretId)
 			)
 		)
 
@@ -769,14 +822,15 @@ private class DocumentApiImpl(
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
 		doWithEncryptionMetadataAndDelegates(
+			null,
 			base,
 			user,
-			delegates,
-			alternateRootDelegateId,
+			delegates.keyAsLocalDataOwnerReferences(),
+			alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
 			OwningEntityDetails(
 				null,
 				patient.id,
-				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Patient, secretId)
+				crypto.entity.resolveSecretIdOption(null, patient, EntityWithEncryptionMetadataTypeName.Builtin.Patient, secretId)
 			)
 		)
 
@@ -789,14 +843,15 @@ private class DocumentApiImpl(
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
 		doWithEncryptionMetadata(
+			null,
 			base,
 			user,
-			delegates,
-			alternateRootDelegateId,
+			delegates.keyAsLocalDataOwnerReferences(),
+			alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
 			OwningEntityDetails(
 				null,
 				message.id,
-				crypto.entity.resolveSecretIdOption(null, message, EntityWithEncryptionMetadataTypeName.Message, secretId)
+				crypto.entity.resolveSecretIdOption(null, message, EntityWithEncryptionMetadataTypeName.Builtin.Message, secretId)
 			)
 		)
 
@@ -809,14 +864,15 @@ private class DocumentApiImpl(
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
 		doWithEncryptionMetadataAndDelegates(
+			null,
 			base,
 			user,
-			delegates,
-			alternateRootDelegateId,
+			delegates.keyAsLocalDataOwnerReferences(),
+			alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
 			OwningEntityDetails(
 				null,
 				message.id,
-				crypto.entity.resolveSecretIdOption(null, message, EntityWithEncryptionMetadataTypeName.Message, secretId)
+				crypto.entity.resolveSecretIdOption(null, message, EntityWithEncryptionMetadataTypeName.Builtin.Message, secretId)
 			)
 		)
 
@@ -826,7 +882,7 @@ private class DocumentApiImpl(
 		delegates: Map<String, AccessLevel>,
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
-		doWithEncryptionMetadata(base, user, delegates, alternateRootDelegateId, null)
+		doWithEncryptionMetadata(null, base, user, delegates.keyAsLocalDataOwnerReferences(), alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) }, null)
 
 	override suspend fun withEncryptionMetadataAndDelegatesUnlinked(
 		base: DecryptedDocument?,
@@ -834,43 +890,48 @@ private class DocumentApiImpl(
 		user: User?,
 		alternateRootDelegateId: String?
 	): DecryptedDocument =
-		doWithEncryptionMetadataAndDelegates(base, user, delegates, alternateRootDelegateId, null)
+		doWithEncryptionMetadataAndDelegates(null, base, user, delegates.keyAsLocalDataOwnerReferences(), alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) }, null)
 
 	private suspend fun doWithEncryptionMetadata(
+		entityGroupId: String?,
 		base: DecryptedDocument?,
 		user: User?,
-		delegates: Map<String, AccessLevel>,
-		alternateRootDelegateId: String?,
+		delegates: Map<EntityReferenceInGroup, AccessLevel>,
+		alternateRootDataOwnerReference: EntityReferenceInGroup?,
 		owningEntityDetails: OwningEntityDetails?,
 	) =
 		doWithEncryptionMetadataAndDelegates(
+			entityGroupId = entityGroupId,
 			base = base,
 			user = user,
 			delegates = delegates.mapValues { it.value.toDefaultDelegateOptions() },
-			alternateRootDelegateId = alternateRootDelegateId,
+			alternateRootDataOwnerReference = alternateRootDataOwnerReference,
 			owningEntityDetails = owningEntityDetails,
 		)
 
 	private suspend fun doWithEncryptionMetadataAndDelegates(
+		entityGroupId: String?,
 		base: DecryptedDocument?,
 		user: User?,
-		delegates: Map<String, DelegateOptions>,
-		alternateRootDelegateId: String?,
+		delegates: Map<EntityReferenceInGroup, DelegateOptions>,
+		alternateRootDataOwnerReference: EntityReferenceInGroup?,
 		owningEntityDetails: OwningEntityDetails?,
 	) =
 		crypto.entity.entityWithInitializedEncryptedMetadata(
-			entityGroupId = null,
+			entityGroupId = entityGroupId,
 			entity = (base ?: DecryptedDocument(crypto.primitives.strongRandom.randomUUID())).copy(
 				created = base?.created ?: currentEpochMs(),
 				modified = base?.modified ?: currentEpochMs(),
 				responsible = base?.responsible ?: user?.takeIf { config.autofillAuthor }?.dataOwnerId,
 				author = base?.author ?: user?.id?.takeIf { config.autofillAuthor },
 			),
-			entityType = EntityWithEncryptionMetadataTypeName.Document,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 			owningEntityDetails = owningEntityDetails,
 			initializeEncryptionKey = true,
-			autoDelegations = (delegates + user?.autoDelegationsFor(DelegationTag.MedicalInformation).orEmpty()).keyAsLocalDataOwnerReferences(),
-			alternateRootDataOwnerReference = alternateRootDelegateId?.let { EntityReferenceInGroup(it, null) },
+			// The user's auto-delegations are in the user's group: a reference with a null group designates the group of the sdk,
+			// also when the document is created in another group.
+			autoDelegations = delegates + user?.autoDelegationsFor(DelegationTag.MedicalInformation).orEmpty().keyAsLocalDataOwnerReferences(),
+			alternateRootDataOwnerReference = alternateRootDataOwnerReference,
 		).updatedEntity
 
 
@@ -878,7 +939,7 @@ private class DocumentApiImpl(
 		document: Document,
 		decryptedAttachmentValidator: (suspend (document: ByteArray) -> Boolean)?
 	): ByteArray? = getRawMainAttachment(document.id).let {
-			crypto.entity.tryDecryptAttachmentOf(null, document, EntityWithEncryptionMetadataTypeName.Document, it, decryptedAttachmentValidator)
+			crypto.entity.tryDecryptAttachmentOf(null, document, EntityWithEncryptionMetadataTypeName.Builtin.Document, it, decryptedAttachmentValidator)
 		}
 
 	override suspend fun getAndDecryptMainAttachment(
@@ -889,14 +950,14 @@ private class DocumentApiImpl(
 			crypto.entity.decryptAttachmentOf(
 				entityGroupId = null,
 				entity = document,
-				entityType = EntityWithEncryptionMetadataTypeName.Document,
+				entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 				content = it,
 				validator = decryptedAttachmentValidator
 			)
 		}
 
 	override suspend fun encryptAndSetMainAttachment(document: Document, utis: List<String>?, attachment: ByteArray): EncryptedDocument {
-		val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(null, listOf(document), EntityWithEncryptionMetadataTypeName.Document)[document.id]?.key
+		val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(null, listOf(document), EntityWithEncryptionMetadataTypeName.Builtin.Document)[document.id]?.key
 			?: throw UnavailableEncryptionKeyException("Cannot extract encryption key from document")
 		val payload = crypto.primitives.aes.encrypt(attachment, aesKey)
 		return rawApi.setDocumentAttachment(
@@ -918,7 +979,7 @@ private class DocumentApiImpl(
 			crypto.entity.decryptAttachmentOf(
 				entityGroupId = null,
 				entity = document,
-				entityType = EntityWithEncryptionMetadataTypeName.Document,
+				entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 				content = it,
 				validator = decryptedAttachmentValidator
 			)
@@ -930,7 +991,7 @@ private class DocumentApiImpl(
 		utis: List<String>?,
 		attachment: ByteArray,
 	): EncryptedDocument {
-		val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(null, listOf(document), EntityWithEncryptionMetadataTypeName.Document)[document.id]?.key
+		val aesKey = crypto.entity.tryDecryptAndImportAnyEncryptionKey(null, listOf(document), EntityWithEncryptionMetadataTypeName.Builtin.Document)[document.id]?.key
 			?: throw UnavailableEncryptionKeyException("Cannot extract encryption key from document")
 		val payload = crypto.primitives.aes.encrypt(attachment, aesKey)
 		return rawApi.setSecondaryAttachment(
@@ -947,12 +1008,22 @@ private class DocumentApiImpl(
 	override suspend fun getEncryptionKeysOf(document: Document): Set<HexString> = doGetEncryptionKeysOf(groupId = null, document = document)
 
 	private suspend fun doGetEncryptionKeysOf(groupId: String?, document: Document): Set<HexString> =
-		crypto.entity.encryptionKeysOf(groupId, document, EntityWithEncryptionMetadataTypeName.Document, null)
+		crypto.entity.encryptionKeysOf(groupId, document, EntityWithEncryptionMetadataTypeName.Builtin.Document, null)
+
+	override suspend fun getSecretIdsOf(document: Document): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, document)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, document: Document): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(document), EntityWithEncryptionMetadataTypeName.Builtin.Document).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single document"
+		}
 
 	override suspend fun hasWriteAccess(document: Document): Boolean = doHasWriteAccess(groupId = null, document = document)
 
 	private suspend fun doHasWriteAccess(groupId: String?, document: Document): Boolean =
-		crypto.entity.hasWriteAccess(groupId, document, EntityWithEncryptionMetadataTypeName.Document)
+		crypto.entity.hasWriteAccess(groupId, document, EntityWithEncryptionMetadataTypeName.Builtin.Document)
 
 	override suspend fun decryptOwningEntityIdsOf(document: Document): Set<EntityReferenceInGroup> =
 		doDecryptOwningEntityIdsOf(groupId = null, document = document)
@@ -961,7 +1032,7 @@ private class DocumentApiImpl(
 		crypto.entity.owningEntityIdsOf(
 			entityGroupId = groupId,
 			entity = document,
-			entityType = EntityWithEncryptionMetadataTypeName.Document,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Document,
 			dataOwnerId = null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -976,7 +1047,7 @@ private class DocumentApiImpl(
 		entity: Document,
 		delegates: Set<EntityReferenceInGroup>
 	) {
-		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.Document, delegates)
+		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(entityGroupId, entity, EntityWithEncryptionMetadataTypeName.Builtin.Document, delegates)
 	}
 
 	override suspend fun decrypt(document: EncryptedDocument): DecryptedDocument =
@@ -990,7 +1061,7 @@ private class DocumentApiImpl(
 		encryptedAttachment: ByteArray,
 		decryptedAttachmentValidator: (suspend (document: ByteArray) -> Boolean)?
 	): ByteArray? =
-		crypto.entity.tryDecryptAttachmentOf(null, document, EntityWithEncryptionMetadataTypeName.Document, encryptedAttachment, decryptedAttachmentValidator)
+		crypto.entity.tryDecryptAttachmentOf(null, document, EntityWithEncryptionMetadataTypeName.Builtin.Document, encryptedAttachment, decryptedAttachmentValidator)
 
 	override suspend fun matchDocumentsBy(filter: FilterOptions<Document>): List<String> =
 		doMatchDocumentsBy(groupId = null, filter = filter)
@@ -1046,10 +1117,10 @@ private class DocumentBasicApiImpl(
 	private val encryptedFlavour: FlavouredApi<EncryptedDocument, EncryptedDocument>
 ) : DocumentBasicApi,
 	DocumentBasicFlavouredApi<EncryptedDocument> by DocumentBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	DocumentBasicFlavourlessApi by DocumentBasicFlavourlessApiImpl(rawApi) {
+	DocumentBasicFlavourlessApi by DocumentBasicFlavourlessApiImpl(rawApi, config) {
 
 	override val inGroup: DocumentBasicInGroupApi = object : DocumentBasicInGroupApi,
-		DocumentBasicFlavourlessInGroupApi by DocumentBasicFlavourlessInGroupApiImpl(rawApi),
+		DocumentBasicFlavourlessInGroupApi by DocumentBasicFlavourlessInGroupApiImpl(rawApi, config),
 		DocumentBasicFlavouredInGroupApi<EncryptedDocument> by DocumentBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour) {
 
 		override suspend fun matchDocumentsBy(

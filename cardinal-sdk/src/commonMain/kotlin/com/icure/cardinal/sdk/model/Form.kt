@@ -3,6 +3,8 @@
 package com.icure.cardinal.sdk.model
 
 import com.icure.cardinal.sdk.model.base.CodeStub
+import com.icure.cardinal.sdk.model.base.CustomisableBuiltinRoot
+import com.icure.cardinal.sdk.model.base.Extendable
 import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.base.HasMedicalLocation
 import com.icure.cardinal.sdk.model.base.ICureDocument
@@ -13,18 +15,23 @@ import com.icure.cardinal.sdk.model.embed.SecurityMetadata
 import com.icure.cardinal.sdk.model.specializations.Base64String
 import com.icure.cardinal.sdk.utils.DefaultValue
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlin.Deprecated
 import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.collections.Map
 import kotlin.collections.Set
+import com.icure.cardinal.sdk.model.base.CustomisableRoot
 
 sealed interface Form :
 	StoredDocument,
 	ICureDocument<String>,
 	HasMedicalLocation,
 	HasEncryptionMetadata,
-	Encryptable {
+	Encryptable,
+	CustomisableBuiltinRoot,
+	Extendable {
 	override val id: String
 
 	override val rev: String?
@@ -37,9 +44,15 @@ sealed interface Form :
 
 	override val responsible: String?
 
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String?
+
 	override val tags: Set<CodeStub>
 
 	override val codes: Set<CodeStub>
+
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	public val endOfLife: Long?
 
 	override val deletionDate: Long?
 
@@ -48,6 +61,9 @@ sealed interface Form :
 	public val status: String?
 
 	public val version: Int?
+
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	public val logicalUuid: String?
 
 	public val descr: String?
 
@@ -76,6 +92,12 @@ sealed interface Form :
 	override val encryptedSelf: Base64String?
 
 	override val securityMetadata: SecurityMetadata?
+
+	override val extensions: JsonObject?
+
+	override val customisedTypeId: String?
+
+	override val customisedModelVersion: Int?
 	// region Form-Form
 
 	// endregion
@@ -89,14 +111,20 @@ data class DecryptedForm(
 	override val modified: Long? = null,
 	override val author: String? = null,
 	override val responsible: String? = null,
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	@param:DefaultValue("emptySet()")
 	override val tags: Set<CodeStub> = emptySet(),
 	@param:DefaultValue("emptySet()")
 	override val codes: Set<CodeStub> = emptySet(),
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
 	override val deletionDate: Long? = null,
 	override val openingDate: Long? = null,
 	override val status: String? = null,
 	override val version: Int? = null,
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val logicalUuid: String? = null,
 	override val descr: String? = null,
 	override val uniqueId: String? = null,
 	override val formTemplateId: String? = null,
@@ -115,6 +143,9 @@ data class DecryptedForm(
 	override val encryptionKeys: Map<String, Set<Delegation>> = emptyMap(),
 	override val encryptedSelf: Base64String? = null,
 	override val securityMetadata: SecurityMetadata? = null,
+	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
+	override val customisedModelVersion: Int? = null,
 ) : Form {
 	// region Form-DecryptedForm
 override fun copyWithSecurityMetadata(securityMetadata: SecurityMetadata, secretForeignKeys: Set<String>): DecryptedForm =
@@ -130,14 +161,20 @@ data class EncryptedForm(
 	override val modified: Long? = null,
 	override val author: String? = null,
 	override val responsible: String? = null,
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val medicalLocationId: String? = null,
 	@param:DefaultValue("emptySet()")
 	override val tags: Set<CodeStub> = emptySet(),
 	@param:DefaultValue("emptySet()")
 	override val codes: Set<CodeStub> = emptySet(),
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val endOfLife: Long? = null,
 	override val deletionDate: Long? = null,
 	override val openingDate: Long? = null,
 	override val status: String? = null,
 	override val version: Int? = null,
+	@Deprecated("This field is deprecated for the use with Cardinal SDK")
+	override val logicalUuid: String? = null,
 	override val descr: String? = null,
 	override val uniqueId: String? = null,
 	override val formTemplateId: String? = null,
@@ -156,6 +193,9 @@ data class EncryptedForm(
 	override val encryptionKeys: Map<String, Set<Delegation>> = emptyMap(),
 	override val encryptedSelf: Base64String? = null,
 	override val securityMetadata: SecurityMetadata? = null,
+	override val extensions: JsonObject? = null,
+	override val customisedTypeId: String? = null,
+	override val customisedModelVersion: Int? = null,
 ) : Form {
 	// region Form-EncryptedForm
 override fun copyWithSecurityMetadata(securityMetadata: SecurityMetadata, secretForeignKeys: Set<String>): EncryptedForm =

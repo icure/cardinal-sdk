@@ -4,7 +4,7 @@
 package com.icure.cardinal.sdk.js.model
 
 import com.icure.cardinal.sdk.js.model.base.CodeStubJs
-import com.icure.cardinal.sdk.js.model.base.CustomisableRootJs
+import com.icure.cardinal.sdk.js.model.base.CustomisableBuiltinRootJs
 import com.icure.cardinal.sdk.js.model.base.ExtendableJs
 import com.icure.cardinal.sdk.js.model.base.HasEndOfLifeJs
 import com.icure.cardinal.sdk.js.model.base.HasMedicalLocationJs
@@ -12,6 +12,7 @@ import com.icure.cardinal.sdk.js.model.base.ICureDocumentJs
 import com.icure.cardinal.sdk.js.model.base.StoredDocumentJs
 import com.icure.cardinal.sdk.js.model.embed.AgendaSlottingAlgorithmJs
 import com.icure.cardinal.sdk.js.model.embed.ResourceGroupAllocationScheduleJs
+import com.icure.cardinal.sdk.js.model.embed.RightJs
 import com.icure.cardinal.sdk.js.utils.Record
 import kotlin.Array
 import kotlin.Boolean
@@ -27,7 +28,7 @@ public external class AgendaJs(
     ICureDocumentJs<String>,
     HasMedicalLocationJs,
     HasEndOfLifeJs,
-    CustomisableRootJs,
+    CustomisableBuiltinRootJs,
     ExtendableJs {
 	override val id: String
 
@@ -40,6 +41,8 @@ public external class AgendaJs(
 	override val author: String?
 
 	override val responsible: String?
+
+	override val medicalLocationId: String?
 
 	override val tags: Array<CodeStubJs>
 
@@ -59,6 +62,8 @@ public external class AgendaJs(
 
 	public val zoneId: String?
 
+	public val rights: Array<RightJs>
+
 	public val userRights: Record<String, String>
 
 	public val slottingAlgorithm: AgendaSlottingAlgorithmJs?
@@ -70,6 +75,8 @@ public external class AgendaJs(
 	public val schedules: Array<ResourceGroupAllocationScheduleJs>
 
 	override val extensions: dynamic
+
+	override val customisedTypeId: String?
 
 	override val customisedModelVersion: Double?
 }

@@ -1,5 +1,6 @@
 package com.icure.cardinal.sdk.api
 
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.crypto.entities.TopicDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.TopicShareOptions
@@ -100,6 +101,16 @@ interface TopicBasicFlavourlessApi {
 	 */
 	suspend fun purgeTopics(topics: List<Topic>): List<StoredDocumentIdentifier> =
 		purgeTopicsByIds(topics.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * Get all data owners with access to the provided topic, attempting to identify any unknown anonymous data owners
+	 * using delegations de-anonymization metadata.
+	 * See [com.icure.cardinal.sdk.crypto.EntityAccessInformationProvider.getDataOwnersWithAccessTo] for the semantics of
+	 * anonymous data owners and the behaviour of basic apis.
+	 * @param topic a topic
+	 * @return information on users with access to the provided topic
+	 */
+	suspend fun getDataOwnersWithAccessTo(topic: Topic): EntityAccessInformation
 }
 
 interface TopicBasicFlavourlessInGroupApi {
@@ -147,6 +158,11 @@ interface TopicBasicFlavourlessInGroupApi {
 	 */
 	suspend fun purgeTopics(topics: List<GroupScoped<Topic>>): List<GroupScoped<StoredDocumentIdentifier>> =
 		purgeTopicsByIds(topics.map { it.toStoredDocumentIdentifier() })
+
+	/**
+	 * In-group version of [TopicBasicFlavourlessApi.getDataOwnersWithAccessTo].
+	 */
+	suspend fun getDataOwnersWithAccessTo(topic: GroupScoped<Topic>): EntityAccessInformation
 }
 
 /* This interface includes the API calls can be used on decrypted items if encryption keys are available *or* encrypted items if no encryption keys are available */
@@ -477,10 +493,20 @@ interface TopicApi : TopicBasicFlavourlessApi, TopicFlavouredApi<DecryptedTopic>
 	 * of the access log the method will return an empty set.
 	 * Note: entities now have only one encryption key, but this method returns a set for compatibility with older
 	 * versions of iCure where this was not a guarantee.
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param topic a topic
 	 * @return the encryption keys extracted from the provided topic.
 	 */
 	suspend fun getEncryptionKeysOf(topic: Topic): Set<HexString>
+
+	/**
+	 * Get all the secret ids that the current data owner can access from the provided topic.
+	 * @param topic a topic
+	 * @return a map where the keys are the secret ids of the topic and the value is a set of references
+	 * ([EntityReferenceInGroup]) to the data owners that the current user knows have access to that secret id.
+	 */
+	suspend fun getSecretIdsOf(topic: Topic): Map<String, Set<EntityReferenceInGroup>>
 
 	/**
 	 * Specifies if the current user has write access to a topic through delegations.
@@ -497,6 +523,8 @@ interface TopicApi : TopicBasicFlavourlessApi, TopicFlavouredApi<DecryptedTopic>
 	 * Attempts to extract the patient id linked to a topic.
 	 * Note: topics usually should be linked with only one patient, but this method returns a set for compatibility
 	 * with older versions of iCure
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
 	 * @param topic a topic
 	 * @return the id of the patient linked to the topic, or empty if the current user can't access any patient id
 	 * of the topic.
@@ -531,6 +559,9 @@ interface TopicApi : TopicBasicFlavourlessApi, TopicFlavouredApi<DecryptedTopic>
 	 * delegator-delegate pair, you will not be able to see if P has access to a topic that was created by H and
 	 * shared with you and P unless also H creates delegations de-anonymization metadata.
 	 *
+	 * Note: this method throws if the data needed to decrypt the encryption metadata can't be loaded (e.g. network
+	 * errors).
+	 *
 	 * @param entity a topic
 	 * @param delegates a set of data owner ids
 	 */
@@ -546,6 +577,9 @@ interface TopicApi : TopicBasicFlavourlessApi, TopicFlavouredApi<DecryptedTopic>
 
 	/**
 	 * Tries to decrypt a topic, returns the input if it is not possible.
+	 * Entities that can't be decrypted because the current user has no key for them (or whose content can't be decrypted
+	 * or deserialized) are returned encrypted; failures to load the data needed for decryption (e.g. network errors) are
+	 * thrown instead.
 	 * @param topic an encrypted topic
 	 * @return the decrypted topic if the decryption was successful or the input if it was not.
 	 */
@@ -558,6 +592,15 @@ interface TopicApi : TopicBasicFlavourlessApi, TopicFlavouredApi<DecryptedTopic>
 
 	/**
 	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
 	 */
 	val tryAndRecover: TopicFlavouredApi<Topic>
 
@@ -634,6 +677,11 @@ interface TopicInGroupApi : TopicBasicFlavourlessInGroupApi, TopicFlavouredInGro
 	suspend fun getEncryptionKeysOf(topic: GroupScoped<Topic>): Set<HexString>
 
 	/**
+	 * In-group version of [TopicApi.getSecretIdsOf]
+	 */
+	suspend fun getSecretIdsOf(topic: GroupScoped<Topic>): Map<String, Set<EntityReferenceInGroup>>
+
+	/**
 	 * In-group version of [TopicApi.hasWriteAccess]
 	 */
 	suspend fun hasWriteAccess(topic: GroupScoped<Topic>): Boolean
@@ -669,6 +717,18 @@ interface TopicInGroupApi : TopicBasicFlavourlessInGroupApi, TopicFlavouredInGro
 	suspend fun matchTopicsBySorted(groupId: String, filter: SortableFilterOptions<Topic>): List<String>
 
 	val encrypted: TopicFlavouredInGroupApi<EncryptedTopic>
+	/**
+	 * Gives access to the polymorphic flavour of the api
+	 *
+	 * Methods of this flavour try to decrypt the entities and return them in encrypted form if decryption is not possible.
+	 * This only applies to recoverable failures: the encryption metadata of the entity was loaded, but the current user
+	 * has no key able to decrypt it (no access, keys not available on this device, ...), the content could not be
+	 * decrypted with the keys found, or the decrypted content could not be deserialized into the decrypted model.
+	 * Failures to load the data needed for decryption (e.g. network or server errors, or failures to retrieve exchange
+	 * data, exchange data maps, legacy exchange keys or data owners) are unrecoverable: the SDK can't know whether the
+	 * user would have been able to decrypt the entity, so the method throws, and for bulk methods the whole call fails.
+	 * The default (decrypted) flavour of the api throws in all the above cases.
+	 */
 	val tryAndRecover: TopicFlavouredInGroupApi<Topic>
 
 	suspend fun matchTopicsByCustomFilter(groupId: String, filter: CustomFilterOption): PaginatedListIterator<String>

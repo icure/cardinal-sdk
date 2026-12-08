@@ -17,6 +17,7 @@ import com.icure.cardinal.sdk.crypto.entities.BulkShareByIdsResult
 import com.icure.cardinal.sdk.crypto.entities.ContactDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.ContactShareOptions
 import com.icure.cardinal.sdk.crypto.entities.DelegateOptions
+import com.icure.cardinal.sdk.crypto.entities.EntityAccessInformation
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.crypto.entities.OwningEntityDetails
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
@@ -74,6 +75,7 @@ import com.icure.cardinal.sdk.utils.UnavailableEncryptionKeyException
 import com.icure.cardinal.sdk.utils.currentEpochMs
 import com.icure.cardinal.sdk.utils.currentFuzzyDateTime
 import com.icure.cardinal.sdk.utils.ensure
+import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.CollectingSortingCustomViewPageIterator
 import com.icure.cardinal.sdk.utils.pagination.CustomViewPageIterator
@@ -116,7 +118,7 @@ private suspend fun tryDecryptServices(
 	val results = config.crypto.incrementalSecurityMetadataDecryptor.doManyIncrementallyDecryptingKeys(
 		servicesGroupId,
 		services.map { it.asIcureStub() },
-		EntityWithEncryptionMetadataTypeName.Contact,
+		EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 	) { serviceStub, _, keys ->
 		currentCoroutineContext().ensureActive()
 		val fullService = servicesById.getValue(serviceStub.id)
@@ -125,7 +127,7 @@ private suspend fun tryDecryptServices(
 				decryptionKeys = keys.map { it.key },
 				encryptedEntity = fullService,
 				customisedModelVersion = fullService.contactCustomisedModelVersion?.let {
-					CustomisedModelVersion(EntityWithEncryptionMetadataTypeName.Contact, it)
+					CustomisedModelVersion(EntityWithEncryptionMetadataTypeName.Builtin.Contact, it)
 				}
 			)
 		}
@@ -153,7 +155,7 @@ private fun decryptedApiFlavour(
 	FlavouredApi<EncryptedContact, DecryptedContact> by FlavouredApi.decrypted(
 		config = config,
 		encryptors = config.encryptors.contact,
-		type = EntityWithEncryptionMetadataTypeName.Contact,
+		type = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 		getRootModelVersion = Contact::customisedModelVersion,
 	) {
 		override suspend fun maybeDecryptServices(
@@ -192,7 +194,7 @@ private fun tryAndRecoverApiFlavour(
 	FlavouredApi<EncryptedContact, Contact> by FlavouredApi.tryAndRecover(
 		config = config,
 		encryptors = config.encryptors.contact,
-		type = EntityWithEncryptionMetadataTypeName.Contact,
+		type = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 		getRootModelVersion = Contact::customisedModelVersion,
 	) {
 		override suspend fun maybeDecryptServices(
@@ -463,7 +465,7 @@ private abstract class AbstractContactFlavouredApi<E : Contact, S : Service>(
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			groupId,
 			contact,
-			EntityWithEncryptionMetadataTypeName.Contact,
+			EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			delegates,
 			true,
 			{ doGetContact(groupId, it) ?: throw NotFoundException("Contact $it not found") },
@@ -572,6 +574,7 @@ private  class ContactFlavouredInGroupApiImpl<E : Contact, S : Service>(
 @InternalIcureApi
 private abstract class AbstractContactBasicFlavourless(
 	protected val rawApi: RawContactApi,
+	protected val config: BasicApiConfiguration,
 ) {
 
 	protected suspend fun doDeleteContact(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
@@ -607,10 +610,26 @@ private abstract class AbstractContactBasicFlavourless(
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
+	protected suspend fun doGetDataOwnersWithAccessTo(groupId: String?, contact: Contact): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			contact,
+			EntityWithEncryptionMetadataTypeName.Builtin.Contact,
+		)
+
+	protected suspend fun doGetDataOwnersWithAccessToService(groupId: String?, service: Service): EntityAccessInformation =
+		config.crypto.entityAccessInformationProvider.getDataOwnersWithAccessTo(
+			groupId,
+			service.asIcureStub(),
+			EntityWithEncryptionMetadataTypeName.Builtin.Contact,
+		)
 }
 
 @InternalIcureApi
-private class ContactBasicFlavourlessApiImpl(rawApi: RawContactApi) : AbstractContactBasicFlavourless(rawApi), ContactBasicFlavourlessApi {
+private class ContactBasicFlavourlessApiImpl(
+	rawApi: RawContactApi,
+	config: BasicApiConfiguration,
+) : AbstractContactBasicFlavourless(rawApi, config), ContactBasicFlavourlessApi {
 
 	override suspend fun deleteContactById(entityId: String, rev: String): StoredDocumentIdentifier =
 		doDeleteContact(groupId = null, entityId, rev)
@@ -628,12 +647,19 @@ private class ContactBasicFlavourlessApiImpl(rawApi: RawContactApi) : AbstractCo
 	override suspend fun getServiceCodesOccurrences(codeType: String, minOccurrences: Long): List<LabelledOccurence> {
 		return rawApi.getServiceCodesOccurrences(codeType = codeType, minOccurrences = minOccurrences).successBody()
 	}
+
+	override suspend fun getDataOwnersWithAccessTo(contact: Contact): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = null, contact = contact)
+
+	override suspend fun getDataOwnersWithAccessToService(service: Service): EntityAccessInformation =
+		doGetDataOwnersWithAccessToService(groupId = null, service = service)
 }
 
 @InternalIcureApi
 private class ContactBasicFlavourlessInGroupApiImpl(
-	rawApi: RawContactApi
-) : AbstractContactBasicFlavourless(rawApi), ContactBasicFlavourlessInGroupApi {
+	rawApi: RawContactApi,
+	config: BasicApiConfiguration,
+) : AbstractContactBasicFlavourless(rawApi, config), ContactBasicFlavourlessInGroupApi {
 	override suspend fun deleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, entity ->
 			doDeleteContact(groupId = groupId, entityId = entity.id, rev = entity.rev)
@@ -652,6 +678,12 @@ private class ContactBasicFlavourlessInGroupApiImpl(
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
 			doPurgeContacts(groupId, batch)
 		}
+
+	override suspend fun getDataOwnersWithAccessTo(contact: GroupScoped<Contact>): EntityAccessInformation =
+		doGetDataOwnersWithAccessTo(groupId = contact.groupId, contact = contact.entity)
+
+	override suspend fun getDataOwnersWithAccessToService(service: GroupScoped<Service>): EntityAccessInformation =
+		doGetDataOwnersWithAccessToService(groupId = service.groupId, service = service.entity)
 }
 
 @InternalIcureApi
@@ -679,7 +711,7 @@ private class ContactApiImpl(
 	private val decryptedFlavour: ContactExtendedFlavouredApi<DecryptedContact, DecryptedService>,
 	private val tryAndRecoverFlavour: ContactExtendedFlavouredApi<Contact, Service>
 ) : ContactApi,
-	ContactBasicFlavourlessApi by ContactBasicFlavourlessApiImpl(rawApi),
+	ContactBasicFlavourlessApi by ContactBasicFlavourlessApiImpl(rawApi, config),
 	ContactFlavouredApi<DecryptedContact, DecryptedService> by ContactFlavouredApiImpl(rawApi, config, decryptedFlavour) {
 	private val crypto get() = config.crypto
 
@@ -687,7 +719,7 @@ private class ContactApiImpl(
 	override val tryAndRecover: ContactFlavouredApi<Contact, Service> = ContactFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour)
 
 	override val inGroup: ContactInGroupApi = object: ContactInGroupApi,
-		ContactBasicFlavourlessInGroupApi by ContactBasicFlavourlessInGroupApiImpl(rawApi),
+		ContactBasicFlavourlessInGroupApi by ContactBasicFlavourlessInGroupApiImpl(rawApi, config),
 		ContactFlavouredInGroupApi<DecryptedContact, DecryptedService> by ContactFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour) {
 		override val encrypted: ContactFlavouredInGroupApi<EncryptedContact, EncryptedService> =
 			ContactFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
@@ -765,10 +797,10 @@ private class ContactApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(contact: GroupScoped<Contact>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(contact.groupId, contact.entity).mapNullGroupTo(contact.groupId)
+			doDecryptPatientIdOf(contact.groupId, contact.entity).withExplicitBoundGroup(config)
 
 		override suspend fun decryptPatientIdOfService(service: GroupScoped<Service>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOfService(service.groupId, service.entity).mapNullGroupTo(service.groupId)
+			doDecryptPatientIdOfService(service.groupId, service.entity).withExplicitBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Contact>,
@@ -778,6 +810,9 @@ private class ContactApiImpl(
 
 		override suspend fun getEncryptionKeysOf(contact: GroupScoped<Contact>): Set<HexString> =
 			doGetEncryptionKeysOf(contact.groupId, contact.entity)
+
+		override suspend fun getSecretIdsOf(contact: GroupScoped<Contact>): Map<String, Set<EntityReferenceInGroup>> =
+			doGetSecretIdsOf(contact.groupId, contact.entity)
 
 		override suspend fun hasWriteAccess(contact: GroupScoped<Contact>): Boolean =
 			doHasWriteAccess(contact.groupId, contact.entity)
@@ -880,15 +915,15 @@ private class ContactApiImpl(
 				openingDate = base?.openingDate ?: currentFuzzyDateTime(TimeZone.currentSystemDefault()),
 				groupId = base?.groupId ?: base?.id,
 			),
-			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			owningEntityDetails = patientInGroup?.let { (patient, patientGroup) ->
 				OwningEntityDetails(
 					patientGroup,
 					patient.id,
 					crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
-						EntityWithEncryptionMetadataTypeName.Patient,
+						EntityWithEncryptionMetadataTypeName.Builtin.Patient,
 						secretId
 					)
 				)
@@ -905,9 +940,19 @@ private class ContactApiImpl(
 		crypto.entity.encryptionKeysOf(
 			entityGroupId = groupId,
 			entity = contact,
-			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			dataOwnerId = null
 		)
+
+	override suspend fun getSecretIdsOf(contact: Contact): Map<String, Set<EntityReferenceInGroup>> =
+		doGetSecretIdsOf(null, contact)
+
+	private suspend fun doGetSecretIdsOf(groupId: String?, contact: Contact): Map<String, Set<EntityReferenceInGroup>> =
+		ensureNonNull(
+			crypto.entity.secretIdsWithDataOwnersInfo(groupId, listOf(contact), EntityWithEncryptionMetadataTypeName.Builtin.Contact).values.singleOrNull()
+		) {
+			"Method secretIdsWithDataOwnersInfo should have returned single item for single contact"
+		}
 
 	override suspend fun hasWriteAccess(contact: Contact): Boolean = doHasWriteAccess(groupId = null, contact = contact)
 
@@ -915,7 +960,7 @@ private class ContactApiImpl(
 		crypto.entity.hasWriteAccess(
 			entityGroupId = groupId,
 			entity = contact,
-			entityType = EntityWithEncryptionMetadataTypeName.Contact
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact
 		)
 
 	override suspend fun decryptPatientIdOf(contact: Contact): Set<EntityReferenceInGroup> =
@@ -928,7 +973,7 @@ private class ContactApiImpl(
 		crypto.entity.owningEntityIdsOf(
 			entityGroupId = groupId,
 			entity = contact,
-			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			dataOwnerId = null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -938,7 +983,7 @@ private class ContactApiImpl(
 		crypto.entity.owningEntityIdsOf(
 			entityGroupId = groupId,
 			entity = service.asIcureStub(),
-			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			dataOwnerId = null
 		).mapTo(mutableSetOf()) {
 			crypto.entity.parseReference(groupId, it)
@@ -952,7 +997,7 @@ private class ContactApiImpl(
 		crypto.delegationsDeAnonymization.createOrUpdateDeAnonymizationInfo(
 			entityGroupId = groupId,
 			entity = entity,
-			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			shareWithDataOwners = delegates
 		)
 	}
@@ -1010,7 +1055,7 @@ private class ContactApiImpl(
 		val stubs = rawApi.findContactsDelegationsStubsByIds(contactIds = ListOfIds(distinctIds.toList())).successBody()
 		val result = config.crypto.entity.simpleBulkShareOrUpdateEncryptedEntityMetadataNoEntities(
 			entities = stubs,
-			entitiesType = EntityWithEncryptionMetadataTypeName.Contact,
+			entitiesType = EntityWithEncryptionMetadataTypeName.Builtin.Contact,
 			delegates = normalizedDelegates,
 			autoRetry = true,
 			getUpdatedEntity = { rawApi.getContact(contactId = it).successBody().asIcureStub() },
@@ -1125,10 +1170,10 @@ private class ContactBasicApiImpl(
 	private val encryptedFlavour: ContactExtendedFlavouredApi<EncryptedContact, EncryptedService>
 ) : ContactBasicApi,
 	ContactBasicFlavouredApi<EncryptedContact, EncryptedService> by ContactBasicFlavouredApiImpl(rawApi, config, encryptedFlavour),
-	ContactBasicFlavourlessApi by ContactBasicFlavourlessApiImpl(rawApi) {
+	ContactBasicFlavourlessApi by ContactBasicFlavourlessApiImpl(rawApi, config) {
 
 	override val inGroup: ContactBasicInGroupApi = object : ContactBasicInGroupApi,
-		ContactBasicFlavourlessInGroupApi by ContactBasicFlavourlessInGroupApiImpl(rawApi),
+		ContactBasicFlavourlessInGroupApi by ContactBasicFlavourlessInGroupApiImpl(rawApi, config),
 		ContactBasicFlavouredInGroupApi<EncryptedContact, EncryptedService> by ContactBasicFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour) {
 
 		override suspend fun matchContactsBy(
