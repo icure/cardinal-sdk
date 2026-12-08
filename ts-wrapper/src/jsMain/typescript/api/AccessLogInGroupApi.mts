@@ -4,6 +4,7 @@ import {AccessLogDelegateOptions} from '../crypto/entities/AccessLogDelegateOpti
 import {AccessLogShareOptions} from '../crypto/entities/AccessLogShareOptions.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {AccessLog, DecryptedAccessLog, EncryptedAccessLog} from '../model/AccessLog.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
@@ -92,6 +93,9 @@ export interface AccessLogInGroupApi {
 	 */
 	matchAccessLogsBySorted(groupId: string,
 			filter: SortableFilterOptions<AccessLog>): Promise<Array<string>>;
+
+	matchAccessLogsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.model.CalendarItemJs
 import com.icure.cardinal.sdk.js.model.CalendarItemOccupancyJs
@@ -52,6 +53,8 @@ public external interface CalendarItemBasicApiJs {
 		agendaId: String,
 		extensionInDays: Double?,
 	): Promise<Array<CalendarItemOccupancyJs>>
+
+	public fun matchCalendarItemsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteCalendarItemById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

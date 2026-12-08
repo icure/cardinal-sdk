@@ -5,6 +5,7 @@ import {CalendarItemDelegateOptions} from '../crypto/entities/CalendarItemDelega
 import {CalendarItemShareOptions} from '../crypto/entities/CalendarItemShareOptions.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {CalendarItem, DecryptedCalendarItem, EncryptedCalendarItem} from '../model/CalendarItem.mjs';
 import {CalendarItemOccupancy} from '../model/CalendarItemOccupancy.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
@@ -272,6 +273,8 @@ export interface CalendarItemApi {
 	 */
 	shareCalendarItemsByIds(calendarItemIds: Array<string>,
 			delegates: { [ key: string ]: CalendarItemShareOptions }): Promise<BulkShareByIdsResult>;
+
+	matchCalendarItemsByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

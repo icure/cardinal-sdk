@@ -1,11 +1,16 @@
 // auto-generated file
+import {PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {EncryptedInvoice, Invoice} from '../model/Invoice.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 
 
 export interface InvoiceBasicInGroupApi {
+
+	matchInvoicesByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

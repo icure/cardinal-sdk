@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {EncryptedMessage, Message} from '../model/Message.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
@@ -34,6 +35,9 @@ export interface MessageBasicInGroupApi {
 	 */
 	filterMessagesBySorted(groupId: string,
 			filter: BaseSortableFilterOptions<Message>): Promise<PaginatedListIterator<GroupScoped<EncryptedMessage>>>;
+
+	matchMessagesByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

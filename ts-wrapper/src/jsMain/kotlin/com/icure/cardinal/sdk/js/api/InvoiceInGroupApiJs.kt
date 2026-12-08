@@ -4,6 +4,7 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.DecryptedInvoiceJs
 import com.icure.cardinal.sdk.js.model.EncryptedInvoiceJs
 import com.icure.cardinal.sdk.js.model.EntityReferenceInGroupJs
@@ -14,6 +15,7 @@ import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
 import com.icure.cardinal.sdk.js.synthetic.mapasobjectarray.EntityReferenceInGroupToInvoiceDelegateOptionsMapObject_delegate_delegateOptions
 import com.icure.cardinal.sdk.js.synthetic.mapasobjectarray.EntityReferenceInGroupToInvoiceShareOptionsMapObject_delegate_shareOptions
 import com.icure.cardinal.sdk.js.utils.Record
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
 import kotlin.Array
 import kotlin.Boolean
 import kotlin.String
@@ -56,6 +58,8 @@ public external interface InvoiceInGroupApiJs {
 	public fun decrypt(invoices: Array<GroupScopedJs<EncryptedInvoiceJs>>): Promise<Array<GroupScopedJs<DecryptedInvoiceJs>>>
 
 	public fun tryDecrypt(invoices: Array<GroupScopedJs<EncryptedInvoiceJs>>): Promise<Array<GroupScopedJs<InvoiceJs>>>
+
+	public fun matchInvoicesByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteInvoiceById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 

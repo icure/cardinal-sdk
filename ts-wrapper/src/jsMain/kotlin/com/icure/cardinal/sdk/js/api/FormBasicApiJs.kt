@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.EncryptedFormJs
 import com.icure.cardinal.sdk.js.model.FormJs
 import com.icure.cardinal.sdk.js.model.FormTemplateJs
@@ -30,6 +31,8 @@ public external interface FormBasicApiJs {
 	public fun filterFormsBy(filter: BaseFilterOptionsJs<FormJs>): Promise<PaginatedListIteratorJs<EncryptedFormJs>>
 
 	public fun filterFormsBySorted(filter: BaseSortableFilterOptionsJs<FormJs>): Promise<PaginatedListIteratorJs<EncryptedFormJs>>
+
+	public fun matchFormsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteFormById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

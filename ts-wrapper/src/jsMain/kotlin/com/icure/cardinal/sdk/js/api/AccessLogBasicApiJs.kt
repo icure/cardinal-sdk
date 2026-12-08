@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.AccessLogJs
 import com.icure.cardinal.sdk.js.model.EncryptedAccessLogJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
@@ -24,6 +25,8 @@ public external interface AccessLogBasicApiJs {
 	public fun matchAccessLogsBy(filter: BaseFilterOptionsJs<AccessLogJs>): Promise<Array<String>>
 
 	public fun matchAccessLogsBySorted(filter: BaseSortableFilterOptionsJs<AccessLogJs>): Promise<Array<String>>
+
+	public fun matchAccessLogsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun filterAccessLogsBy(filter: BaseFilterOptionsJs<AccessLogJs>): Promise<PaginatedListIteratorJs<EncryptedAccessLogJs>>
 

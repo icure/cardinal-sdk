@@ -4,6 +4,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {FormDelegateOptions} from '../crypto/entities/FormDelegateOptions.mjs';
 import {FormShareOptions} from '../crypto/entities/FormShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedForm, EncryptedForm, Form} from '../model/Form.mjs';
 import {FormTemplate} from '../model/FormTemplate.mjs';
@@ -97,6 +98,9 @@ export interface FormInGroupApi {
 	 *  In-group version of [FormApi.matchFormsBySorted]
 	 */
 	matchFormsBySorted(groupId: string, filter: SortableFilterOptions<Form>): Promise<Array<string>>;
+
+	matchFormsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

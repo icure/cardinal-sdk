@@ -4,14 +4,17 @@ package com.icure.cardinal.sdk.js.api.`impl`
 import com.icure.cardinal.sdk.api.DocumentBasicApi
 import com.icure.cardinal.sdk.filters.BaseFilterOptions
 import com.icure.cardinal.sdk.filters.BaseSortableFilterOptions
+import com.icure.cardinal.sdk.filters.BasicCustomFilterOption
 import com.icure.cardinal.sdk.js.api.DocumentBasicApiJs
 import com.icure.cardinal.sdk.js.api.DocumentBasicInGroupApiJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.baseFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.baseSortableFilterOptions_fromJs
+import com.icure.cardinal.sdk.js.filters.basicCustomFilterOption_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
 import com.icure.cardinal.sdk.js.model.CheckedConverters.listToArray
 import com.icure.cardinal.sdk.js.model.CheckedConverters.nullToUndefined
@@ -114,6 +117,21 @@ internal class DocumentBasicApiImplJs(
 							document_toJs(x2)
 						},
 					)
+				},
+			)
+		}
+
+		override fun matchDocumentsByCustomFilter(groupId: String, filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+			val result = documentBasicApi.inGroup.matchDocumentsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
 				},
 			)
 		}
@@ -591,6 +609,19 @@ internal class DocumentBasicApiImplJs(
 			result,
 			{ x1: EncryptedDocument ->
 				document_toJs(x1)
+			},
+		)
+	}
+
+	override fun matchDocumentsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+		val result = documentBasicApi.matchDocumentsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
 			},
 		)
 	}

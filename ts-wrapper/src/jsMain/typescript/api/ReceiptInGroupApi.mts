@@ -1,8 +1,10 @@
 // auto-generated file
+import {PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {ReceiptDelegateOptions} from '../crypto/entities/ReceiptDelegateOptions.mjs';
 import {ReceiptShareOptions} from '../crypto/entities/ReceiptShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {Patient} from '../model/Patient.mjs';
@@ -83,6 +85,9 @@ export interface ReceiptInGroupApi {
 	 *  In-group version of [ReceiptApi.tryDecrypt]
 	 */
 	tryDecrypt(receipts: Array<GroupScoped<EncryptedReceipt>>): Promise<Array<GroupScoped<Receipt>>>;
+
+	matchReceiptsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

@@ -5,6 +5,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {InvoiceDelegateOptions} from '../crypto/entities/InvoiceDelegateOptions.mjs';
 import {InvoiceShareOptions} from '../crypto/entities/InvoiceShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedInvoice, EncryptedInvoice, Invoice} from '../model/Invoice.mjs';
 import {PaginatedList} from '../model/PaginatedList.mjs';
@@ -189,6 +190,8 @@ export interface InvoiceApi {
 	 */
 	shareInvoicesByIds(invoiceIds: Array<string>,
 			delegates: { [ key: string ]: InvoiceShareOptions }): Promise<BulkShareByIdsResult>;
+
+	matchInvoicesByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

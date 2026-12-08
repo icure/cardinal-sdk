@@ -4,6 +4,7 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedTopicJs
@@ -63,6 +64,8 @@ public external interface TopicInGroupApiJs {
 	public fun matchTopicsBy(groupId: String, filter: FilterOptionsJs<TopicJs>): Promise<Array<String>>
 
 	public fun matchTopicsBySorted(groupId: String, filter: SortableFilterOptionsJs<TopicJs>): Promise<Array<String>>
+
+	public fun matchTopicsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteTopicById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 

@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.api.ContactApi
 import com.icure.cardinal.sdk.crypto.entities.ContactDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.ContactShareOptions
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
+import com.icure.cardinal.sdk.filters.CustomFilterOption
 import com.icure.cardinal.sdk.filters.FilterOptions
 import com.icure.cardinal.sdk.filters.SortableFilterOptions
 import com.icure.cardinal.sdk.js.api.ContactApiJs
@@ -23,8 +24,10 @@ import com.icure.cardinal.sdk.js.crypto.entities.contactDelegateOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.contactShareOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.crypto.entities.secretIdUseOption_fromJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.customFilterOption_fromJs
 import com.icure.cardinal.sdk.js.filters.filterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.sortableFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
@@ -1816,6 +1819,21 @@ internal class ContactApiImplJs(
 			)
 		}
 
+		override fun matchContactsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+			val result = contactApi.inGroup.matchContactsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
+				},
+			)
+		}
+
 		override fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
@@ -2732,6 +2750,19 @@ internal class ContactApiImplJs(
 			delegatesConverted,
 		)
 		bulkShareByIdsResult_toJs(result)
+	}
+
+	override fun matchContactsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+		val result = contactApi.matchContactsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
+			},
+		)
 	}
 
 	override fun deleteContactById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {

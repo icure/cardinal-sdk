@@ -4,14 +4,17 @@ package com.icure.cardinal.sdk.js.api.`impl`
 import com.icure.cardinal.sdk.api.RelatedPersonBasicApi
 import com.icure.cardinal.sdk.filters.BaseFilterOptions
 import com.icure.cardinal.sdk.filters.BaseSortableFilterOptions
+import com.icure.cardinal.sdk.filters.BasicCustomFilterOption
 import com.icure.cardinal.sdk.js.api.RelatedPersonBasicApiJs
 import com.icure.cardinal.sdk.js.api.RelatedPersonBasicInGroupApiJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.baseFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.baseSortableFilterOptions_fromJs
+import com.icure.cardinal.sdk.js.filters.basicCustomFilterOption_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
 import com.icure.cardinal.sdk.js.model.CheckedConverters.listToArray
 import com.icure.cardinal.sdk.js.model.CheckedConverters.nullToUndefined
@@ -112,6 +115,21 @@ internal class RelatedPersonBasicApiImplJs(
 							relatedPerson_toJs(x2)
 						},
 					)
+				},
+			)
+		}
+
+		override fun matchRelatedPersonsByCustomFilter(groupId: String, filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+			val result = relatedPersonBasicApi.inGroup.matchRelatedPersonsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
 				},
 			)
 		}
@@ -589,6 +607,19 @@ internal class RelatedPersonBasicApiImplJs(
 			result,
 			{ x1: EncryptedRelatedPerson ->
 				relatedPerson_toJs(x1)
+			},
+		)
+	}
+
+	override fun matchRelatedPersonsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+		val result = relatedPersonBasicApi.matchRelatedPersonsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
 			},
 		)
 	}

@@ -4,9 +4,11 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.EncryptedReceiptJs
 import com.icure.cardinal.sdk.js.model.ReceiptJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
 import kotlin.Array
 import kotlin.ByteArray
 import kotlin.String
@@ -18,6 +20,8 @@ import kotlin.js.Promise
 @JsName("ReceiptBasicApi")
 public external interface ReceiptBasicApiJs {
 	public val inGroup: ReceiptBasicInGroupApiJs
+
+	public fun matchReceiptsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteReceiptById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

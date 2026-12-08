@@ -7,6 +7,7 @@ import com.icure.cardinal.sdk.js.crypto.entities.BulkShareByIdsResultJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.HealthElementDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.HealthElementShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedHealthElementJs
@@ -68,6 +69,8 @@ public external interface HealthElementApiJs {
 	public fun matchHealthElementsBySorted(filter: SortableFilterOptionsJs<HealthElementJs>): Promise<Array<String>>
 
 	public fun shareHealthElementsByIds(healthElementIds: Array<String>, delegates: Record<String, HealthElementShareOptionsJs>): Promise<BulkShareByIdsResultJs>
+
+	public fun matchHealthElementsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteHealthElementById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

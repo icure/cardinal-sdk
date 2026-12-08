@@ -5,6 +5,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {HealthElementDelegateOptions} from '../crypto/entities/HealthElementDelegateOptions.mjs';
 import {HealthElementShareOptions} from '../crypto/entities/HealthElementShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedHealthElement, EncryptedHealthElement, HealthElement} from '../model/HealthElement.mjs';
 import {Patient} from '../model/Patient.mjs';
@@ -226,6 +227,8 @@ export interface HealthElementApi {
 	 */
 	shareHealthElementsByIds(healthElementIds: Array<string>,
 			delegates: { [ key: string ]: HealthElementShareOptions }): Promise<BulkShareByIdsResult>;
+
+	matchHealthElementsByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.DocumentDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.DocumentShareOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedDocumentJs
@@ -114,6 +115,8 @@ public external interface DocumentApiJs {
 	public fun matchDocumentsBy(filter: FilterOptionsJs<DocumentJs>): Promise<Array<String>>
 
 	public fun matchDocumentsBySorted(filter: SortableFilterOptionsJs<DocumentJs>): Promise<Array<String>>
+
+	public fun matchDocumentsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteDocumentById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 
