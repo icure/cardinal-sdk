@@ -4,6 +4,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
 import {TopicDelegateOptions} from '../crypto/entities/TopicDelegateOptions.mjs';
 import {TopicShareOptions} from '../crypto/entities/TopicShareOptions.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {Patient} from '../model/Patient.mjs';
@@ -96,6 +97,9 @@ export interface TopicInGroupApi {
 	 *  In-group version of [TopicApi.matchTopicsBySorted]
 	 */
 	matchTopicsBySorted(groupId: string, filter: SortableFilterOptions<Topic>): Promise<Array<string>>;
+
+	matchTopicsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

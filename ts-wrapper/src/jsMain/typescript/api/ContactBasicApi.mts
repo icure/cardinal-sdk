@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {Contact, EncryptedContact} from '../model/Contact.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {LabelledOccurence} from '../model/data/LabelledOccurence.mjs';
@@ -133,6 +134,8 @@ export interface ContactBasicApi {
 	 */
 	subscribeToServiceCreateOrUpdateEvents(filter: BaseFilterOptions<Service>,
 			options?: { subscriptionConfig?: EntitySubscriptionConfiguration | undefined }): Promise<EntitySubscription<EncryptedService>>;
+
+	matchContactsByCustomFilter(filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

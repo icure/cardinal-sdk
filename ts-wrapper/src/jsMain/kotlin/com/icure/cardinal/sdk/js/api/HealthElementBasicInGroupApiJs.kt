@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.EncryptedHealthElementJs
 import com.icure.cardinal.sdk.js.model.GroupScopedJs
 import com.icure.cardinal.sdk.js.model.HealthElementJs
@@ -27,6 +28,8 @@ public external interface HealthElementBasicInGroupApiJs {
 	public fun filterHealthElementsBy(groupId: String, filter: BaseFilterOptionsJs<HealthElementJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedHealthElementJs>>>
 
 	public fun filterHealthElementsBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<HealthElementJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedHealthElementJs>>>
+
+	public fun matchHealthElementsByCustomFilter(groupId: String, filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 

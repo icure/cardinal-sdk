@@ -4,6 +4,7 @@ import {DocumentDelegateOptions} from '../crypto/entities/DocumentDelegateOption
 import {DocumentShareOptions} from '../crypto/entities/DocumentShareOptions.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {DecryptedDocument, Document, EncryptedDocument} from '../model/Document.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
@@ -141,6 +142,9 @@ export interface DocumentInGroupApi {
 	 */
 	matchDocumentsBySorted(groupId: string,
 			filter: SortableFilterOptions<Document>): Promise<Array<string>>;
+
+	matchDocumentsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

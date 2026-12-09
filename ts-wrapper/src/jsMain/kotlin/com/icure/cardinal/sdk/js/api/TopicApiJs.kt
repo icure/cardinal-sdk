@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.TopicDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.TopicShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedTopicJs
@@ -63,6 +64,8 @@ public external interface TopicApiJs {
 	public fun matchTopicsBy(filter: FilterOptionsJs<TopicJs>): Promise<Array<String>>
 
 	public fun matchTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>): Promise<Array<String>>
+
+	public fun matchTopicsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteTopicById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

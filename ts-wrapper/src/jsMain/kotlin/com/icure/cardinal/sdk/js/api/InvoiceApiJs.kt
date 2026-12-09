@@ -7,6 +7,7 @@ import com.icure.cardinal.sdk.js.crypto.entities.BulkShareByIdsResultJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.InvoiceDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.InvoiceShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.DecryptedInvoiceJs
 import com.icure.cardinal.sdk.js.model.EncryptedInvoiceJs
 import com.icure.cardinal.sdk.js.model.EntityReferenceInGroupJs
@@ -63,6 +64,8 @@ public external interface InvoiceApiJs {
 	public fun tryDecrypt(invoice: EncryptedInvoiceJs): Promise<InvoiceJs>
 
 	public fun shareInvoicesByIds(invoiceIds: Array<String>, delegates: Record<String, InvoiceShareOptionsJs>): Promise<BulkShareByIdsResultJs>
+
+	public fun matchInvoicesByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteInvoiceById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

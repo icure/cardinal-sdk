@@ -4,12 +4,14 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.EncryptedInvoiceJs
 import com.icure.cardinal.sdk.js.model.InvoiceJs
 import com.icure.cardinal.sdk.js.model.PaginatedListJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
 import com.icure.cardinal.sdk.js.model.`data`.LabelledOccurenceJs
 import com.icure.cardinal.sdk.js.model.embed.EncryptedInvoicingCodeJs
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
 import kotlin.Array
 import kotlin.Boolean
 import kotlin.Double
@@ -22,6 +24,8 @@ import kotlin.js.Promise
 @JsName("InvoiceBasicApi")
 public external interface InvoiceBasicApiJs {
 	public val inGroup: InvoiceBasicInGroupApiJs
+
+	public fun matchInvoicesByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteInvoiceById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

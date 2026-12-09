@@ -5,6 +5,7 @@ import {ContactDelegateOptions} from '../crypto/entities/ContactDelegateOptions.
 import {ContactShareOptions} from '../crypto/entities/ContactShareOptions.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {Contact, DecryptedContact, EncryptedContact} from '../model/Contact.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {Patient} from '../model/Patient.mjs';
@@ -284,6 +285,8 @@ export interface ContactApi {
 	 */
 	shareContactsByIds(contactIds: Array<string>,
 			delegates: { [ key: string ]: ContactShareOptions }): Promise<BulkShareByIdsResult>;
+
+	matchContactsByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

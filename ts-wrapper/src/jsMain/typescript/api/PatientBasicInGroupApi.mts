@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {EncryptedPatient, Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
@@ -34,6 +35,9 @@ export interface PatientBasicInGroupApi {
 	 */
 	filterPatientsBySorted(groupId: string,
 			filter: BaseSortableFilterOptions<Patient>): Promise<PaginatedListIterator<GroupScoped<EncryptedPatient>>>;
+
+	matchPatientsByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

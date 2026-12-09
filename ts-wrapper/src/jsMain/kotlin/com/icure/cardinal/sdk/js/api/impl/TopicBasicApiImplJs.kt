@@ -4,6 +4,7 @@ package com.icure.cardinal.sdk.js.api.`impl`
 import com.icure.cardinal.sdk.api.TopicBasicApi
 import com.icure.cardinal.sdk.filters.BaseFilterOptions
 import com.icure.cardinal.sdk.filters.BaseSortableFilterOptions
+import com.icure.cardinal.sdk.filters.BasicCustomFilterOption
 import com.icure.cardinal.sdk.js.api.DefaultParametersSupport.convertingOptionOrDefaultNullable
 import com.icure.cardinal.sdk.js.api.TopicBasicApiJs
 import com.icure.cardinal.sdk.js.api.TopicBasicInGroupApiJs
@@ -11,8 +12,10 @@ import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.baseFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.baseSortableFilterOptions_fromJs
+import com.icure.cardinal.sdk.js.filters.basicCustomFilterOption_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToSet
 import com.icure.cardinal.sdk.js.model.CheckedConverters.listToArray
@@ -122,6 +125,21 @@ internal class TopicBasicApiImplJs(
 							topic_toJs(x2)
 						},
 					)
+				},
+			)
+		}
+
+		override fun matchTopicsByCustomFilter(groupId: String, filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+			val result = topicBasicApi.inGroup.matchTopicsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
 				},
 			)
 		}
@@ -599,6 +617,19 @@ internal class TopicBasicApiImplJs(
 			result,
 			{ x1: EncryptedTopic ->
 				topic_toJs(x1)
+			},
+		)
+	}
+
+	override fun matchTopicsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+		val result = topicBasicApi.matchTopicsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
 			},
 		)
 	}

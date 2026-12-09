@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.api.AccessLogApi
 import com.icure.cardinal.sdk.crypto.entities.AccessLogDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.AccessLogShareOptions
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
+import com.icure.cardinal.sdk.filters.CustomFilterOption
 import com.icure.cardinal.sdk.filters.FilterOptions
 import com.icure.cardinal.sdk.filters.SortableFilterOptions
 import com.icure.cardinal.sdk.js.api.AccessLogApiJs
@@ -21,8 +22,10 @@ import com.icure.cardinal.sdk.js.crypto.entities.accessLogDelegateOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.accessLogShareOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.crypto.entities.secretIdUseOption_fromJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.customFilterOption_fromJs
 import com.icure.cardinal.sdk.js.filters.filterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.sortableFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.model.AccessLogJs
@@ -1516,6 +1519,21 @@ internal class AccessLogApiImplJs(
 			)
 		}
 
+		override fun matchAccessLogsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+			val result = accessLogApi.inGroup.matchAccessLogsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
+				},
+			)
+		}
+
 		override fun deleteAccessLogById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
@@ -2274,6 +2292,19 @@ internal class AccessLogApiImplJs(
 			filterConverted,
 		)
 		listToArray(
+			result,
+			{ x1: String ->
+				x1
+			},
+		)
+	}
+
+	override fun matchAccessLogsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+		val result = accessLogApi.matchAccessLogsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
 			result,
 			{ x1: String ->
 				x1

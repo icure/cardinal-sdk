@@ -5,6 +5,7 @@ package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedFormJs
@@ -65,6 +66,8 @@ public external interface FormInGroupApiJs {
 	public fun matchFormsBy(groupId: String, filter: FilterOptionsJs<FormJs>): Promise<Array<String>>
 
 	public fun matchFormsBySorted(groupId: String, filter: SortableFilterOptionsJs<FormJs>): Promise<Array<String>>
+
+	public fun matchFormsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteFormById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 

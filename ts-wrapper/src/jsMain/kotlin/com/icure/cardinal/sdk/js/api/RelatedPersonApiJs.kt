@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.RelatedPersonDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.RelatedPersonShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedRelatedPersonJs
@@ -57,6 +58,8 @@ public external interface RelatedPersonApiJs {
 	public fun matchRelatedPersonsBy(filter: FilterOptionsJs<RelatedPersonJs>): Promise<Array<String>>
 
 	public fun matchRelatedPersonsBySorted(filter: SortableFilterOptionsJs<RelatedPersonJs>): Promise<Array<String>>
+
+	public fun matchRelatedPersonsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteRelatedPersonById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

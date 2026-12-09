@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {PatientDelegateOptions} from '../crypto/entities/PatientDelegateOptions.mjs';
 import {PatientShareOptions} from '../crypto/entities/PatientShareOptions.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {DecryptedPatient, EncryptedPatient, Patient} from '../model/Patient.mjs';
@@ -91,6 +92,13 @@ export interface PatientInGroupApi {
 	 */
 	matchPatientsBySorted(groupId: string,
 			filter: SortableFilterOptions<Patient>): Promise<Array<string>>;
+
+	/**
+	 *
+	 *  In-group version of [PatientApi.forceInitializeExchangeDataToNewlyInvitedPatient]
+	 */
+	matchPatientsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

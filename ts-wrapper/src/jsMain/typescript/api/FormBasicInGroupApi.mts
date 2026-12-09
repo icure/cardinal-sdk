@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {EncryptedForm, Form} from '../model/Form.mjs';
 import {FormTemplate} from '../model/FormTemplate.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
@@ -35,6 +36,9 @@ export interface FormBasicInGroupApi {
 	 */
 	filterFormsBySorted(groupId: string,
 			filter: BaseSortableFilterOptions<Form>): Promise<PaginatedListIterator<GroupScoped<EncryptedForm>>>;
+
+	matchFormsByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

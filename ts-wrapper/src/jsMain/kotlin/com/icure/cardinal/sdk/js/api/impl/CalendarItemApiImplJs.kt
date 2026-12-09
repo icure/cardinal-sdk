@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.api.CalendarItemApi
 import com.icure.cardinal.sdk.crypto.entities.CalendarItemDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.CalendarItemShareOptions
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
+import com.icure.cardinal.sdk.filters.CustomFilterOption
 import com.icure.cardinal.sdk.filters.FilterOptions
 import com.icure.cardinal.sdk.filters.SortableFilterOptions
 import com.icure.cardinal.sdk.js.api.CalendarItemApiJs
@@ -23,8 +24,10 @@ import com.icure.cardinal.sdk.js.crypto.entities.calendarItemDelegateOptions_fro
 import com.icure.cardinal.sdk.js.crypto.entities.calendarItemShareOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.crypto.entities.secretIdUseOption_fromJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.customFilterOption_fromJs
 import com.icure.cardinal.sdk.js.filters.filterOptions_fromJs
 import com.icure.cardinal.sdk.js.filters.sortableFilterOptions_fromJs
 import com.icure.cardinal.sdk.js.model.CalendarItemJs
@@ -1690,6 +1693,21 @@ internal class CalendarItemApiImplJs(
 			)
 		}
 
+		override fun matchCalendarItemsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+			val result = calendarItemApi.inGroup.matchCalendarItemsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
+				},
+			)
+		}
+
 		override fun deleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
@@ -2581,6 +2599,19 @@ internal class CalendarItemApiImplJs(
 			delegatesConverted,
 		)
 		bulkShareByIdsResult_toJs(result)
+	}
+
+	override fun matchCalendarItemsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+		val result = calendarItemApi.matchCalendarItemsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
+			},
+		)
 	}
 
 	override fun deleteCalendarItemById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {

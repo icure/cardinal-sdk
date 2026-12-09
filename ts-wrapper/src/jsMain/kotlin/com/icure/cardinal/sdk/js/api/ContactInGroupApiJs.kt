@@ -4,6 +4,7 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.ContactJs
@@ -76,6 +77,8 @@ public external interface ContactInGroupApiJs {
 	public fun matchServicesBy(groupId: String, filter: FilterOptionsJs<ServiceJs>): Promise<Array<String>>
 
 	public fun matchServicesBySorted(groupId: String, filter: SortableFilterOptionsJs<ServiceJs>): Promise<Array<String>>
+
+	public fun matchContactsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 

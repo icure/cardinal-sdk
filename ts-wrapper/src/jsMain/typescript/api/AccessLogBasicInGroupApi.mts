@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {AccessLog, EncryptedAccessLog} from '../model/AccessLog.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
@@ -20,6 +21,9 @@ export interface AccessLogBasicInGroupApi {
 	 */
 	matchAccessLogsBySorted(groupId: string,
 			filter: BaseSortableFilterOptions<AccessLog>): Promise<Array<string>>;
+
+	matchAccessLogsByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.ReceiptDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.ReceiptShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.DecryptedReceiptJs
 import com.icure.cardinal.sdk.js.model.EncryptedReceiptJs
 import com.icure.cardinal.sdk.js.model.EntityReferenceInGroupJs
@@ -14,6 +15,7 @@ import com.icure.cardinal.sdk.js.model.ReceiptJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
 import com.icure.cardinal.sdk.js.model.UserJs
 import com.icure.cardinal.sdk.js.utils.Record
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
 import kotlin.Array
 import kotlin.Boolean
 import kotlin.ByteArray
@@ -73,6 +75,8 @@ public external interface ReceiptApiJs {
 	public fun decrypt(receipt: EncryptedReceiptJs): Promise<DecryptedReceiptJs>
 
 	public fun tryDecrypt(receipt: EncryptedReceiptJs): Promise<ReceiptJs>
+
+	public fun matchReceiptsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteReceiptById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

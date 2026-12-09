@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.filters.BaseFilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.BaseSortableFilterOptionsJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
 import com.icure.cardinal.sdk.js.model.EncryptedPatientJs
 import com.icure.cardinal.sdk.js.model.PatientJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
@@ -30,6 +31,8 @@ public external interface PatientBasicApiJs {
 	public fun filterPatientsBy(filter: BaseFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<EncryptedPatientJs>>
 
 	public fun filterPatientsBySorted(filter: BaseSortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<EncryptedPatientJs>>
+
+	public fun matchPatientsByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deletePatientById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

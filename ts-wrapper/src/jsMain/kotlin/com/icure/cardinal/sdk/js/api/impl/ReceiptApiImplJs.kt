@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.api.ReceiptApi
 import com.icure.cardinal.sdk.crypto.entities.ReceiptDelegateOptions
 import com.icure.cardinal.sdk.crypto.entities.ReceiptShareOptions
 import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
+import com.icure.cardinal.sdk.filters.CustomFilterOption
 import com.icure.cardinal.sdk.js.api.DefaultParametersSupport.convertingOptionOrDefaultNonNull
 import com.icure.cardinal.sdk.js.api.DefaultParametersSupport.convertingOptionOrDefaultNullable
 import com.icure.cardinal.sdk.js.api.ReceiptApiJs
@@ -19,6 +20,8 @@ import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
 import com.icure.cardinal.sdk.js.crypto.entities.receiptDelegateOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.receiptShareOptions_fromJs
 import com.icure.cardinal.sdk.js.crypto.entities.secretIdUseOption_fromJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
+import com.icure.cardinal.sdk.js.filters.customFilterOption_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToSet
 import com.icure.cardinal.sdk.js.model.CheckedConverters.listToArray
@@ -50,6 +53,8 @@ import com.icure.cardinal.sdk.js.model.user_fromJs
 import com.icure.cardinal.sdk.js.synthetic.mapasobjectarray.EntityReferenceInGroupToReceiptShareOptionsMapObject_delegate_shareOptions
 import com.icure.cardinal.sdk.js.synthetic.mapasobjectarray.EntityReferenceInGroupToReceiptShareOptionsMapObject_delegate_shareOptions_fromJs
 import com.icure.cardinal.sdk.js.utils.Record
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
+import com.icure.cardinal.sdk.js.utils.pagination.paginatedListIterator_toJs
 import com.icure.cardinal.sdk.model.DecryptedReceipt
 import com.icure.cardinal.sdk.model.EncryptedReceipt
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
@@ -1542,6 +1547,21 @@ internal class ReceiptApiImplJs(
 			)
 		}
 
+		override fun matchReceiptsByCustomFilter(groupId: String, filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+			val result = receiptApi.inGroup.matchReceiptsByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
+				},
+			)
+		}
+
 		override fun deleteReceiptById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
@@ -2347,6 +2367,19 @@ internal class ReceiptApiImplJs(
 			receiptConverted,
 		)
 		receipt_toJs(result)
+	}
+
+	override fun matchReceiptsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: CustomFilterOption = customFilterOption_fromJs(filter)
+		val result = receiptApi.matchReceiptsByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
+			},
+		)
 	}
 
 	override fun deleteReceiptById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {

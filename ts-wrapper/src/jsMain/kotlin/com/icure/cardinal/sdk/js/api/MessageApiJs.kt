@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.MessageDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.MessageShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedMessageJs
@@ -66,6 +67,8 @@ public external interface MessageApiJs {
 	public fun matchMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<Array<String>>
 
 	public fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<Array<String>>
+
+	public fun matchMessagesByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteMessageById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

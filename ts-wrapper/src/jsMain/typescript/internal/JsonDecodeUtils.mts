@@ -1,3 +1,5 @@
+import {Pair} from '../utils/Pair.mjs'
+
 export function extractEntry(json: any, name: string, required: boolean, path: string[]): any {
   if (name in json) {
     const res = json[name]
@@ -154,4 +156,47 @@ export function expectStringEnum<T extends { [key: string]: string }>(
     throw new Error(`Expected value of enum ${enumName} but got "${json}" at ${path.join("")}`)
   }
   throw new Error(`Expected string enum value but got ${typeof json} at ${path.join("")}`)
+}
+
+export function expectPair<A, B>(
+  json: any,
+  nullable: true,
+  ignoreUnknown: boolean,
+  path: string[],
+  decodeFirst: (first: any, path: string[]) => A,
+  decodeSecond: (second: any, path: string[]) => B
+): Pair<A, B> | undefined
+export function expectPair<A, B>(
+  json: any,
+  nullable: false,
+  ignoreUnknown: boolean,
+  path: string[],
+  decodeFirst: (first: any, path: string[]) => A,
+  decodeSecond: (second: any, path: string[]) => B
+): Pair<A, B>
+export function expectPair<A, B>(
+  json: any,
+  nullable: boolean,
+  ignoreUnknown: boolean,
+  path: string[],
+  decodeFirst: (first: any, path: string[]) => A,
+  decodeSecond: (second: any, path: string[]) => B
+): Pair<A, B> | undefined {
+  if (json == undefined) {
+    if (!nullable) throw new Error(`Expected non-nullable pair but got nullish value at ${path.join("")}`)
+    return undefined
+  } else if (typeof json === "object" && !Array.isArray(json)) {
+    const jCpy = { ...json }
+    // Entries are not required at this level: the decoders will reject an undefined value if it is not nullable
+    const res = new Pair(
+      decodeFirst(extractEntry(jCpy, "first", false, path), [...path, ".first"]),
+      decodeSecond(extractEntry(jCpy, "second", false, path), [...path, ".second"])
+    )
+    if (!ignoreUnknown) {
+      const unused = Object.keys(jCpy)
+      if (unused.length > 0) throw new Error(`Unexpected key(s) for json object Pair at path ${path.join("")}: ${unused}`)
+    }
+    return res
+  }
+  throw new Error(`Expected pair (object) but got ${typeof json} at ${path.join("")}`)
 }

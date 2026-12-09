@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {EncryptedRelatedPerson, RelatedPerson} from '../model/RelatedPerson.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {RelatedPersonBasicInGroupApi} from './RelatedPersonBasicInGroupApi.mjs';
@@ -63,6 +64,8 @@ export interface RelatedPersonBasicApi {
 	 *  @return an iterator that iterates over all related persons matching the provided filter.
 	 */
 	filterRelatedPersonsBySorted(filter: BaseSortableFilterOptions<RelatedPerson>): Promise<PaginatedListIterator<EncryptedRelatedPerson>>;
+
+	matchRelatedPersonsByCustomFilter(filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

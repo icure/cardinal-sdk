@@ -2,11 +2,14 @@
 package com.icure.cardinal.sdk.js.api.`impl`
 
 import com.icure.cardinal.sdk.api.InvoiceBasicApi
+import com.icure.cardinal.sdk.filters.BasicCustomFilterOption
 import com.icure.cardinal.sdk.js.api.DefaultParametersSupport.convertingOptionOrDefaultNullable
 import com.icure.cardinal.sdk.js.api.InvoiceBasicApiJs
 import com.icure.cardinal.sdk.js.api.InvoiceBasicInGroupApiJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.entityAccessInformation_toJs
+import com.icure.cardinal.sdk.js.filters.BasicCustomFilterOptionJs
+import com.icure.cardinal.sdk.js.filters.basicCustomFilterOption_fromJs
 import com.icure.cardinal.sdk.js.model.CheckedConverters.arrayToList
 import com.icure.cardinal.sdk.js.model.CheckedConverters.dynamicToJsonNullsafe
 import com.icure.cardinal.sdk.js.model.CheckedConverters.listToArray
@@ -30,6 +33,8 @@ import com.icure.cardinal.sdk.js.model.invoice_toJs
 import com.icure.cardinal.sdk.js.model.paginatedList_toJs
 import com.icure.cardinal.sdk.js.model.storedDocumentIdentifier_fromJs
 import com.icure.cardinal.sdk.js.model.storedDocumentIdentifier_toJs
+import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
+import com.icure.cardinal.sdk.js.utils.pagination.paginatedListIterator_toJs
 import com.icure.cardinal.sdk.model.EncryptedInvoice
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.Invoice
@@ -58,6 +63,21 @@ internal class InvoiceBasicApiImplJs(
 	private val invoiceBasicApi: InvoiceBasicApi,
 ) : InvoiceBasicApiJs {
 	override val inGroup: InvoiceBasicInGroupApiJs = object : InvoiceBasicInGroupApiJs {
+		override fun matchInvoicesByCustomFilter(groupId: String, filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+			val groupIdConverted: String = groupId
+			val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+			val result = invoiceBasicApi.inGroup.matchInvoicesByCustomFilter(
+				groupIdConverted,
+				filterConverted,
+			)
+			paginatedListIterator_toJs(
+				result,
+				{ x1: String ->
+					x1
+				},
+			)
+		}
+
 		override fun deleteInvoiceById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
@@ -481,6 +501,19 @@ internal class InvoiceBasicApiImplJs(
 				},
 			)
 		}
+	}
+
+	override fun matchInvoicesByCustomFilter(filter: BasicCustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>> = GlobalScope.promise {
+		val filterConverted: BasicCustomFilterOption = basicCustomFilterOption_fromJs(filter)
+		val result = invoiceBasicApi.matchInvoicesByCustomFilter(
+			filterConverted,
+		)
+		paginatedListIterator_toJs(
+			result,
+			{ x1: String ->
+				x1
+			},
+		)
 	}
 
 	override fun deleteInvoiceById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {

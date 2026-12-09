@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeNa
 import com.icure.cardinal.sdk.js.model.embed.DelegationJs
 import com.icure.cardinal.sdk.js.model.embed.delegation_fromJs
 import com.icure.cardinal.sdk.js.model.embed.securityMetadata_fromJs
+import com.icure.cardinal.sdk.js.utils.PairJs
 import com.icure.cardinal.sdk.js.utils.Record
 import com.icure.cardinal.sdk.utils.ensure
 import com.icure.cardinal.sdk.utils.isJsSafe
@@ -254,6 +255,25 @@ object CheckedConverters {
 
 	fun jsonToDynamic(obj: JsonElement?): dynamic =
 		obj?.let { jsonToDynamic(it) }
+
+	fun <A, B, A_JS, B_JS> pairToJs(
+		pair: Pair<A, B>,
+		convertFirst: (first: A) -> A_JS,
+		convertSecond: (second: B) -> B_JS,
+	): PairJs<A_JS, B_JS> =
+		PairJs(convertFirst(pair.first), convertSecond(pair.second))
+
+	fun <A, B, A_JS, B_JS> pairToKt(
+		pair: PairJs<A_JS, B_JS>,
+		description: String,
+		convertFirst: (first: A_JS) -> A,
+		convertSecond: (second: B_JS) -> B,
+	): Pair<A, B> {
+		require(jsTypeOf(pair) == "object" && pair.asDynamic() != null) {
+			"Expected a Pair object for $description but got ${jsTypeOf(pair)}"
+		}
+		return Pair(convertFirst(pair.first), convertSecond(pair.second))
+	}
 
 	fun durationToNumber(duration: kotlin.time.Duration): Double {
 		return longToNumber(duration.inWholeMilliseconds)

@@ -4,6 +4,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {MessageDelegateOptions} from '../crypto/entities/MessageDelegateOptions.mjs';
 import {MessageShareOptions} from '../crypto/entities/MessageShareOptions.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {DecryptedMessage, EncryptedMessage, Message} from '../model/Message.mjs';
@@ -97,6 +98,9 @@ export interface MessageInGroupApi {
 	 */
 	matchMessagesBySorted(groupId: string,
 			filter: SortableFilterOptions<Message>): Promise<Array<string>>;
+
+	matchMessagesByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

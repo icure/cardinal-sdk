@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {RelatedPersonDelegateOptions} from '../crypto/entities/RelatedPersonDelegateOptions.mjs';
 import {RelatedPersonShareOptions} from '../crypto/entities/RelatedPersonShareOptions.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedRelatedPerson, EncryptedRelatedPerson, RelatedPerson} from '../model/RelatedPerson.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
@@ -178,6 +179,8 @@ export interface RelatedPersonApi {
 	 *  @return a list of related person ids
 	 */
 	matchRelatedPersonsBySorted(filter: SortableFilterOptions<RelatedPerson>): Promise<Array<string>>;
+
+	matchRelatedPersonsByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

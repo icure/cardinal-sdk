@@ -130,4 +130,5 @@ external interface CustomisedSdkOptionsJs {
 	val encryptedFieldsOptions: dynamic
 	val knownCustomEntityTypes: Array<String>?
 	val hiddenBuiltinEntityTypes: Array<String>?
+	val customViewsOptions: String?
 }

@@ -19,6 +19,8 @@ data class CustomisedSdkOptions(
 	 * All builtin type names that this SDK does not use
 	 */
 	val hiddenBuiltinEntityTypes: Set<EntityWithEncryptionMetadataTypeName.Builtin> = emptySet(),
+
+	val customViewsOptions: CustomViewsOptions? = null,
 ) {
 	internal val knownEntityTypes = (
 		EntityWithEncryptionMetadataTypeName.Builtin.entries.filter {

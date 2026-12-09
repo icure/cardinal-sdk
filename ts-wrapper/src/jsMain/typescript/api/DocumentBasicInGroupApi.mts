@@ -1,6 +1,7 @@
 // auto-generated file
 import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} from '../cardinal-sdk-ts.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
+import {BasicCustomFilterOption} from '../filters/BasicCustomFilterOption.mjs';
 import {Document, EncryptedDocument} from '../model/Document.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
@@ -34,6 +35,9 @@ export interface DocumentBasicInGroupApi {
 	 */
 	filterDocumentsBySorted(groupId: string,
 			filter: BaseSortableFilterOptions<Document>): Promise<PaginatedListIterator<GroupScoped<EncryptedDocument>>>;
+
+	matchDocumentsByCustomFilter(groupId: string,
+			filter: BasicCustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

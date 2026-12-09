@@ -104,6 +104,11 @@ export interface SdkOptions {
    * Refer to {@link EntityListDecodingStrategy}. Defaults to {@link EntityListDecodingStrategy.Strict}.
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * The version of the design doc schema (custom views) to use. If undefined, the latest version available on the
+   * group is used.
+   */
+  readonly designDocSchemaVersion?: number
 }
 
 export interface BasicSdkOptions {
@@ -147,6 +152,10 @@ export interface BasicSdkOptions {
    * Refer to {@link SdkOptions.entityListDecodingStrategy }
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * Refer to {@link SdkOptions.designDocSchemaVersion }
+   */
+  readonly designDocSchemaVersion?: number
 }
 
 /**

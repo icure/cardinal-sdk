@@ -8,6 +8,7 @@ import com.icure.cardinal.sdk.js.crypto.entities.CalendarItemDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.CalendarItemShareOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.SecretIdUseOptionJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.CalendarItemJs
@@ -91,6 +92,8 @@ public external interface CalendarItemApiJs {
 	): Promise<Array<CalendarItemOccupancyJs>>
 
 	public fun shareCalendarItemsByIds(calendarItemIds: Array<String>, delegates: Record<String, CalendarItemShareOptionsJs>): Promise<BulkShareByIdsResultJs>
+
+	public fun matchCalendarItemsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deleteCalendarItemById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

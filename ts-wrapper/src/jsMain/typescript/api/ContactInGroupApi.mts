@@ -4,6 +4,7 @@ import {ContactDelegateOptions} from '../crypto/entities/ContactDelegateOptions.
 import {ContactShareOptions} from '../crypto/entities/ContactShareOptions.mjs';
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {Contact, DecryptedContact, EncryptedContact} from '../model/Contact.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
@@ -129,6 +130,9 @@ export interface ContactInGroupApi {
 	 */
 	matchServicesBySorted(groupId: string,
 			filter: SortableFilterOptions<Service>): Promise<Array<string>>;
+
+	matchContactsByCustomFilter(groupId: string,
+			filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *

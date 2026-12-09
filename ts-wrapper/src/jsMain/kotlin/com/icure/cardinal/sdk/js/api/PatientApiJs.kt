@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
 import com.icure.cardinal.sdk.js.crypto.entities.PatientDelegateOptionsJs
 import com.icure.cardinal.sdk.js.crypto.entities.PatientShareOptionsJs
+import com.icure.cardinal.sdk.js.filters.CustomFilterOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.DecryptedPatientJs
@@ -63,6 +64,8 @@ public external interface PatientApiJs {
 	public fun matchPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<Array<String>>
 
 	public fun ensureEncryptionMetadataForSelfIsInitialized(options: dynamic): Promise<EncryptedPatientJs>
+
+	public fun matchPatientsByCustomFilter(filter: CustomFilterOptionJs): Promise<PaginatedListIteratorJs<String>>
 
 	public fun deletePatientById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
 

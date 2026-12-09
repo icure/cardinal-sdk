@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {PatientDelegateOptions} from '../crypto/entities/PatientDelegateOptions.mjs';
 import {PatientShareOptions} from '../crypto/entities/PatientShareOptions.mjs';
+import {CustomFilterOption} from '../filters/CustomFilterOption.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {DecryptedPatient, EncryptedPatient, Patient} from '../model/Patient.mjs';
 import {SecretIdCreationResult} from '../model/SecretIdCreationResult.mjs';
@@ -250,6 +251,8 @@ export interface PatientApi {
 	 *  @throws IllegalArgumentException If the current user is not a patient
 	 */
 	ensureEncryptionMetadataForSelfIsInitialized(options?: { sharingWith?: { [ key: string ]: AccessLevel }, ignoreIfEncryptionMetadataExists?: boolean, alternateRootDelegateId?: string | undefined }): Promise<EncryptedPatient>;
+
+	matchPatientsByCustomFilter(filter: CustomFilterOption): Promise<PaginatedListIterator<string>>;
 
 	/**
 	 *
