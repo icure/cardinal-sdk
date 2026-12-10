@@ -7,7 +7,7 @@
 **Architecture:**
 - **New factories.** Three new factories (for a data owner, for a data owner in a group, and for self) build two new internal filter-options classes, `ByTagAndValueDateSortedForDataOwner : BaseSortableFilterOptions<Service>` and `ByTagAndValueDateSortedForSelf : SortableFilterOptions<Service>`.
 - **Mapping.** `mapServiceFilterOptions` maps both to the generated `ServiceByDataOwnerTagDateFilter` model.
-- **Existing API untouched.** The existing unsorted `byTagAndValueDate…` factories are not changed, which keeps JVM binary compatibility.
+- **Existing API deprecated, not changed.** The existing unsorted factories (`byTagAndValueDateForDataOwner`, `…ForDataOwnerInGroup`, `…ForSelf`) get `@Deprecated` (level `WARNING`). Their signatures and behaviour stay the same, which keeps JVM binary compatibility.
 - **Ordering.** Sorting is entirely server-side, and `matchServicesBySorted` / `filterServicesBySorted` already keep the backend's id order.
 
 **Tech Stack:** Kotlin Multiplatform, kotlinx.serialization, Kotest (`StringSpec`), `sdk-codegen` for models and wrappers.
@@ -23,6 +23,11 @@
 - **Parameters, in this order:** the owner (`dataOwnerId: String` / `dataOwner: EntityReferenceInGroup` / none), then `tagType: String`, `tagCode: String` (**non-null**), then `startOfServiceValueDate: Long? = null`, `endOfServiceValueDate: Long? = null`, `descending: Boolean = false`, `versionFiltering: VersionFiltering? = null`. Every defaulted parameter has `@DefaultValue("…")`.
 - **Mapping:** `versionFiltering` goes to `filterVersion` unchanged. `null` means "any version", matching the backend default.
 - **Backend requirement:** the new factories only work against a kraken that has `ServiceByDataOwnerTagDateFilter`. Older backends reject the unknown filter type. That is intentional: it fails loudly instead of silently ignoring the sort or the version filtering.
+- **Deprecation messages** point to two replacements, because the old factories covered two cases:
+  - **with a tag code:** use `byTagAndValueDateSorted…` (same owner, `tagType`, `tagCode` and date range);
+  - **tag type only (any code):** use `byTagPrefixAndValueDate…(…, tagType, tagCodePrefix = "")`. Kraken's prefix range `[key, type, ""]` to `[key, type, "\ufff0"]` covers every code of the type. This is read from the code and still to be checked in Task 4.
+
+  `ReplaceWith` is given only for the tag-code case, because the sorted variant's `tagCode` is non-null. The message names the prefix factory for the other case.
 - Tabs, max line 140, trailing commas, ktlint_official.
 
 ## Review Focus
@@ -30,8 +35,9 @@
 1. **`descending = true` with `versionFiltering = Latest`.** Both flags must reach the generated model, not just one of them. Pinned in Task 2.
 2. **An in-group data owner reference** (`EntityReferenceInGroup` with a `groupId` different from the bound group). It must be serialised through `asReferenceStringInGroup`, as the other in-group filters do. Pinned in Task 2.
 3. **Using the `ForSelf` variant from a basic (non-data-owner) SDK.** It must fail through `ensureNonBaseEnvironment`, like `byTagAndValueDateForSelf`, and not send a request with a null owner. Pinned in Task 2.
-4. **Passing a sortable options object to `filterServicesBy` (unsorted)** must keep working, since a sortable options object is also a plain filter options object. This is covered by the type hierarchy, so no test is needed. Listed so a reviewer can check the class declarations.
-5. **TS / Python / Dart callers.** The generated wrappers must expose the new factories with a sortable return type, so they can be passed to `filterServicesBySorted` in each language. Pinned in Task 3 by the wrapper builds.
+4. **An existing caller of a deprecated factory** must still compile, with a warning, and get the same results as before. Nothing in the old classes or their mapping changes. Pinned in Task 2 by keeping the old tests green (with `@Suppress("DEPRECATION")`).
+5. **Passing a sortable options object to `filterServicesBy` (unsorted)** must keep working, since a sortable options object is also a plain filter options object. This is covered by the type hierarchy, so no test is needed. Listed so a reviewer can check the class declarations.
+6. **TS / Python / Dart callers.** The generated wrappers must expose the new factories with a sortable return type, so they can be passed to `filterServicesBySorted` in each language. Pinned in Task 3 by the wrapper builds.
 
 ---
 
@@ -92,7 +98,13 @@
 - [ ] **Step 2: Run and see them fail.** Run `./gradlew :cardinal-sdk:jvmTest --tests "com.icure.cardinal.sdk.filters.ServiceFiltersTest"`. Expected: compilation failure (unresolved `byTagAndValueDateSortedForDataOwner`).
 - [ ] **Step 3: Implement** the classes, factories, mapping branches and catalog entry described above.
 - [ ] **Step 4: Run and see them pass.** Same command. Expected: all `ServiceFiltersTest` cases pass. Also run `./gradlew :cardinal-sdk:compileKotlinJs` to check the multiplatform build.
-- [ ] **Step 5: Commit:** `feat(filters): sortable byTagAndValueDateSorted service filters with version filtering`.
+- [ ] **Step 5: Deprecate the old factories.** Add `@Deprecated(message = …, replaceWith = ReplaceWith("byTagAndValueDateSortedForDataOwner(dataOwnerId, tagType, tagCode!!, startOfServiceValueDate, endOfServiceValueDate)"))` to `byTagAndValueDateForDataOwner`, and the equivalent on the `…InGroup` and `…ForSelf` factories.
+  - The message follows Global Constraints: "Use byTagAndValueDateSorted… (sortable, supports latest-version filtering). To match any code of a tag type, use byTagPrefixAndValueDate… with tagCodePrefix = \"\"".
+  - Add a matching `@deprecated` KDoc line.
+  - Add `@Suppress("DEPRECATION")` on the existing tests in `ServiceFiltersTest` (and elsewhere in `commonTest`) that call the old factories.
+- [ ] **Step 6: Update the docs.** In `DOCUMENTATION.md`, replace the `ServiceFilters.byTagAndValueDateForSelf(...)` examples (around lines 3160, 3194 and 3212, in Kotlin, TS and Dart) with `byTagAndValueDateSortedForSelf(...)`. Then re-sync `cardinal-mcp-server/SDK.md` with the `mcp-sync` skill instead of editing it by hand.
+- [ ] **Step 7: Verify.** Run `./gradlew :cardinal-sdk:jvmTest --tests "com.icure.cardinal.sdk.filters.ServiceFiltersTest" :cardinal-sdk:compileKotlinJs`. Expected: everything passes, and no deprecation warnings come from `commonMain` (only from the suppressed tests).
+- [ ] **Step 8: Commit:** `feat(filters): sortable byTagAndValueDateSorted service filters; deprecate unsorted byTagAndValueDate`.
 
 ### Task 3: Wrappers
 
@@ -101,7 +113,8 @@
 - [ ] **Step 1: Run `sdk-codegen`** for the wrappers. Expected:
   - the three factories appear in every wrapper;
   - TS returns `BaseSortableFilterOptions<Service>` / `SortableFilterOptions<Service>`;
-  - `descending` and `versionFiltering` are optional, with the defaults above.
+  - `descending` and `versionFiltering` are optional, with the defaults above;
+  - the deprecation of the three old factories reaches each wrapper (TS `@deprecated` JSDoc, Python `warnings`/docstring, Dart `@Deprecated`). If `sdk-codegen` doesn't carry `@Deprecated` over, don't hand-patch the generated files. Record it as a follow-up on `sdk-codegen` in the PR description.
 - [ ] **Step 2: Build.** Run `./gradlew :ts-wrapper:build :python-wrapper:build :dart-wrapper:lib:build`. Expected: BUILD SUCCESSFUL.
 - [ ] **Step 3: Commit:** `chore(codegen): wrappers for byTagAndValueDateSorted service filters`.
 
@@ -111,6 +124,7 @@
 - [ ] **Step 2: Check with a scratch script** (not committed), against that preview. Create one patient with services tagged `(CD-ITEM, clinical)` at three value dates, then edit one of them so that its latest version drops the tag. Expected:
   - `matchServicesBySorted(byTagAndValueDateSortedForSelf("CD-ITEM", "clinical"))` returns the ids in ascending date order;
   - `descending = true` returns the reverse;
-  - `versionFiltering = Latest` omits the edited service.
+  - `versionFiltering = Latest` omits the edited service;
+  - `byTagPrefixAndValueDateForSelf("CD-ITEM", "")` returns every service tagged `CD-ITEM`, whatever the code. This confirms the deprecation message's advice for the tag-type-only case.
   Record the result in the PR description.
 - [ ] **Step 3: Open the PR** against `release/v3`, linking the kraken PRs.
