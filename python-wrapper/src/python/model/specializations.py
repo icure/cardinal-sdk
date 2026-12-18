@@ -1,10 +1,10 @@
 # auto-generated file
 
 
-type KeypairFingerprintV1String = str
-
-
 type HexString = str
+
+
+type KeypairFingerprintV1String = str
 
 
 type Pkcs8Bytes = bytearray
