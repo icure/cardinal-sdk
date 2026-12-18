@@ -201,10 +201,21 @@ function filterToTypescript(body: string): string {
 function parseKDocComments(kotlinSource: string): Map<string, { description: string; params: Map<string, string>; returns: string; throws: string[] }> {
 	const result = new Map<string, { description: string; params: Map<string, string>; returns: string; throws: string[] }>();
 
-	const kdocPattern = /\/\*\*([\s\S]*?)\*\/\s*(?:(?:suspend\s+)?fun\s+(\w+))/g;
+	// A file declares the main API interface next to its `*InGroupApi` variants, which reuse the method names with a
+	// KDoc like "In-group version of [XApi.method]". The docs describe the main API, so KDoc from in-group interfaces
+	// is skipped: it would override the main KDoc, or describe a method as the in-group version of itself.
+	const interfaceDeclarations = [...kotlinSource.matchAll(/^\s*(?:(?:public|internal|sealed|fun)\s+)*interface\s+(\w+)/gm)]
+		.map(declaration => ({ index: declaration.index!, name: declaration[1] }));
+
+	// The KDoc body cannot contain `*/`: a KDoc that is not on a function (an interface, a `val`, a KDoc followed by a
+	// commented-out function) must not run into the next function's KDoc. Annotations may sit between KDoc and `fun`.
+	const kdocPattern = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:suspend\s+)?fun\s+(\w+)/g;
 	let match;
 	while ((match = kdocPattern.exec(kotlinSource)) !== null) {
 		const [, rawDoc, methodName] = match;
+		const kdocStart = match.index;
+		const enclosingInterface = interfaceDeclarations.filter(declaration => declaration.index < kdocStart).at(-1)?.name ?? "";
+		if (enclosingInterface.includes("InGroup")) continue;
 		const lines = rawDoc.split("\n").map(l => l.replace(/^\s*\*\s?/, "").trim());
 
 		let description = "";

@@ -14097,6 +14097,45 @@ console.log(`${tenantGroup.id}: schema versions ${tenantGroup.designDocSchemaVer
 
 ---
 
+<!-- Source: sdk/how-to/link-calendar-item-to-patient.mdx -->
+
+# Linking a calendar item to a patient
+
+A calendar item created without a patient can be linked to one afterwards with `linkToPatient`. The link is not
+reversible: the patient linked to a calendar item can't be changed, and the method throws when the calendar item is
+already linked to a patient. `shareLinkWithDelegates` lists the data owners, other than the current one, who will also be
+able to decrypt the id of the linked patient; those who don't already have access to the calendar item are granted read
+access (no write). On `sdk.calendarItem`, the method takes the calendar item, the patient and an array of data owner ids.
+Since 2.18.0 the `inGroup` api has it too: it takes the calendar item and the patient as `GroupScoped` entities, so they
+can be in different groups, and the delegates as `EntityReferenceInGroup`.
+
+```typescript
+import { CardinalSdk, DecryptedCalendarItem, EntityReferenceInGroup, GroupScoped } from "@icure/cardinal-sdk";
+
+async function linkCalendarItemToPatient(
+	sdk: CardinalSdk,
+	calendarItemGroupId: string,
+	calendarItemId: string,
+	patientGroupId: string,
+	patientId: string,
+	delegate: EntityReferenceInGroup
+): Promise<GroupScoped<DecryptedCalendarItem>> {
+	const calendarItem = await sdk.calendarItem.inGroup.getCalendarItem(calendarItemGroupId, calendarItemId)
+	const patient = await sdk.patient.inGroup.getPatient(patientGroupId, patientId)
+	if (calendarItem === undefined || patient === undefined) throw new Error("Calendar item or patient not found")
+	const linked = await sdk.calendarItem.inGroup.linkToPatient(calendarItem, patient, [delegate])
+	const patientReferences = await sdk.calendarItem.inGroup.decryptPatientIdOf(linked)
+	console.log(patientReferences.map((ref) => `${ref.groupId}/${ref.entityId}`).join(", "))
+	return linked
+}
+```
+
+The method returns the updated calendar item, scoped to the group of the calendar item. Its `secretForeignKeys` now
+hold the secret ids of the patient, and `decryptPatientIdOf` returns a reference to the patient that includes the
+patient's group.
+
+---
+
 
 ================================================================================
 # PART 5: DATA MODEL REFERENCE
