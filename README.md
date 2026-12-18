@@ -31,6 +31,17 @@ FIREFOX_BIN=/Applications/Firefox.app/Contents/MacOS/firefox
 
 The actual iCure sdk implementation. Usable as is from other kotlin (multiplatform or java/android) projects.
 
+`com.icure:cardinal-sdk` is published to iCure's public Maven repository on Google Artifact Registry, which needs no
+credentials to read. New releases no longer go to Maven Central, where earlier versions stay available. Add the
+repository to your build:
+
+```kotlin
+repositories {
+	mavenCentral()
+	maven("https://europe-west1-maven.pkg.dev/taktik-icure/maven-icure-public")
+}
+```
+
 In addition to this implementation there are wrappers to allow using it from other languages.
 
 ### `kryptom` - kotlin crypto multiplatform

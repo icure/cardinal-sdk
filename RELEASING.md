@@ -8,9 +8,9 @@ it tags the commit, creates the GitHub release and publishes through
 
 | Tag | Publishes |
 |---|---|
-| `2.14.10` (bare, patch ends in 0) | a **full release**: Kotlin (Maven Central + legacy), TypeScript (npm SDK + MCP server + legacy npm), Python (PyPI) |
+| `2.14.10` (bare, patch ends in 0) | a **full release**: Kotlin (Artifact Registry + legacy), TypeScript (npm SDK + MCP server + legacy npm), Python (PyPI) |
 | `ts-2.14.11` | **TypeScript only**: npm SDK, MCP server, legacy npm |
-| `kotlin-2.14.11` | **Kotlin only**: Maven Central, legacy Maven |
+| `kotlin-2.14.11` | **Kotlin only**: `cardinal-sdk` and `cardinal-sdk-legacy-support` on Artifact Registry |
 | `python-2.14.11` | **Python only**: PyPI wheels |
 | `…-PREVIEW.<n>` | a preview of any of the above (npm dist-tag `preview`, PyPI `rc<n>`, GitHub pre-release) |
 
