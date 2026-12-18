@@ -10,6 +10,7 @@ import com.icure.cardinal.sdk.crypto.AccessControlKeysHeadersProvider
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.model.EncryptedMessage
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Message
@@ -22,6 +23,9 @@ import com.icure.cardinal.sdk.model.conflicts.MergeResult
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkRequestWithNotifications
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.serialization.FilterChainSerializer
@@ -70,6 +74,17 @@ class RawMessageApiImpl(
 			setBody(messageDto)
 		}.wrap()
 
+	override suspend fun createMessageWithNotifications(message: EntityWithNotifications<EncryptedMessage>): HttpResponse<EncryptedMessage> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun createMessages(messageDtos: List<EncryptedMessage>): HttpResponse<List<EncryptedMessage>> =
 		post(authProvider) {
 			url {
@@ -81,6 +96,19 @@ class RawMessageApiImpl(
 			setBody(messageDtos)
 		}.wrap()
 
+	override suspend fun createMessagesWithNotifications(
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
+		}.wrap()
+
 	override suspend fun deleteMessages(messageIds: ListOfIds): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -90,6 +118,19 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageIds)
+		}.wrap()
+
+	override suspend fun deleteMessagesWithNotifications(
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
 		}.wrap()
 
 	override suspend fun deleteMessagesWithRev(messageIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
@@ -116,6 +157,17 @@ class RawMessageApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteMessageWithNotifications(message: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun undeleteMessage(
 		messageId: String,
 		rev: String,
@@ -130,6 +182,17 @@ class RawMessageApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeleteMessageWithNotifications(message: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedMessage> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun undeleteMessages(messageIds: ListOfIdsAndRev): HttpResponse<List<EncryptedMessage>> =
 		post(authProvider) {
 			url {
@@ -139,6 +202,19 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageIds)
+		}.wrap()
+
+	override suspend fun undeleteMessagesWithNotifications(
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
 		}.wrap()
 
 	override suspend fun purgeMessage(
@@ -385,6 +461,17 @@ class RawMessageApiImpl(
 			setBody(messageDto)
 		}.wrap()
 
+	override suspend fun modifyMessageWithNotifications(message: EntityWithNotifications<EncryptedMessage>): HttpResponse<EncryptedMessage> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun modifyMessages(messageDtos: List<EncryptedMessage>): HttpResponse<List<EncryptedMessage>> =
 		put(authProvider) {
 			url {
@@ -394,6 +481,19 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageDtos)
+		}.wrap()
+
+	override suspend fun modifyMessagesWithNotifications(
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
 		}.wrap()
 
 	override suspend fun setMessagesStatusBits(
@@ -421,6 +521,33 @@ class RawMessageApiImpl(
 			setBody(data)
 		}.wrap()
 
+	override suspend fun setMessagesStatusBitsWithNotifications(
+		status: Int,
+		request: BulkRequestWithNotifications<ListOfIds>,
+	): HttpResponse<List<EncryptedMessage>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "status", "$status")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(request)
+		}.wrap()
+
+	override suspend fun setMessagesReadStatusWithNotifications(
+		request: BulkRequestWithNotifications<MessagesReadStatusUpdate>,
+	): HttpResponse<List<EncryptedMessage>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "readstatus")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(request)
+		}.wrap()
+
 	override suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>> =
 		put(authProvider) {
 			url {
@@ -432,6 +559,19 @@ class RawMessageApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
 		put(authProvider) {
 			url {
@@ -441,6 +581,19 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun filterMessagesBy(
@@ -562,6 +715,19 @@ class RawMessageApiImpl(
 			setBody(messageDto)
 		}.wrap()
 
+	override suspend fun createMessageInTopicWithNotifications(
+		message: EntityWithNotifications<EncryptedMessage>,
+	): HttpResponse<EncryptedMessage> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "topic")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun createMessageInGroup(
 		groupId: String,
 		messageDto: EncryptedMessage,
@@ -574,6 +740,20 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageDto)
+		}.wrap()
+
+	override suspend fun createMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<EncryptedMessage>,
+	): HttpResponse<EncryptedMessage> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
 		}.wrap()
 
 	override suspend fun createMessagesInGroup(
@@ -590,6 +770,20 @@ class RawMessageApiImpl(
 			setBody(messageDtos)
 		}.wrap()
 
+	override suspend fun createMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
+		}.wrap()
+
 	override suspend fun modifyMessageInGroup(
 		groupId: String,
 		messageDto: EncryptedMessage,
@@ -602,6 +796,20 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageDto)
+		}.wrap()
+
+	override suspend fun modifyMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<EncryptedMessage>,
+	): HttpResponse<EncryptedMessage> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
 		}.wrap()
 
 	override suspend fun modifyMessagesInGroup(
@@ -618,6 +826,20 @@ class RawMessageApiImpl(
 			setBody(messageDtos)
 		}.wrap()
 
+	override suspend fun modifyMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
+		}.wrap()
+
 	override suspend fun deleteMessagesInGroup(
 		groupId: String,
 		messageIds: ListOfIdsAndRev,
@@ -630,6 +852,20 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(messageIds)
+		}.wrap()
+
+	override suspend fun deleteMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
 		}.wrap()
 
 	override suspend fun deleteMessageInGroup(
@@ -646,6 +882,23 @@ class RawMessageApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
 	override suspend fun undeleteMessageInGroup(
 		groupId: String,
 		messageId: String,
@@ -659,6 +912,37 @@ class RawMessageApiImpl(
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
+		}.wrap()
+
+	override suspend fun undeleteMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedMessage> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(message)
+		}.wrap()
+
+	override suspend fun undeleteMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedMessage>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(messages)
 		}.wrap()
 
 	override suspend fun undeleteMessagesInGroup(
@@ -729,6 +1013,20 @@ class RawMessageApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "message", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun getConflictingEntitiesIdsInGroup(groupId: String): HttpResponse<List<String>> =
