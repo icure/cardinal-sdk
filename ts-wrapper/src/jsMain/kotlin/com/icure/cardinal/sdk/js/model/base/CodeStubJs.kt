@@ -22,4 +22,6 @@ public external class CodeStubJs(
 	override val version: String?
 
 	public val contextLabel: String?
+
+	public val annotationId: String?
 }
