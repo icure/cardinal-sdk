@@ -6,9 +6,11 @@ import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.base.Identifiable
 import com.icure.cardinal.sdk.model.base.Versionable
+import com.icure.cardinal.sdk.options.BasicApiConfiguration
 import com.icure.cardinal.sdk.utils.ensure
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.utils.InternalIcureApi
+import kotlinx.coroutines.currentCoroutineContext
 
 internal fun <T> Map<String, T>.keyAsLocalDataOwnerReferences() =
 	mapKeys { EntityReferenceInGroup(it.key, null) }
@@ -78,6 +80,16 @@ fun EntityAccessInformation.mapNullGroupTo(groupId: String): EntityAccessInforma
 fun Set<EntityReferenceInGroup>.mapNullGroupTo(groupId: String): Set<EntityReferenceInGroup> = mapTo(mutableSetOf()) {
 	if (it.groupId == null) EntityReferenceInGroup(entityId = it.entityId, groupId = groupId) else it
 }
+
+/**
+ * In-group apis return references with the group always filled. A reference with a null group refers to the group of
+ * the SDK (not the group of the entity that contained the reference).
+ */
+@InternalIcureApi
+internal suspend fun Set<EntityReferenceInGroup>.mapNullGroupToBoundGroup(config: BasicApiConfiguration): Set<EntityReferenceInGroup> =
+	mapNullGroupTo(
+		requireNotNull(config.getBoundGroup(currentCoroutineContext())) { "Can't use in-group methods on kraken-lite" }.groupId
+	)
 
 internal inline fun <E, T> groupScopedWith(input: GroupScoped<E>, block: (groupId: String, entity: E) -> T): GroupScoped<T> =
 	GroupScoped(
