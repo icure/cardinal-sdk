@@ -18,6 +18,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -105,8 +106,11 @@ class ExchangeKeysManagerUnitTests : StringSpec({
 		val gate = CompletableDeferred<Unit>()
 		withManager({ it.gate = gate }) { manager, base, _ ->
 			coroutineScope {
+				// Undispatched: each request runs until it suspends waiting for the in-progress load (blocked by the gate)
+				// before the next line executes. With dispatched requests a request could start only after the gate is
+				// opened and the load failed, triggering a second load.
 				val waiting = List(3) {
-					async { runCatching { manager.getDecryptionExchangeKeysFor(SELF_ID, OTHER_ID) } }
+					async(start = CoroutineStart.UNDISPATCHED) { runCatching { manager.getDecryptionExchangeKeysFor(SELF_ID, OTHER_ID) } }
 				}
 				while (base.loadAttempts == 0) yield()
 				gate.complete(Unit)
