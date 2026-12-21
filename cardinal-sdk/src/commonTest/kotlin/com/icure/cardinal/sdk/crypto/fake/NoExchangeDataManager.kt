@@ -37,7 +37,7 @@ object NoExchangeDataManager : ExchangeDataManager {
 		TODO("Not yet implemented")
 	}
 
-	override suspend fun getDecryptionDataByIds(
+	override suspend fun getDecryptionDataByExchangeDataGroupIds(
 		groupId: String?,
 		ids: Set<String>,
 		waitOrRetrieveUncached: Boolean
@@ -46,6 +46,14 @@ object NoExchangeDataManager : ExchangeDataManager {
 	}
 
 	override suspend fun clearOrRepopulateCache() {
+		TODO("Not yet implemented")
+	}
+
+	override suspend fun checkForNewExchangeData(groupId: String?): Boolean {
+		TODO("Not yet implemented")
+	}
+
+	override suspend fun getCacheStateToken(groupId: String?): Any {
 		TODO("Not yet implemented")
 	}
 

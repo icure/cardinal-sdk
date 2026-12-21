@@ -16,17 +16,6 @@ includeBuild("ksp-json-processor") {
 	}
 }
 
-val localPropertiesFile = file("local.properties")
-val properties = Properties()
-
-if (localPropertiesFile.exists()) {
-	localPropertiesFile.inputStream().use { properties.load(it) }
-}
-
-// Now you can read the properties
-val githubUsername = properties.getProperty("githubUsername")
-val githubPassword = properties.getProperty("githubPassword")
-
 pluginManagement {
 	repositories {
 		google()
@@ -43,13 +32,6 @@ dependencyResolutionManagement {
 		mavenCentral()
 		maven { url = uri("https://europe-west1-maven.pkg.dev/taktik-icure/maven-icure") }
 		maven { url = uri("https://europe-west1-maven.pkg.dev/taktik-icure/maven-icure-public") }
-		maven {
-			url = uri("https://maven.pkg.github.com/icure/charix")
-			credentials {
-				username = githubUsername
-				password = githubPassword
-			}
-		}
 		mavenLocal()
 	}
 }

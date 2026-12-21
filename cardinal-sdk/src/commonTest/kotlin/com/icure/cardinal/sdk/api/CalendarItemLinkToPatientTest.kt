@@ -1,6 +1,7 @@
 package com.icure.cardinal.sdk.api
 
 import com.icure.cardinal.sdk.CardinalSdk
+import com.icure.cardinal.sdk.crypto.entities.SecretIdUseOption
 import com.icure.cardinal.sdk.api.raw.impl.RawGroupApiImpl
 import com.icure.cardinal.sdk.model.DatabaseInitialisation
 import com.icure.cardinal.sdk.model.DecryptedCalendarItem
@@ -55,7 +56,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 			)
 		)
 		calendarItem.secretForeignKeys.shouldBeEmpty()
-		val linked = api.calendarItem.linkToPatient(calendarItem, patient, emptySet())
+		val linked = api.calendarItem.linkToPatient(calendarItem, patient, emptySet(), SecretIdUseOption.UseAnySharedWithHierarchy)
 		linked.secretForeignKeys shouldBe api.patient.getSecretIdsOf(patient).keys
 		api.calendarItem.decryptPatientIdOf(linked) shouldBe setOf(EntityReferenceInGroup(patient.id, null))
 	}
@@ -73,7 +74,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 			)
 		)
 		shouldThrow<IllegalArgumentException> {
-			api.calendarItem.linkToPatient(calendarItem, patient, emptySet())
+			api.calendarItem.linkToPatient(calendarItem, patient, emptySet(), SecretIdUseOption.UseAnySharedWithHierarchy)
 		}
 	}
 
@@ -111,7 +112,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 		val patient = createPatientInGroup(api, hcp.groupId)
 		val calendarItem = createCalendarItemInGroup(api, hcp.groupId, patient = null)
 		calendarItem.entity.secretForeignKeys.shouldBeEmpty()
-		val linked = api.calendarItem.inGroup.linkToPatient(calendarItem, patient, emptySet())
+		val linked = api.calendarItem.inGroup.linkToPatient(calendarItem, patient, emptySet(), SecretIdUseOption.UseAnySharedWithHierarchy)
 		linked.groupId shouldBe hcp.groupId
 		linked.entity.id shouldBe calendarItem.entity.id
 		linked.entity.title shouldBe calendarItem.entity.title
@@ -134,6 +135,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 			calendarItem,
 			patient,
 			setOf(delegate.fullReference),
+			SecretIdUseOption.UseAnySharedWithHierarchy,
 		)
 		val retrievedByDelegate = delegateApi.calendarItem.inGroup.encrypted.getCalendarItem(
 			delegate.groupId,
@@ -152,6 +154,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 			calendarItem,
 			patient,
 			setOf(hcp.fullReference),
+			SecretIdUseOption.UseAnySharedWithHierarchy,
 		)
 		linked.entity.secretForeignKeys shouldBe api.patient.inGroup.getSecretIdsOf(patient).keys
 		api.calendarItem.inGroup.decryptPatientIdOf(linked).map { it.entityId }.toSet() shouldBe setOf(patient.entity.id)
@@ -166,7 +169,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 		val patient = createPatientInGroup(api, hcp.groupId)
 		val calendarItem = createCalendarItemInGroup(api, hcp.groupId, patient)
 		shouldThrow<IllegalArgumentException> {
-			api.calendarItem.inGroup.linkToPatient(calendarItem, patient, emptySet())
+			api.calendarItem.inGroup.linkToPatient(calendarItem, patient, emptySet(), SecretIdUseOption.UseAnySharedWithHierarchy)
 		}
 	}
 
@@ -203,7 +206,7 @@ class CalendarItemLinkToPatientTest : StringSpec({
 		val delegateApi = delegate.api(specJob)
 		val patient = createPatientInGroup(api, patientGroupId)
 		val calendarItem = createCalendarItemInGroup(api, calendarItemGroupId, patient = null)
-		val linked = api.calendarItem.inGroup.linkToPatient(calendarItem, patient, setOf(delegate.fullReference))
+		val linked = api.calendarItem.inGroup.linkToPatient(calendarItem, patient, setOf(delegate.fullReference), SecretIdUseOption.UseAnySharedWithHierarchy)
 		linked.groupId shouldBe calendarItemGroupId
 		linked.entity.secretForeignKeys shouldBe api.patient.inGroup.getSecretIdsOf(patient).keys
 		val expectedPatientReference = setOf(EntityReferenceInGroup(patient.entity.id, patientGroupId))

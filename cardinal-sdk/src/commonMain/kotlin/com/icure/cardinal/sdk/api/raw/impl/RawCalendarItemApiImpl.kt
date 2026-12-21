@@ -12,6 +12,7 @@ import com.icure.cardinal.sdk.model.CalendarItem
 import com.icure.cardinal.sdk.model.CalendarItemOccupancy
 import com.icure.cardinal.sdk.model.EncryptedCalendarItem
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -21,6 +22,8 @@ import com.icure.cardinal.sdk.model.conflicts.ConflictResolutionStrategy
 import com.icure.cardinal.sdk.model.conflicts.MergeResult
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.serialization.CalendarItemAbstractFilterSerializer
@@ -48,12 +51,10 @@ class RawCalendarItemApiImpl(
 	private val authProvider: AuthProvider,
 	private val accessControlKeysHeadersProvider: AccessControlKeysHeadersProvider?,
 	rawApiConfig: RawApiConfig,
-) : BaseRawApi(rawApiConfig), RawCalendarItemApi {
+) : BaseRawApi(rawApiConfig),
+	RawCalendarItemApi {
 	override suspend fun getAccessControlKeysHeaderValues(groupId: String?): List<String>? =
-		accessControlKeysHeadersProvider?.getAccessControlKeysHeadersFor(
-			groupId,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
-		)
+		accessControlKeysHeadersProvider?.getAccessControlKeysHeadersFor(groupId, EntityWithEncryptionMetadataTypeName.CalendarItem)
 
 	// region common endpoints
 
@@ -83,6 +84,19 @@ class RawCalendarItemApiImpl(
 			setBody(calendarItemDto)
 		}.wrap()
 
+	override suspend fun createCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
 	override suspend fun createCalendarItems(calendarItemDtos: List<EncryptedCalendarItem>): HttpResponse<List<EncryptedCalendarItem>> =
 		post(authProvider) {
 			url {
@@ -94,6 +108,19 @@ class RawCalendarItemApiImpl(
 			setBody(calendarItemDtos)
 		}.wrap()
 
+	override suspend fun createCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
+		}.wrap()
+
 	override suspend fun deleteCalendarItems(calendarItemIds: ListOfIds): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -103,6 +130,19 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemIds)
+		}.wrap()
+
+	override suspend fun deleteCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun deleteCalendarItemsWithRev(calendarItemIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
@@ -129,6 +169,17 @@ class RawCalendarItemApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteCalendarItemWithNotifications(calendarItem: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
 	override suspend fun undeleteCalendarItem(
 		calendarItemId: String,
 		rev: String,
@@ -143,6 +194,19 @@ class RawCalendarItemApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeleteCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedCalendarItem> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
 	override suspend fun undeleteCalendarItems(calendarItemIds: ListOfIdsAndRev): HttpResponse<List<EncryptedCalendarItem>> =
 		post(authProvider) {
 			url {
@@ -152,6 +216,19 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemIds)
+		}.wrap()
+
+	override suspend fun undeleteCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun purgeCalendarItem(
@@ -199,6 +276,19 @@ class RawCalendarItemApiImpl(
 			setBody(calendarItemDto)
 		}.wrap()
 
+	override suspend fun modifyCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
 	override suspend fun modifyCalendarItems(calendarItemDtos: List<EncryptedCalendarItem>): HttpResponse<List<EncryptedCalendarItem>> =
 		put(authProvider) {
 			url {
@@ -208,6 +298,19 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemDtos)
+		}.wrap()
+
+	override suspend fun modifyCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun getCalendarItemsByPeriodAndHcPartyId(
@@ -453,6 +556,19 @@ class RawCalendarItemApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
 		put(authProvider) {
 			url {
@@ -462,6 +578,19 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>> =
@@ -521,10 +650,7 @@ class RawCalendarItemApiImpl(
 		groupId: String,
 		calendarItemDto: EncryptedCalendarItem,
 	): HttpResponse<EncryptedCalendarItem> =
-		post(
-			authProvider,
-			groupId,
-		) {
+		post(authProvider, groupId) {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "calendarItem", "inGroup", groupId)
@@ -532,6 +658,20 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemDto)
+		}.wrap()
+
+	override suspend fun createCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
 		}.wrap()
 
 	override suspend fun createCalendarItemsInGroup(
@@ -548,14 +688,25 @@ class RawCalendarItemApiImpl(
 			setBody(calendarItemDtos)
 		}.wrap()
 
+	override suspend fun createCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
+		}.wrap()
+
 	override suspend fun modifyCalendarItemInGroup(
 		groupId: String,
 		calendarItemDto: EncryptedCalendarItem,
 	): HttpResponse<EncryptedCalendarItem> =
-		put(
-			authProvider,
-			groupId,
-		) {
+		put(authProvider, groupId) {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "calendarItem", "inGroup", groupId)
@@ -563,6 +714,20 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemDto)
+		}.wrap()
+
+	override suspend fun modifyCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
 		}.wrap()
 
 	override suspend fun modifyCalendarItemsInGroup(
@@ -577,6 +742,20 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemDtos)
+		}.wrap()
+
+	override suspend fun modifyCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun getCalendarItemInGroup(
@@ -650,10 +829,7 @@ class RawCalendarItemApiImpl(
 		groupId: String,
 		calendarItemIdsAndRevs: ListOfIdsAndRev,
 	): HttpResponse<List<DocIdentifier>> =
-		post(
-			authProvider,
-			groupId,
-		) {
+		post(authProvider, groupId) {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "calendarItem", "inGroup", groupId, "delete", "batch")
@@ -675,6 +851,34 @@ class RawCalendarItemApiImpl(
 				parameter("rev", rev)
 			}
 			accept(Application.Json)
+		}.wrap()
+
+	override suspend fun deleteCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
+	override suspend fun deleteCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun undeleteCalendarItemsInGroup(
@@ -706,14 +910,39 @@ class RawCalendarItemApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeleteCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedCalendarItem> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
+	override suspend fun undeleteCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
+		}.wrap()
+
 	override suspend fun purgeCalendarItemsInGroup(
 		groupId: String,
 		calendarItemIdsAndRevs: ListOfIdsAndRev,
 	): HttpResponse<List<DocIdentifier>> =
-		post(
-			authProvider,
-			groupId,
-		) {
+		post(authProvider, groupId) {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "calendarItem", "inGroup", groupId, "purge", "batch")
@@ -755,10 +984,7 @@ class RawCalendarItemApiImpl(
 		request: BulkShareOrUpdateMetadataParams,
 		groupId: String,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>> =
-		put(
-			authProvider,
-			groupId,
-		) {
+		put(authProvider, groupId) {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "calendarItem", "inGroup", groupId, "bulkSharedMetadataUpdate")
@@ -766,6 +992,23 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>> =
+		put(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun safeBook(calendarItemDto: EncryptedCalendarItem): HttpResponse<EncryptedCalendarItem> =
@@ -788,6 +1031,32 @@ class RawCalendarItemApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(calendarItemDtos)
+		}.wrap()
+
+	override suspend fun safeBookWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "safeBook")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItem)
+		}.wrap()
+
+	override suspend fun safeBookBulkWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "calendarItem", "withNotifications", "safeBook", "bulk")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(calendarItems)
 		}.wrap()
 
 	override suspend fun getConflictingEntitiesIdsInGroup(groupId: String): HttpResponse<List<String>> =

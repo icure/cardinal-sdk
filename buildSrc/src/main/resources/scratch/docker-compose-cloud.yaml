@@ -14,7 +14,7 @@ services:
       - ERL_MAX_PORT=16384
 
   kraken-1:
-    image: docker.taktik.be/icure/icure-kraken:26.8.3-gdff6f74e37
+    image: europe-west1-docker.pkg.dev/taktik-icure/docker/icure-kraken:26.12.151-experimental.300.g7f02c85c2f
     container_name: kraken-1
     ports:
       - "5005:5005"
