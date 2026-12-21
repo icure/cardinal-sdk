@@ -47,6 +47,12 @@ export class CodeStub implements CodeIdentification<string | undefined> {
 	 */
 	contextLabel: string | undefined = undefined;
 
+	/**
+	 *
+	 *  The id of the annotation this code is attached to, if any.
+	 */
+	annotationId: string | undefined = undefined;
+
 	constructor(partial: Partial<CodeStub>) {
 		if ('id' in partial) this.id = partial.id;
 		if ('context' in partial) this.context = partial.context;
@@ -54,6 +60,7 @@ export class CodeStub implements CodeIdentification<string | undefined> {
 		if ('code' in partial) this.code = partial.code;
 		if ('version' in partial) this.version = partial.version;
 		if ('contextLabel' in partial) this.contextLabel = partial.contextLabel;
+		if ('annotationId' in partial) this.annotationId = partial.annotationId;
 	}
 
 	toJSON(): object {
@@ -64,6 +71,7 @@ export class CodeStub implements CodeIdentification<string | undefined> {
 		if (this.code != undefined) res['code'] = this.code
 		if (this.version != undefined) res['version'] = this.version
 		if (this.contextLabel != undefined) res['contextLabel'] = this.contextLabel
+		if (this.annotationId != undefined) res['annotationId'] = this.annotationId
 		return res
 	}
 
@@ -78,6 +86,7 @@ export class CodeStub implements CodeIdentification<string | undefined> {
 			code: expectString(extractEntry(jCpy, 'code', false, path), true, [...path, ".code"]),
 			version: expectString(extractEntry(jCpy, 'version', false, path), true, [...path, ".version"]),
 			contextLabel: expectString(extractEntry(jCpy, 'contextLabel', false, path), true, [...path, ".contextLabel"]),
+			annotationId: expectString(extractEntry(jCpy, 'annotationId', false, path), true, [...path, ".annotationId"]),
 		})
 		if (!ignoreUnknownKeys) {
 			const unused = Object.keys(jCpy)

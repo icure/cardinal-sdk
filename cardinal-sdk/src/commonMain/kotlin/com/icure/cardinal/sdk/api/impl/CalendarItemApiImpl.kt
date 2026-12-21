@@ -10,8 +10,8 @@ import com.icure.cardinal.sdk.api.CalendarItemBasicInGroupApi
 import com.icure.cardinal.sdk.api.CalendarItemFlavouredApi
 import com.icure.cardinal.sdk.api.CalendarItemFlavouredInGroupApi
 import com.icure.cardinal.sdk.api.CalendarItemInGroupApi
+import com.icure.cardinal.sdk.api.DataOwnerApi
 import com.icure.cardinal.sdk.api.raw.RawCalendarItemApi
-import com.icure.cardinal.sdk.api.raw.RawDataOwnerApi
 import com.icure.cardinal.sdk.api.raw.RawPatientApi
 import com.icure.cardinal.sdk.api.raw.successBodyOrNull404
 import com.icure.cardinal.sdk.api.raw.successBodyOrThrowRevisionConflict
@@ -71,6 +71,7 @@ import com.icure.cardinal.sdk.utils.generation.JsMapAsObjectArray
 import com.icure.cardinal.sdk.utils.pagination.IdsPageIterator
 import com.icure.cardinal.sdk.utils.pagination.PaginatedListIterator
 import com.icure.utils.InternalIcureApi
+import kotlinx.coroutines.currentCoroutineContext
 
 @InternalIcureApi
 private fun encryptedApiFlavour(
@@ -293,6 +294,8 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 	rawApi: RawCalendarItemApi,
 	override val config: ApiConfiguration,
 	flavour: FlavouredApi<EncryptedCalendarItem, E>,
+	protected val dataOwnerApi: DataOwnerApi,
+	protected val rawPatientApi: RawPatientApi,
 ) : AbstractCalendarItemBasicFlavouredApi<E>(rawApi, config, flavour) {
 
 	protected suspend fun doShareWithMany(
@@ -301,13 +304,13 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>
 	): E =
 		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
-			groupId,
-			calendarItem,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
-			delegates,
-			true,
-			{ doGetCalendarItem(groupId, it) ?: throw NotFoundException("CalendarItem $it not found") },
-			{
+			entityGroupId = groupId,
+			entity = calendarItem,
+			entityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+			delegates = delegates,
+			autoRetry = true,
+			getUpdatedEntity = { doGetCalendarItem(groupId, it) ?: throw NotFoundException("CalendarItem $it not found") },
+			doRequestBulkShareOrUpdate = {
 				maybeDecrypt(
 					groupId,
 					if (groupId == null)
@@ -317,6 +320,148 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 				)
 			}
 		).updatedEntityOrThrow()
+
+	/**
+	 * Explores the merge graph reachable from [startPatient] (following [Patient.mergeToPatientId] and
+	 * [Patient.mergedIds] in both directions, transitively) breadth-first, level by level, retrieving all
+	 * patients of a level in a single bulk request, until a patient that [isTarget] is found or the graph is
+	 * exhausted. Merged patients are always in the same group as [startPatient] ([patientGroupId]).
+	 * [RawPatientApi.getPatients] already ignores ids that don't correspond to an entity, correspond to an entity
+	 * that is not a patient, or correspond to an entity the current data owner can't read.
+	 */
+	private suspend fun isPatientConnectedByMerge(
+		patientGroupId: String?,
+		startPatient: Patient,
+		isTarget: (patientId: String) -> Boolean,
+	): Boolean {
+		if (isTarget(startPatient.id)) return true
+		val visited = mutableSetOf(startPatient.id)
+		var frontier = (setOfNotNull(startPatient.mergeToPatientId) + startPatient.mergedIds) - visited
+		while (frontier.isNotEmpty()) {
+			if (frontier.any(isTarget)) return true
+			visited += frontier
+			val frontierIds = ListOfIds(frontier.toList())
+			val frontierPatients = if (patientGroupId != null) {
+				rawPatientApi.getPatientsInGroup(groupId = patientGroupId, patientIds = frontierIds).successBody()
+			} else {
+				rawPatientApi.getPatients(patientIds = frontierIds).successBody()
+			}
+			frontier = frontierPatients.flatMapTo(mutableSetOf()) {
+				setOfNotNull(it.mergeToPatientId) + it.mergedIds
+			} - visited
+		}
+		return false
+	}
+
+	protected suspend fun doLinkToPatient(
+		calendarItemGroupId: String?,
+		calendarItem: E,
+		patientGroupId: String?,
+		patient: Patient,
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+		secretIdUseOption: SecretIdUseOption,
+	): E {
+		require(calendarItem.secretForeignKeys.isEmpty()) { "Calendar item ${calendarItem.id} is already fully linked to a patient" }
+		val boundGroup = config.getBoundGroup(currentCoroutineContext())
+		// Owning entity ids are references to the patient relative to the group of the calendar item
+		fun patientReferenceString(patientId: String) = EntityReferenceInGroup(entityId = patientId, groupId = patientGroupId)
+			.asReferenceStringInGroup(inGroup = calendarItemGroupId, sdkGroupId = boundGroup)
+
+		val decryptedOwningEntityIds = config.crypto.entity.owningEntityIdsOf(
+			calendarItemGroupId,
+			calendarItem,
+			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			null
+		)
+		val calendarItemHasAnyOwningEntityId = config.crypto.securityMetadataDecryptor.hasAnyValueOfType(
+			calendarItem,
+			SecurityMetadataType.OwningEntityId
+		)
+		require(decryptedOwningEntityIds.isNotEmpty() || !calendarItemHasAnyOwningEntityId) {
+			"Calendar item ${calendarItem.id} is partially linked to a patient, but the current data owner can't decrypt any of its owning entity ids"
+		}
+		val owningEntityIdsToShare = if (decryptedOwningEntityIds.isEmpty()) {
+			// Fully unlinked calendar item: any patient can be used to establish the link.
+			setOf(patientReferenceString(patient.id))
+		} else {
+			// Partially linked calendar item: the provided patient must match the existing link, directly or
+			// through a chain of merges, and the already established owning entity ids are reused as-is.
+			require(isPatientConnectedByMerge(patientGroupId, patient) { patientReferenceString(it) in decryptedOwningEntityIds }) {
+				"Patient ${patient.id} does not match, directly or through a chain of merges, any of the owning entity ids of " +
+					"calendar item ${calendarItem.id} that the current data owner can decrypt ($decryptedOwningEntityIds). Note that if the " +
+					"calendar item has other owning entity ids that the current data owner can't decrypt this method can't verify if patient " +
+					"${patient.id} matches one of those instead."
+			}
+			decryptedOwningEntityIds
+		}
+
+		val currentDataOwnerReference = dataOwnerApi.getCurrentDataOwnerReference()
+		val delegates = (shareLinkWithDelegates + currentDataOwnerReference).mapTo(mutableSetOf()) { it.normalized(boundGroup) }
+		val newSecretForeignKeys = config.crypto.entity.resolveSecretIdOption(
+			patientGroupId,
+			patient,
+			EntityWithEncryptionMetadataTypeName.Patient,
+			secretIdUseOption,
+		)
+		require(decryptedOwningEntityIds.isEmpty() || newSecretForeignKeys.isNotEmpty()) {
+			"Calendar item ${calendarItem.id} is already partially linked to a patient: completing the link requires a " +
+				"secretIdUseOption that resolves to at least one secret id of patient ${patient.id}."
+		}
+		val shareResult = config.crypto.entity.bulkShareOrUpdateEncryptedEntityMetadata(
+			calendarItemGroupId,
+			listOf(
+				Pair(
+					calendarItem,
+					delegates.associateWith {
+						DelegateShareOptions(
+							shareSecretIds = emptySet(),
+							shareEncryptionKeys = emptySet(),
+							shareOwningEntityIds = owningEntityIdsToShare,
+							requestedPermissions = RequestedPermission.FullRead
+						)
+					}
+				)
+			),
+			EntityWithEncryptionMetadataTypeName.CalendarItem,
+			true,
+			{ id -> doGetCalendarItem(calendarItemGroupId, id) ?: throw NotFoundException("CalendarItem $id not found") },
+			{
+				maybeDecrypt(
+					calendarItemGroupId,
+					if (calendarItemGroupId != null) {
+						rawApi.bulkShare(request = it, groupId = calendarItemGroupId).successBody()
+					} else {
+						rawApi.bulkShare(request = it).successBody()
+					}
+				)
+			}
+		)
+		val updatedCalendarItem = when {
+			shareResult.updatedEntities.firstOrNull()?.id == calendarItem.id ->
+				shareResult.updatedEntities.first()
+			// Already fully shared with all the requested delegates (can happen when completing a partial
+			// link): nothing to update crypto-wise, just get the up-to-date revision to modify.
+			shareResult.unmodifiedEntitiesIds.contains(calendarItem.id) ->
+				calendarItem
+			else -> {
+				val errorsForEntity = shareResult.updateErrors.filter { it.entityId == calendarItem.id }
+				if (errorsForEntity.isEmpty() || errorsForEntity.none { it is FailedRequestDetails.RequestRejected && it.code == 409 }) {
+					throw IllegalStateException("Unexpected error while linking calendar item ${calendarItem.id}")
+				} else {
+					throw RevisionConflictException()
+				}
+			}
+		}
+		val toModify = validateAndMaybeEncrypt(calendarItemGroupId, updatedCalendarItem).copy(secretForeignKeys = newSecretForeignKeys)
+		return maybeDecrypt(
+			calendarItemGroupId,
+			if (calendarItemGroupId != null) {
+				rawApi.modifyCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemDto = toModify).successBody()
+			} else {
+				rawApi.modifyCalendarItem(calendarItemDto = toModify).successBody()
+			}
+		)
+	}
 
 	protected suspend inline fun <T : Any> doFilterCalendarItemsBy(
 		groupId: String?,
@@ -341,9 +486,9 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 	rawApi: RawCalendarItemApi,
 	config: ApiConfiguration,
 	flavour: FlavouredApi<EncryptedCalendarItem, E>,
-	private val dataOwnerApi: RawDataOwnerApi,
-	private val rawPatientApi: RawPatientApi,
-) : AbstractCalendarItemFlavouredApi<E>(rawApi, config, flavour),
+	dataOwnerApi: DataOwnerApi,
+	rawPatientApi: RawPatientApi,
+) : AbstractCalendarItemFlavouredApi<E>(rawApi, config, flavour, dataOwnerApi, rawPatientApi),
 	CalendarItemBasicFlavouredApi<E> by CalendarItemBasicFlavouredApiImpl(rawApi, config, flavour),
 	CalendarItemFlavouredApi<E> {
 
@@ -357,130 +502,21 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 	override suspend fun shareWithMany(calendarItem: E, delegates: Map<String, CalendarItemShareOptions>): E =
 		doShareWithMany(groupId = null, calendarItem, delegates.keyAsLocalDataOwnerReferences())
 
-	/**
-	 * Explores the merge graph reachable from [startPatient] (following [Patient.mergeToPatientId] and
-	 * [Patient.mergedIds] in both directions, transitively) breadth-first, level by level, retrieving all
-	 * patients of a level in a single bulk request, until a patient id in [targetPatientIds] is found or the
-	 * graph is exhausted. [RawPatientApi.getPatients] already ignores ids that don't correspond to an entity,
-	 * correspond to an entity that is not a patient, or correspond to an entity the current data owner can't read.
-	 */
-	private suspend fun isPatientConnectedByMerge(startPatient: Patient, targetPatientIds: Set<String>): Boolean {
-		if (startPatient.id in targetPatientIds) return true
-		val visited = mutableSetOf(startPatient.id)
-		var frontier = (setOfNotNull(startPatient.mergeToPatientId) + startPatient.mergedIds) - visited
-		while (frontier.isNotEmpty()) {
-			if (frontier.any { it in targetPatientIds }) return true
-			visited += frontier
-			val frontierPatients = rawPatientApi.getPatients(patientIds = ListOfIds(frontier.toList())).successBody()
-			frontier = frontierPatients.flatMapTo(mutableSetOf()) {
-				setOfNotNull(it.mergeToPatientId) + it.mergedIds
-			} - visited
-		}
-		return false
-	}
-
 	override suspend fun linkToPatient(
 		calendarItem: E,
 		patient: Patient,
 		shareLinkWithDelegates: Set<String>,
 		secretIdUseOption: SecretIdUseOption,
-	): E {
-		require(calendarItem.secretForeignKeys.isEmpty()) { "Calendar item ${calendarItem.id} is already fully linked to a patient" }
-
-		val decryptedOwningEntityIds = config.crypto.entity.owningEntityIdsOf(
-			null,
-			calendarItem,
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
-			null
-		)
-		val calendarItemHasAnyOwningEntityId = config.crypto.securityMetadataDecryptor.hasAnyValueOfType(
-			calendarItem,
-			SecurityMetadataType.OwningEntityId
-		)
-		require(decryptedOwningEntityIds.isNotEmpty() || !calendarItemHasAnyOwningEntityId) {
-			"Calendar item ${calendarItem.id} is partially linked to a patient, but the current data owner can't decrypt any of its owning entity ids"
-		}
-		val owningEntityIdsToShare = if (decryptedOwningEntityIds.isEmpty()) {
-			// Fully unlinked calendar item: any patient can be used to establish the link.
-			setOf(patient.id)
-		} else {
-			// Partially linked calendar item: the provided patient must match the existing link, directly or
-			// through a chain of merges, and the already established owning entity ids are reused as-is.
-			require(isPatientConnectedByMerge(patient, decryptedOwningEntityIds)) {
-				"Patient ${patient.id} does not match, directly or through a chain of merges, any of the owning entity ids of " +
-					"calendar item ${calendarItem.id} that the current data owner can decrypt ($decryptedOwningEntityIds). Note that if the " +
-					"calendar item has other owning entity ids that the current data owner can't decrypt this method can't verify if patient " +
-					"${patient.id} matches one of those instead."
-			}
-			decryptedOwningEntityIds
-		}
-
-		val currentDataOwnerId = dataOwnerApi.getCurrentDataOwner().successBody().dataOwner.id
-		val delegates = shareLinkWithDelegates + currentDataOwnerId
-		val newSecretForeignKeys = config.crypto.entity.resolveSecretIdOption(
-			null,
-			patient,
-			EntityWithEncryptionMetadataTypeName.Patient,
-			secretIdUseOption,
-		)
-		require(decryptedOwningEntityIds.isEmpty() || newSecretForeignKeys.isNotEmpty()) {
-			"Calendar item ${calendarItem.id} is already partially linked to a patient: completing the link requires a " +
-				"secretIdUseOption that resolves to at least one secret id of patient ${patient.id}."
-		}
-		val shareResult = config.crypto.entity.bulkShareOrUpdateEncryptedEntityMetadata(
-			null,
-			listOf(
-				Pair(
-					calendarItem,
-					delegates.associateWith {
-						DelegateShareOptions(
-							shareSecretIds = emptySet(),
-							shareEncryptionKeys = emptySet(),
-							shareOwningEntityIds = owningEntityIdsToShare,
-							requestedPermissions = RequestedPermission.FullRead
-						)
-					}.keyAsLocalDataOwnerReferences()
-				)
-			),
-			EntityWithEncryptionMetadataTypeName.CalendarItem,
-			true,
-			{ id ->
-				rawApi.getCalendarItem(calendarItemId = id).successBody().let {
-					maybeDecrypt(null, it)
-				}
+	): E = doLinkToPatient(
+			calendarItemGroupId = null,
+			calendarItem = calendarItem,
+			patientGroupId = null,
+			patient = patient,
+			shareLinkWithDelegates = shareLinkWithDelegates.mapTo(mutableSetOf()) {
+				EntityReferenceInGroup(entityId = it, groupId = null)
 			},
-			{
-				rawApi.bulkShare(request = it).successBody().let { bulkShareResults ->
-					maybeDecrypt(null, bulkShareResults)
-				}
-			}
+			secretIdUseOption = secretIdUseOption,
 		)
-		val updatedEncryptedCalendarItem = when {
-			shareResult.updatedEntities.firstOrNull()?.id == calendarItem.id ->
-				shareResult.updatedEntities.first()
-			// Already fully shared with all the requested delegates (can happen when completing a partial
-			// link): nothing to update crypto-wise, just get the up-to-date revision to modify.
-			shareResult.unmodifiedEntitiesIds.contains(calendarItem.id) ->
-				calendarItem
-			else -> {
-				val errorsForEntity = shareResult.updateErrors.filter { it.entityId == calendarItem.id }
-				if (errorsForEntity.isEmpty() || errorsForEntity.none { it is FailedRequestDetails.RequestRejected && it.code == 409 }) {
-					throw IllegalStateException("Unexpected error while linking calendar item ${calendarItem.id}")
-				} else {
-					throw RevisionConflictException()
-				}
-			}
-		}
-		return maybeDecrypt(
-			null,
-			rawApi.modifyCalendarItem(
-				calendarItemDto = validateAndMaybeEncrypt(
-					null,
-					updatedEncryptedCalendarItem,
-				).copy(secretForeignKeys = newSecretForeignKeys)
-			).successBody()
-		)
-	}
 
 	override suspend fun filterCalendarItemsBySorted(filter: SortableFilterOptions<CalendarItem>): PaginatedListIterator<E> =
 		filterCalendarItemsBy(filter)
@@ -497,7 +533,9 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 	rawApi: RawCalendarItemApi,
 	config: ApiConfiguration,
 	flavour: FlavouredApi<EncryptedCalendarItem, E>,
-) : AbstractCalendarItemFlavouredApi<E>(rawApi, config, flavour),
+	dataOwnerApi: DataOwnerApi,
+	rawPatientApi: RawPatientApi,
+) : AbstractCalendarItemFlavouredApi<E>(rawApi, config, flavour, dataOwnerApi, rawPatientApi),
 	CalendarItemBasicFlavouredInGroupApi<E> by CalendarItemBasicFlavouredInGroupApiImpl(rawApi, config, flavour),
 	CalendarItemFlavouredInGroupApi<E> {
 
@@ -513,6 +551,23 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>
 	): GroupScoped<E> =
 		GroupScoped(doShareWithMany(calendarItem.groupId, calendarItem.entity, delegates), calendarItem.groupId)
+
+	override suspend fun linkToPatient(
+		calendarItem: GroupScoped<E>,
+		patient: GroupScoped<Patient>,
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+		secretIdUseOption: SecretIdUseOption,
+	): GroupScoped<E> = GroupScoped(
+			entity = doLinkToPatient(
+				calendarItemGroupId = calendarItem.groupId,
+				calendarItem = calendarItem.entity,
+				patientGroupId = patient.groupId,
+				patient = patient.entity,
+				shareLinkWithDelegates = shareLinkWithDelegates,
+				secretIdUseOption = secretIdUseOption,
+			),
+			groupId = calendarItem.groupId,
+		)
 
 	override suspend fun filterCalendarItemsBySorted(
 		groupId: String,
@@ -629,7 +684,7 @@ private class CalendarItemBasicFlavourlessInGroupApiImpl(
 @InternalIcureApi
 internal fun initCalendarItemApi(
 	rawApi: RawCalendarItemApi,
-	rawDataOwnerApi: RawDataOwnerApi,
+	dataOwnerApi: DataOwnerApi,
 	rawPatientApi: RawPatientApi,
 	config: ApiConfiguration
 ): CalendarItemApi {
@@ -637,13 +692,13 @@ internal fun initCalendarItemApi(
 	val encryptedFlavour = encryptedApiFlavour(config)
 	val tryAndRecoverFlavour = tryAndRecoverApiFlavour(config)
 	return CalendarItemApiImpl(
-		rawApi,
-		config,
-		rawDataOwnerApi,
-		rawPatientApi,
-		encryptedFlavour,
-		decryptedFlavour,
-		tryAndRecoverFlavour
+		rawApi = rawApi,
+		config = config,
+		dataOwnerApi = dataOwnerApi,
+		rawPatientApi = rawPatientApi,
+		encryptedFlavour = encryptedFlavour,
+		decryptedFlavour = decryptedFlavour,
+		tryAndRecoverFlavour = tryAndRecoverFlavour
 	)
 }
 
@@ -651,27 +706,27 @@ internal fun initCalendarItemApi(
 private class CalendarItemApiImpl(
 	private val rawApi: RawCalendarItemApi,
 	private val config: ApiConfiguration,
-	private val rawDataOwnerApi: RawDataOwnerApi,
+	private val dataOwnerApi: DataOwnerApi,
 	private val rawPatientApi: RawPatientApi,
 	private val encryptedFlavour: FlavouredApi<EncryptedCalendarItem, EncryptedCalendarItem>,
 	private val decryptedFlavour: FlavouredApi<EncryptedCalendarItem, DecryptedCalendarItem>,
 	private val tryAndRecoverFlavour: FlavouredApi<EncryptedCalendarItem, CalendarItem>
 ) : CalendarItemApi,
 	CalendarItemBasicFlavourlessApi by CalendarItemBasicFlavourlessApiImpl(rawApi, config),
-	CalendarItemFlavouredApi<DecryptedCalendarItem> by CalendarItemFlavouredApiImpl(rawApi, config, decryptedFlavour, rawDataOwnerApi, rawPatientApi) {
+	CalendarItemFlavouredApi<DecryptedCalendarItem> by CalendarItemFlavouredApiImpl(rawApi, config, decryptedFlavour, dataOwnerApi, rawPatientApi) {
 	override val encrypted: CalendarItemFlavouredApi<EncryptedCalendarItem> =
-		CalendarItemFlavouredApiImpl(rawApi, config, encryptedFlavour, rawDataOwnerApi, rawPatientApi)
+		CalendarItemFlavouredApiImpl(rawApi, config, encryptedFlavour, dataOwnerApi, rawPatientApi)
 
 	override val tryAndRecover: CalendarItemFlavouredApi<CalendarItem> =
-		CalendarItemFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour, rawDataOwnerApi, rawPatientApi)
+		CalendarItemFlavouredApiImpl(rawApi, config, tryAndRecoverFlavour, dataOwnerApi, rawPatientApi)
 
 	override val inGroup: CalendarItemInGroupApi = object : CalendarItemInGroupApi,
 		CalendarItemBasicFlavourlessInGroupApi by CalendarItemBasicFlavourlessInGroupApiImpl(rawApi, config),
-		CalendarItemFlavouredInGroupApi<DecryptedCalendarItem> by CalendarItemFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour) {
+		CalendarItemFlavouredInGroupApi<DecryptedCalendarItem> by CalendarItemFlavouredInGroupApiImpl(rawApi, config, decryptedFlavour, dataOwnerApi, rawPatientApi) {
 		override val encrypted: CalendarItemFlavouredInGroupApi<EncryptedCalendarItem> =
-			CalendarItemFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour)
+			CalendarItemFlavouredInGroupApiImpl(rawApi, config, encryptedFlavour, dataOwnerApi, rawPatientApi)
 		override val tryAndRecover: CalendarItemFlavouredInGroupApi<CalendarItem> =
-			CalendarItemFlavouredInGroupApiImpl(rawApi, config, tryAndRecoverFlavour)
+			CalendarItemFlavouredInGroupApiImpl(rawApi, config, tryAndRecoverFlavour, dataOwnerApi, rawPatientApi)
 
 		override suspend fun decrypt(calendarItems: List<GroupScoped<EncryptedCalendarItem>>): List<GroupScoped<DecryptedCalendarItem>> =
 			calendarItems.mapExactlyChunkedByGroup { groupId, entities ->

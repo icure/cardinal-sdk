@@ -3,11 +3,13 @@
 
 package com.icure.cardinal.sdk.js.api
 
+import com.icure.cardinal.sdk.js.crypto.entities.SecretIdUseOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.CalendarItemJs
 import com.icure.cardinal.sdk.js.model.EntityReferenceInGroupJs
 import com.icure.cardinal.sdk.js.model.GroupScopedJs
+import com.icure.cardinal.sdk.js.model.PatientJs
 import com.icure.cardinal.sdk.js.model.StoredDocumentIdentifierJs
 import com.icure.cardinal.sdk.js.synthetic.mapasobjectarray.EntityReferenceInGroupToCalendarItemShareOptionsMapObject_delegate_shareOptions
 import com.icure.cardinal.sdk.js.utils.pagination.PaginatedListIteratorJs
@@ -26,6 +28,13 @@ public external interface CalendarItemFlavouredInGroupApiJs<E : CalendarItemJs> 
 	): Promise<GroupScopedJs<E>>
 
 	public fun shareWithMany(calendarItem: GroupScopedJs<E>, delegates: Array<EntityReferenceInGroupToCalendarItemShareOptionsMapObject_delegate_shareOptions>): Promise<GroupScopedJs<E>>
+
+	public fun linkToPatient(
+		calendarItem: GroupScopedJs<E>,
+		patient: GroupScopedJs<PatientJs>,
+		shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+		secretIdUseOption: SecretIdUseOptionJs,
+	): Promise<GroupScopedJs<E>>
 
 	public fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
 

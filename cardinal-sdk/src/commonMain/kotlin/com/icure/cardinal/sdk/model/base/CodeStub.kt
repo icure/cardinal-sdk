@@ -40,6 +40,10 @@ data class CodeStub(
 	 * A human-readable label for the context.
 	 */
 	public val contextLabel: String? = null,
+	/**
+	 * The id of the annotation this code is attached to, if any.
+	 */
+	public val annotationId: String? = null,
 ) : CodeIdentification<String?> {
 	// region CodeStub-CodeStub
 

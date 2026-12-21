@@ -8,6 +8,7 @@ import com.icure.cardinal.sdk.model.requests.BulkExchangeDataPieceCreationReques
 import com.icure.cardinal.sdk.model.requests.ExchangeDataPieceCreationRequest
 import com.icure.utils.InternalIcureApi
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 import kotlin.collections.Map
@@ -50,6 +51,15 @@ public interface RawExchangeDataApi {
 		exchangeDataGroupId: String,
 		recipients: String,
 		startDocumentId: String? = null,
+	): HttpResponse<PaginatedList<ExchangeData>>
+
+	suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
+		startKey: String? = null,
+		startDocumentId: String? = null,
+		limit: Int? = null,
 	): HttpResponse<PaginatedList<ExchangeData>>
 
 	suspend fun getExchangeDataByParticipantForRecipients(
@@ -122,6 +132,16 @@ public interface RawExchangeDataApi {
 
 	suspend fun getExchangeDataGroupById(
 		exchangeDataGroupId: String,
+		startKey: String? = null,
+		startDocumentId: String? = null,
+		limit: Int? = null,
+		groupId: String,
+	): HttpResponse<PaginatedList<ExchangeData>>
+
+	suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
 		startKey: String? = null,
 		startDocumentId: String? = null,
 		limit: Int? = null,

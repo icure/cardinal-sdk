@@ -4,6 +4,7 @@ import com.icure.cardinal.sdk.model.CalendarItem
 import com.icure.cardinal.sdk.model.CalendarItemOccupancy
 import com.icure.cardinal.sdk.model.EncryptedCalendarItem
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -13,6 +14,8 @@ import com.icure.cardinal.sdk.model.conflicts.ConflictResolutionStrategy
 import com.icure.cardinal.sdk.model.conflicts.MergeResult
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.utils.InternalIcureApi
@@ -36,9 +39,21 @@ public interface RawCalendarItemApi {
 
 	suspend fun createCalendarItem(calendarItemDto: EncryptedCalendarItem): HttpResponse<EncryptedCalendarItem>
 
+	public suspend fun createCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem>
+
 	suspend fun createCalendarItems(calendarItemDtos: List<EncryptedCalendarItem>): HttpResponse<List<EncryptedCalendarItem>>
 
+	public suspend fun createCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>>
+
 	suspend fun deleteCalendarItems(calendarItemIds: ListOfIds): HttpResponse<List<DocIdentifier>>
+
+	public suspend fun deleteCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteCalendarItemsWithRev(calendarItemIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>>
 
@@ -47,12 +62,22 @@ public interface RawCalendarItemApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	public suspend fun deleteCalendarItemWithNotifications(calendarItem: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
 	suspend fun undeleteCalendarItem(
 		calendarItemId: String,
 		rev: String,
 	): HttpResponse<EncryptedCalendarItem>
 
+	public suspend fun undeleteCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedCalendarItem>
+
 	suspend fun undeleteCalendarItems(calendarItemIds: ListOfIdsAndRev): HttpResponse<List<EncryptedCalendarItem>>
+
+	public suspend fun undeleteCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun purgeCalendarItem(
 		calendarItemId: String,
@@ -65,7 +90,15 @@ public interface RawCalendarItemApi {
 
 	suspend fun modifyCalendarItem(calendarItemDto: EncryptedCalendarItem): HttpResponse<EncryptedCalendarItem>
 
+	public suspend fun modifyCalendarItemWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem>
+
 	suspend fun modifyCalendarItems(calendarItemDtos: List<EncryptedCalendarItem>): HttpResponse<List<EncryptedCalendarItem>>
+
+	public suspend fun modifyCalendarItemsWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun getCalendarItemsByPeriodAndHcPartyId(
 		startDate: Long,
@@ -147,7 +180,13 @@ public interface RawCalendarItemApi {
 
 	suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>>
 
+	suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>>
+
 	suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>>
+
+	suspend fun bulkShareMinimalWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 
 	suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>>
 
@@ -170,9 +209,19 @@ public interface RawCalendarItemApi {
 		calendarItemDto: EncryptedCalendarItem,
 	): HttpResponse<EncryptedCalendarItem>
 
+	suspend fun createCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem>
+
 	suspend fun createCalendarItemsInGroup(
 		groupId: String,
 		calendarItemDtos: List<EncryptedCalendarItem>,
+	): HttpResponse<List<EncryptedCalendarItem>>
+
+	suspend fun createCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
 	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun modifyCalendarItemInGroup(
@@ -180,9 +229,19 @@ public interface RawCalendarItemApi {
 		calendarItemDto: EncryptedCalendarItem,
 	): HttpResponse<EncryptedCalendarItem>
 
+	suspend fun modifyCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem>
+
 	suspend fun modifyCalendarItemsInGroup(
 		groupId: String,
 		calendarItemDtos: List<EncryptedCalendarItem>,
+	): HttpResponse<List<EncryptedCalendarItem>>
+
+	suspend fun modifyCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
 	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun getCalendarItemInGroup(
@@ -222,6 +281,16 @@ public interface RawCalendarItemApi {
 		rev: String,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deleteCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier>
+
+	suspend fun deleteCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
+
 	suspend fun undeleteCalendarItemsInGroup(
 		groupId: String,
 		calendarItemIdsAndRevs: ListOfIdsAndRev,
@@ -232,6 +301,16 @@ public interface RawCalendarItemApi {
 		calendarItemId: String,
 		rev: String,
 	): HttpResponse<EncryptedCalendarItem>
+
+	suspend fun undeleteCalendarItemInGroupWithNotifications(
+		groupId: String,
+		calendarItem: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedCalendarItem>
+
+	suspend fun undeleteCalendarItemsInGroupWithNotifications(
+		groupId: String,
+		calendarItems: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun purgeCalendarItemsInGroup(
 		groupId: String,
@@ -254,9 +333,22 @@ public interface RawCalendarItemApi {
 		groupId: String,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>>
 
+	suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedCalendarItem>>>
+
 	suspend fun safeBook(calendarItemDto: EncryptedCalendarItem): HttpResponse<EncryptedCalendarItem>
 
 	suspend fun safeBookBulk(calendarItemDtos: List<EncryptedCalendarItem>): HttpResponse<List<EncryptedCalendarItem>>
+
+	public suspend fun safeBookWithNotifications(
+		calendarItem: EntityWithNotifications<EncryptedCalendarItem>,
+	): HttpResponse<EncryptedCalendarItem>
+
+	public suspend fun safeBookBulkWithNotifications(
+		calendarItems: List<EntityWithNotifications<EncryptedCalendarItem>>,
+	): HttpResponse<List<EncryptedCalendarItem>>
 
 	suspend fun getConflictingEntitiesIdsInGroup(groupId: String): HttpResponse<List<String>>
 

@@ -25,6 +25,8 @@ import com.icure.cardinal.sdk.model.couchdb.SortDirection
 import com.icure.cardinal.sdk.model.embed.EncryptedContent
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.specializations.AesExchangeKeyEncryptionKeypairIdentifier
@@ -328,6 +330,17 @@ class RawPatientApiImpl(
 			setBody(p)
 		}.wrap()
 
+	override suspend fun createPatientWithNotifications(patient: EntityWithNotifications<EncryptedPatient>): HttpResponse<EncryptedPatient> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
+		}.wrap()
+
 	override suspend fun deletePatients(patientIds: ListOfIds): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -337,6 +350,19 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(patientIds)
+		}.wrap()
+
+	override suspend fun deletePatientsWithNotifications(
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
 		}.wrap()
 
 	override suspend fun deletePatientsWithRev(patientIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
@@ -363,6 +389,17 @@ class RawPatientApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deletePatientWithNotifications(patient: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
+		}.wrap()
+
 	override suspend fun undeletePatient(
 		patientId: String,
 		rev: String,
@@ -387,6 +424,17 @@ class RawPatientApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeletePatientWithNotifications(patient: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedPatient> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
+		}.wrap()
+
 	override suspend fun undeletePatients(ids: ListOfIdsAndRev): HttpResponse<List<EncryptedPatient>> =
 		post(authProvider) {
 			url {
@@ -396,6 +444,19 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(ids)
+		}.wrap()
+
+	override suspend fun undeletePatientsWithNotifications(
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
 		}.wrap()
 
 	override suspend fun purgePatient(
@@ -518,6 +579,19 @@ class RawPatientApiImpl(
 			setBody(patientDtos)
 		}.wrap()
 
+	override suspend fun createPatientsWithNotificationsMinimal(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "batch", "minimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
+		}.wrap()
+
 	override suspend fun createPatientsFull(patientDtos: List<EncryptedPatient>): HttpResponse<List<EncryptedPatient>> =
 		post(authProvider) {
 			url {
@@ -527,6 +601,19 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(patientDtos)
+		}.wrap()
+
+	override suspend fun createPatientsWithNotificationsFull(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "batch", "full")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
 		}.wrap()
 
 	override suspend fun modifyPatientsMinimal(patientDtos: List<EncryptedPatient>): HttpResponse<List<IdWithRev>> =
@@ -540,6 +627,19 @@ class RawPatientApiImpl(
 			setBody(patientDtos)
 		}.wrap()
 
+	override suspend fun modifyPatientsWithNotificationsMinimal(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "batch", "minimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
+		}.wrap()
+
 	override suspend fun modifyPatientsFull(patientDtos: List<EncryptedPatient>): HttpResponse<List<EncryptedPatient>> =
 		put(authProvider) {
 			url {
@@ -551,6 +651,19 @@ class RawPatientApiImpl(
 			setBody(patientDtos)
 		}.wrap()
 
+	override suspend fun modifyPatientsWithNotificationsFull(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "batch", "full")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
+		}.wrap()
+
 	override suspend fun modifyPatient(patientDto: EncryptedPatient): HttpResponse<EncryptedPatient> =
 		put(authProvider) {
 			url {
@@ -560,6 +673,17 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(patientDto)
+		}.wrap()
+
+	override suspend fun modifyPatientWithNotifications(patient: EntityWithNotifications<EncryptedPatient>): HttpResponse<EncryptedPatient> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
 		}.wrap()
 
 	override suspend fun modifyPatientReferral(
@@ -628,6 +752,19 @@ class RawPatientApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
 		put(authProvider) {
 			url {
@@ -637,6 +774,19 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun mergePatients(
@@ -760,6 +910,20 @@ class RawPatientApiImpl(
 			setBody(patientDto)
 		}.wrap()
 
+	override suspend fun createPatientInGroupWithNotifications(
+		groupId: String,
+		patientDto: EntityWithNotifications<EncryptedPatient>,
+	): HttpResponse<EncryptedPatient> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDto)
+		}.wrap()
+
 	override suspend fun modifyPatientInGroup(
 		groupId: String,
 		patientDto: EncryptedPatient,
@@ -768,6 +932,20 @@ class RawPatientApiImpl(
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "patient", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDto)
+		}.wrap()
+
+	override suspend fun modifyPatientInGroupWithNotifications(
+		groupId: String,
+		patientDto: EntityWithNotifications<EncryptedPatient>,
+	): HttpResponse<EncryptedPatient> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId)
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
@@ -801,6 +979,20 @@ class RawPatientApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun getPatientsInGroup(
 		groupId: String,
 		patientIds: ListOfIds,
@@ -829,6 +1021,20 @@ class RawPatientApiImpl(
 			setBody(patientDtos)
 		}.wrap()
 
+	override suspend fun createPatientsInGroupFullWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "batch", "full")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDtos)
+		}.wrap()
+
 	override suspend fun createPatientsInGroupMinimal(
 		groupId: String,
 		patientDtos: List<EncryptedPatient>,
@@ -837,6 +1043,20 @@ class RawPatientApiImpl(
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "patient", "inGroup", groupId, "batch", "minimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDtos)
+		}.wrap()
+
+	override suspend fun createPatientsInGroupMinimalWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "batch", "minimal")
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
@@ -857,6 +1077,20 @@ class RawPatientApiImpl(
 			setBody(patientDtos)
 		}.wrap()
 
+	override suspend fun modifyPatientsInGroupFullWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "batch", "full")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDtos)
+		}.wrap()
+
 	override suspend fun modifyPatientsInGroupMinimal(
 		groupId: String,
 		patientDtos: List<EncryptedPatient>,
@@ -865,6 +1099,20 @@ class RawPatientApiImpl(
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "patient", "inGroup", groupId, "batch", "minimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patientDtos)
+		}.wrap()
+
+	override suspend fun modifyPatientsInGroupMinimalWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "batch", "minimal")
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
@@ -899,6 +1147,37 @@ class RawPatientApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deletePatientInGroupWithNotifications(
+		groupId: String,
+		patient: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
+		}.wrap()
+
+	override suspend fun deletePatientsInGroupWithNotifications(
+		groupId: String,
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
+		}.wrap()
+
 	override suspend fun undeletePatientInGroup(
 		groupId: String,
 		patientId: String,
@@ -926,6 +1205,37 @@ class RawPatientApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(ids)
+		}.wrap()
+
+	override suspend fun undeletePatientInGroupWithNotifications(
+		groupId: String,
+		patient: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedPatient> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patient)
+		}.wrap()
+
+	override suspend fun undeletePatientsInGroupWithNotifications(
+		groupId: String,
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedPatient>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "patient", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(patients)
 		}.wrap()
 
 	override suspend fun purgePatientInGroup(

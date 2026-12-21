@@ -4,6 +4,7 @@
 package com.icure.cardinal.sdk.js.api
 
 import com.icure.cardinal.sdk.js.crypto.entities.EntityAccessInformationJs
+import com.icure.cardinal.sdk.js.crypto.entities.SecretIdUseOptionJs
 import com.icure.cardinal.sdk.js.filters.FilterOptionsJs
 import com.icure.cardinal.sdk.js.filters.SortableFilterOptionsJs
 import com.icure.cardinal.sdk.js.model.CalendarItemJs
@@ -115,6 +116,13 @@ public external interface CalendarItemInGroupApiJs {
 	): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
 	public fun shareWithMany(calendarItem: GroupScopedJs<DecryptedCalendarItemJs>, delegates: Array<EntityReferenceInGroupToCalendarItemShareOptionsMapObject_delegate_shareOptions>): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+
+	public fun linkToPatient(
+		calendarItem: GroupScopedJs<DecryptedCalendarItemJs>,
+		patient: GroupScopedJs<PatientJs>,
+		shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+		secretIdUseOption: SecretIdUseOptionJs,
+	): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
 	public fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
 

@@ -10,6 +10,7 @@ import com.icure.cardinal.sdk.crypto.AccessControlKeysHeadersProvider
 import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeName
 import com.icure.cardinal.sdk.model.EncryptedMaintenanceTask
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.MaintenanceTask
@@ -17,6 +18,8 @@ import com.icure.cardinal.sdk.model.PaginatedList
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.serialization.FilterChainSerializer
@@ -61,6 +64,19 @@ class RawMaintenanceTaskApiImpl(
 			setBody(maintenanceTaskDto)
 		}.wrap()
 
+	override suspend fun createMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<EncryptedMaintenanceTask>,
+	): HttpResponse<EncryptedMaintenanceTask> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(maintenanceTask)
+		}.wrap()
+
 	override suspend fun deleteMaintenanceTasks(maintenanceTaskIds: ListOfIds): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -70,6 +86,19 @@ class RawMaintenanceTaskApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(maintenanceTaskIds)
+		}.wrap()
+
+	override suspend fun deleteMaintenanceTasksWithNotifications(
+		maintenanceTasks: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(maintenanceTasks)
 		}.wrap()
 
 	override suspend fun deleteMaintenanceTasksWithRev(maintenanceTaskIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
@@ -96,6 +125,19 @@ class RawMaintenanceTaskApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(maintenanceTask)
+		}.wrap()
+
 	override suspend fun undeleteMaintenanceTask(
 		maintenanceTaskId: String,
 		rev: String,
@@ -108,6 +150,19 @@ class RawMaintenanceTaskApiImpl(
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
+		}.wrap()
+
+	override suspend fun undeleteMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedMaintenanceTask> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(maintenanceTask)
 		}.wrap()
 
 	override suspend fun purgeMaintenanceTask(
@@ -166,6 +221,19 @@ class RawMaintenanceTaskApiImpl(
 			setBody(maintenanceTaskDto)
 		}.wrap()
 
+	override suspend fun modifyMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<EncryptedMaintenanceTask>,
+	): HttpResponse<EncryptedMaintenanceTask> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(maintenanceTask)
+		}.wrap()
+
 	override suspend fun filterMaintenanceTasksBy(
 		startDocumentId: String?,
 		limit: Int?,
@@ -207,6 +275,19 @@ class RawMaintenanceTaskApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedMaintenanceTask>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
 		put(authProvider) {
 			url {
@@ -216,6 +297,19 @@ class RawMaintenanceTaskApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "maintenancetask", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	// endregion

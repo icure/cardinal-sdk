@@ -55,6 +55,7 @@ import com.icure.kryptom.crypto.AesAlgorithm
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.kryptom.utils.toHexString
 import com.icure.utils.InternalIcureApi
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.SerializationStrategy
@@ -335,6 +336,10 @@ class EntityEncryptionServiceImpl(
 				currentCoroutineContext().ensureActive()
 				kotlin.runCatching {
 					cryptoService.aes.decrypt(content, key.key).takeIf { validator == null || validator(it) }
+				}.onFailure {
+					if (it is CancellationException) {
+						currentCoroutineContext().ensureActive()
+					}
 				}.getOrNull()
 			}?.let { Result.success(it) } ?: Result.failure(EntityEncryptionException(
 				"No valid key found for the decryption of attachment of ${entityType.id}(\"${entity.id}\")"
@@ -385,6 +390,10 @@ class EntityEncryptionServiceImpl(
 		encryptionKeysOf(entityGroupId = entityGroupId, entity = entity, entityType = entityType, dataOwnerId = null).mapNotNull {
 			kotlin.runCatching {
 				EntityEncryptionKeyDetails(cryptoService.aes.loadKey(AesAlgorithm.CbcWithPkcs7Padding, it.decodedBytes()), it)
+			}.onFailure { e ->
+				if (e is CancellationException) {
+					currentCoroutineContext().ensureActive()
+				}
 			}.getOrNull()
 		}
 

@@ -8,6 +8,7 @@ import com.icure.cardinal.sdk.filters.SortableFilterOptions
 import com.icure.cardinal.sdk.model.CalendarItem
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
+import com.icure.cardinal.sdk.model.Patient
 import com.icure.cardinal.sdk.model.StoredDocumentIdentifier
 import com.icure.cardinal.sdk.py.utils.PyResult
 import com.icure.cardinal.sdk.py.utils.failureToPyResultAsyncCallback
@@ -26,6 +27,7 @@ import kotlin.String
 import kotlin.Unit
 import kotlin.collections.List
 import kotlin.collections.Map
+import kotlin.collections.Set
 import kotlinx.cinterop.ByteVarOf
 import kotlinx.cinterop.CFunction
 import kotlinx.cinterop.COpaquePointer
@@ -116,6 +118,48 @@ public fun shareWithManyAsync(
 			sdk.calendarItem.inGroup.tryAndRecover.shareWithMany(
 				decodedParams.calendarItem,
 				decodedParams.delegates,
+			)
+		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(CalendarItem::class)),
+				resultCallback)
+	}
+}.failureToPyStringAsyncCallback(resultCallback)
+
+@Serializable
+private class LinkToPatientParams(
+	public val calendarItem: GroupScoped<CalendarItem>,
+	public val patient: GroupScoped<Patient>,
+	public val shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+)
+
+@OptIn(InternalIcureApi::class)
+public fun linkToPatientBlocking(sdk: CardinalApis, params: String): String = kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<LinkToPatientParams>(params)
+	runBlocking {
+		sdk.calendarItem.inGroup.tryAndRecover.linkToPatient(
+			decodedParams.calendarItem,
+			decodedParams.patient,
+			decodedParams.shareLinkWithDelegates,
+		)
+	}
+}.toPyString(GroupScoped.serializer(PolymorphicSerializer(CalendarItem::class)))
+
+@OptIn(
+	ExperimentalForeignApi::class,
+	InternalIcureApi::class,
+)
+public fun linkToPatientAsync(
+	sdk: CardinalApis,
+	params: String,
+	resultCallback: CPointer<CFunction<(CValues<ByteVarOf<Byte>>?,
+			CValues<ByteVarOf<Byte>>?) -> Unit>>,
+): COpaquePointer? = kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<LinkToPatientParams>(params)
+	GlobalScope.launch {
+		kotlin.runCatching {
+			sdk.calendarItem.inGroup.tryAndRecover.linkToPatient(
+				decodedParams.calendarItem,
+				decodedParams.patient,
+				decodedParams.shareLinkWithDelegates,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(CalendarItem::class)),
 				resultCallback)

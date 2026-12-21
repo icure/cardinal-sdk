@@ -23,6 +23,8 @@ import com.icure.cardinal.sdk.model.embed.SecureDelegation
 import com.icure.cardinal.sdk.model.specializations.SecureDelegationKeyString
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
+import com.icure.cardinal.sdk.utils.getLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -36,6 +38,10 @@ internal class BaseSecurityMetadataDecryptorImpl(
 	private val exchangeDataMap: ExchangeDataMapManager,
 	private val encryptionKeysManager: UserEncryptionKeysManager
 ) : BaseSecurityMetadataDecryptor {
+	private companion object {
+		val log = getLogger("BaseSecurityMetadataDecryptor")
+	}
+
 	override suspend fun <T : Any> decryptLegacyDelegations(
 		entitiesGroupId: String?,
 		entities: Collection<HasEncryptionMetadata>,
@@ -152,15 +158,27 @@ internal class BaseSecurityMetadataDecryptorImpl(
 				}
 			}
 		}
-		val cachedByExchangeDataId = exchangeDataManager.getDecryptionDataByExchangeDataGroupIds(
+		val cacheStateBeforeLookup = exchangeDataManager.getCacheStateToken(entitiesGroupId)
+		var cachedByExchangeDataId = exchangeDataManager.getDecryptionDataByExchangeDataGroupIds(
 			entitiesGroupId,
 			toSearchById,
 			false
 		)
-		val cachedByDelegationKey = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
+		var cachedByDelegationKey = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
 			entitiesGroupId,
 			toSearchByDelegationKey
 		)
+		if (refreshExchangeDataIfNoUsableDelegation(entitiesGroupId, entities, dataOwnersHierarchyReferences, cacheStateBeforeLookup)) {
+			cachedByExchangeDataId = exchangeDataManager.getDecryptionDataByExchangeDataGroupIds(
+				entitiesGroupId,
+				toSearchById,
+				false
+			)
+			cachedByDelegationKey = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
+				entitiesGroupId,
+				toSearchByDelegationKey
+			)
+		}
 		return entities.associate { entity ->
 			entity.id to entity.securityMetadata?.secureDelegations?.flatMapTo(mutableSetOf()) { (delegationKey, delegation) ->
 				val cached =
@@ -428,15 +446,29 @@ internal class BaseSecurityMetadataDecryptorImpl(
 		)
 		val securityMetadata = entity.securityMetadata
 		if (securityMetadata == null || securityMetadata.secureDelegations.isEmpty()) return null
-		// If the data owner is explicit all delegations he can access has his id. If the delegator is anonymous all delegations he can access are
-		// accessible by hash. No mixed scenario possible.
-		val accessibleDelegations = securityMetadata.secureDelegations.values.filter {
-			it.delegate in dataOwnersHierarchyReferences || it.delegator in dataOwnersHierarchyReferences
-		}.takeIf { it.isNotEmpty() } ?: exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
+		// The delegations of an explicit data owner always have its id in plaintext (as delegator or delegate), while the
+		// delegations of an anonymous data owner never do: they can only be found through the delegation key, using the
+		// access control secrets of the cached exchange data. No mixed scenario is possible, so we look for delegations by
+		// key only if no delegation explicitly involves the current data owner hierarchy.
+		// An anonymous data owner may receive entities that use exchange data created after its cache was loaded (for
+		// example through a subscription): if no delegation can be found with the cache, look for new exchange data and
+		// try again.
+		val cacheStateBeforeLookup = exchangeDataManager.getCacheStateToken(entityGroupId)
+		suspend fun getAccessibleAnonymousDelegations() = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
 			entityGroupId,
 			securityMetadata.secureDelegations.keys
 		).keys.let { accessibleDelegationKeys ->
 			securityMetadata.secureDelegations.mapNotNull { if (it.key in accessibleDelegationKeys) it.value else null }
+		}
+		val accessibleDelegations = securityMetadata.secureDelegations.values.filter {
+			it.delegate in dataOwnersHierarchyReferences || it.delegator in dataOwnersHierarchyReferences
+		}.takeIf { it.isNotEmpty() } ?: getAccessibleAnonymousDelegations().let { cachedAccessible ->
+			if (
+				cachedAccessible.isEmpty() &&
+				refreshExchangeDataIfNoUsableDelegation(entityGroupId, listOf(entity), dataOwnersHierarchyReferences, cacheStateBeforeLookup)
+			) {
+				getAccessibleAnonymousDelegations()
+			} else cachedAccessible
 		}
 		return when {
 			accessibleDelegations.isEmpty() -> null
@@ -453,6 +485,66 @@ internal class BaseSecurityMetadataDecryptorImpl(
 		dataOwnerHierarchyIds: Set<String>,
 		entityGroupId: String?
 	) = boundGroup.selfIdsAsReferenceStringsForEntityGroup(entityGroupId, dataOwnerHierarchyIds)
+
+	/**
+	 * Anonymous data owners keep a full cache of their exchange data, loaded at initialization.
+	 * Entities that they could not get through a query (for example entities received through a subscription, or
+	 * entities explicitly linked to them) may use exchange data created after the cache was loaded.
+	 * If any of the provided entities has anonymous delegations, has no delegation that explicitly involves the current
+	 * data owner hierarchy, and none of its delegations can be used with the cached exchange data, this method
+	 * looks for exchange data created or modified since the last cache update.
+	 *
+	 * For explicit data owners the refresh does nothing: their exchange data is loaded on demand.
+	 *
+	 * Failures of the refresh are logged and ignored: the entities are then treated as not decryptable.
+	 *
+	 * @param cacheStateBeforeLookup the [ExchangeDataManager.getCacheStateToken] obtained before the caller's cache lookups.
+	 * @return true if the cache changed since [cacheStateBeforeLookup]: the cache lookups should be done again.
+	 * Note that this is not the same as the refresh finding something new: a concurrent refresh may have updated the
+	 * cache after the caller's lookups, and the refresh done by this method (which never reuses a refresh started before
+	 * the call) may then find nothing new.
+	 */
+	private suspend fun refreshExchangeDataIfNoUsableDelegation(
+		entitiesGroupId: String?,
+		entities: Collection<HasEncryptionMetadata>,
+		dataOwnersHierarchyReferences: Set<String>,
+		cacheStateBeforeLookup: Any,
+	): Boolean {
+		val candidates = entities.mapNotNull { e ->
+			e.securityMetadata?.secureDelegations?.takeIf { delegations ->
+				delegations.values.any { it.delegator == null || it.delegate == null } &&
+					delegations.values.none {
+						it.delegator in dataOwnersHierarchyReferences || it.delegate in dataOwnersHierarchyReferences
+					}
+			}
+		}
+		if (candidates.isEmpty()) return false
+		val cachedKeys = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
+			entitiesGroupId,
+			candidates.flatMapTo(mutableSetOf()) { it.keys }
+		).keys
+		if (candidates.all { delegations -> delegations.keys.any { it in cachedKeys } }) return false
+		// Why we compare cache states instead of using the result of checkForNewExchangeData: this method can be called
+		// concurrently, for example when decrypting in parallel several entities received through subscriptions.
+		// 1. Callers A and B do their cache lookups, and neither finds the new exchange data.
+		// 2. A starts refresh R1, which finds the new exchange data, adds it to the cache, and returns true.
+		// 3. B calls checkForNewExchangeData while R1 is running. It doesn't reuse R1 (it could have started before
+		//    the exchange data B needs was created): B waits for a new refresh R2, which starts after R1 completes.
+		// 4. R2 finds nothing new (R1 already added it) and returns false.
+		// If B relied on that false it wouldn't repeat its lookups from step 1, and would fail to decrypt even though
+		// the cache now has what it needs. Instead, B repeats its lookups if the cache changed since before its lookups,
+		// whoever changed it. This also covers a refresh that failed for B while another caller's refresh succeeded.
+		// Note that the token must be taken BEFORE the lookups: taken after, a change between the lookups and the token
+		// would be missed.
+		try {
+			exchangeDataManager.checkForNewExchangeData(entitiesGroupId)
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Exception) {
+			log.w(e) { "Failed to check for new exchange data" }
+		}
+		return exchangeDataManager.getCacheStateToken(entitiesGroupId) !== cacheStateBeforeLookup
+	}
 
 	private suspend fun getExchangeDataMapsAndDecrypt(
 		entitiesGroupId: String?,
@@ -485,10 +577,15 @@ internal class BaseSecurityMetadataDecryptorImpl(
 				if (it.value.exchangeDataId == null && secureDelegationFilter(it.value)) it.key else null
 			}.orEmpty()
 		}
+		val cacheStateBeforeLookup = exchangeDataManager.getCacheStateToken(entitiesGroupId)
 		val exchangeDataByDelegationKey = exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(
 			entitiesGroupId,
 			toSearchByDelegationKey
-		)
+		).let { initiallyCached ->
+			if (refreshExchangeDataIfNoUsableDelegation(entitiesGroupId, entities, dataOwnersHierarchyReferences, cacheStateBeforeLookup)) {
+				exchangeDataManager.getCachedDecryptionDataKeyByAccessControlHash(entitiesGroupId, toSearchByDelegationKey)
+			} else initiallyCached
+		}
 		val toSearchWithExchangeDataMap = entities.flatMapTo(mutableSetOf()) { e ->
 			e.securityMetadata?.secureDelegations?.mapNotNull { (delegationKey, delegation) ->
 				if (

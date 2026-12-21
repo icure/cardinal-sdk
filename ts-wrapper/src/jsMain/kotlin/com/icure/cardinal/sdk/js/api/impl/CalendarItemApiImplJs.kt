@@ -661,6 +661,46 @@ internal class CalendarItemApiImplJs(
 				)
 			}
 
+			override fun linkToPatient(
+				calendarItem: GroupScopedJs<EncryptedCalendarItemJs>,
+				patient: GroupScopedJs<PatientJs>,
+				shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+				secretIdUseOption: SecretIdUseOptionJs,
+			): Promise<GroupScopedJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
+				val calendarItemConverted: GroupScoped<EncryptedCalendarItem> = groupScoped_fromJs(
+					calendarItem,
+					{ x1: EncryptedCalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
+					patient,
+					{ x1: PatientJs ->
+						patient_fromJs(x1)
+					},
+				)
+				val shareLinkWithDelegatesConverted: Set<EntityReferenceInGroup> = arrayToSet(
+					shareLinkWithDelegates,
+					"shareLinkWithDelegates",
+					{ x1: EntityReferenceInGroupJs ->
+						entityReferenceInGroup_fromJs(x1)
+					},
+				)
+				val secretIdUseOptionConverted: SecretIdUseOption = secretIdUseOption_fromJs(secretIdUseOption)
+				val result = calendarItemApi.inGroup.encrypted.linkToPatient(
+					calendarItemConverted,
+					patientConverted,
+					shareLinkWithDelegatesConverted,
+					secretIdUseOptionConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedCalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
+
 			override fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<CalendarItem> = filterOptions_fromJs(filter)
@@ -985,6 +1025,46 @@ internal class CalendarItemApiImplJs(
 				val result = calendarItemApi.inGroup.tryAndRecover.shareWithMany(
 					calendarItemConverted,
 					delegatesConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: CalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
+
+			override fun linkToPatient(
+				calendarItem: GroupScopedJs<CalendarItemJs>,
+				patient: GroupScopedJs<PatientJs>,
+				shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+				secretIdUseOption: SecretIdUseOptionJs,
+			): Promise<GroupScopedJs<CalendarItemJs>> = GlobalScope.promise {
+				val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
+					calendarItem,
+					{ x1: CalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
+					patient,
+					{ x1: PatientJs ->
+						patient_fromJs(x1)
+					},
+				)
+				val shareLinkWithDelegatesConverted: Set<EntityReferenceInGroup> = arrayToSet(
+					shareLinkWithDelegates,
+					"shareLinkWithDelegates",
+					{ x1: EntityReferenceInGroupJs ->
+						entityReferenceInGroup_fromJs(x1)
+					},
+				)
+				val secretIdUseOptionConverted: SecretIdUseOption = secretIdUseOption_fromJs(secretIdUseOption)
+				val result = calendarItemApi.inGroup.tryAndRecover.linkToPatient(
+					calendarItemConverted,
+					patientConverted,
+					shareLinkWithDelegatesConverted,
+					secretIdUseOptionConverted,
 				)
 				groupScoped_toJs(
 					result,
@@ -1902,6 +1982,46 @@ internal class CalendarItemApiImplJs(
 			val result = calendarItemApi.inGroup.shareWithMany(
 				calendarItemConverted,
 				delegatesConverted,
+			)
+			groupScoped_toJs(
+				result,
+				{ x1: DecryptedCalendarItem ->
+					calendarItem_toJs(x1)
+				},
+			)
+		}
+
+		override fun linkToPatient(
+			calendarItem: GroupScopedJs<DecryptedCalendarItemJs>,
+			patient: GroupScopedJs<PatientJs>,
+			shareLinkWithDelegates: Array<EntityReferenceInGroupJs>,
+			secretIdUseOption: SecretIdUseOptionJs,
+		): Promise<GroupScopedJs<DecryptedCalendarItemJs>> = GlobalScope.promise {
+			val calendarItemConverted: GroupScoped<DecryptedCalendarItem> = groupScoped_fromJs(
+				calendarItem,
+				{ x1: DecryptedCalendarItemJs ->
+					calendarItem_fromJs(x1)
+				},
+			)
+			val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
+				patient,
+				{ x1: PatientJs ->
+					patient_fromJs(x1)
+				},
+			)
+			val shareLinkWithDelegatesConverted: Set<EntityReferenceInGroup> = arrayToSet(
+				shareLinkWithDelegates,
+				"shareLinkWithDelegates",
+				{ x1: EntityReferenceInGroupJs ->
+					entityReferenceInGroup_fromJs(x1)
+				},
+			)
+			val secretIdUseOptionConverted: SecretIdUseOption = secretIdUseOption_fromJs(secretIdUseOption)
+			val result = calendarItemApi.inGroup.linkToPatient(
+				calendarItemConverted,
+				patientConverted,
+				shareLinkWithDelegatesConverted,
+				secretIdUseOptionConverted,
 			)
 			groupScoped_toJs(
 				result,
