@@ -90,6 +90,12 @@ abstract class AbstractExchangeDataManager(
 			}
 		}.values.forEach { it.dispose() }
 
+	override suspend fun checkForNewExchangeData(groupId: String?): Boolean =
+		getOrCreateManagerInGroup(groupId).checkForNewExchangeData()
+
+	override suspend fun getCacheStateToken(groupId: String?): Any =
+		getOrCreateManagerInGroup(groupId).getCacheStateToken()
+
 	override suspend fun getOrCreateEncryptionDataTo(
 		groupId: String?,
 		delegateReference: EntityReferenceInGroup,
@@ -232,19 +238,27 @@ abstract class AbstractExchangeDataManagerInGroup(
 			exchangeKey = decryptedExchangeKey,
 			sharedSignatureKey = decryptedSharedSignatureKey
 		)
-		val verified = base.verifyExchangeData(
-			ExchangeDataWithUnencryptedContent(
-				exchangeData = data,
-				unencryptedContent = unencryptedContent
-			),
-			SelfVerifiedKeysSet(userEncryptionKeys.delegatorActorVerifiedKeys().map { it.toPrivateKeyInfo() }),
-			userEncryptionKeys.delegatorActorId()
-		)
 		return Pair(
 			unencryptedContent,
-			verified
+			verifyData(data, unencryptedContent)
 		)
 	}
+
+	/**
+	 * Verifies the authenticity of exchange data, given its already decrypted content.
+	 * @return true if the exchange data is verified and can be used for encryption.
+	 */
+	protected suspend fun verifyData(
+		data: ExchangeData,
+		unencryptedContent: UnencryptedExchangeDataContent,
+	): Boolean = base.verifyExchangeData(
+		ExchangeDataWithUnencryptedContent(
+			exchangeData = data,
+			unencryptedContent = unencryptedContent
+		),
+		SelfVerifiedKeysSet(userEncryptionKeys.delegatorActorVerifiedKeys().map { it.toPrivateKeyInfo() }),
+		userEncryptionKeys.delegatorActorId()
+	)
 
 	protected suspend fun createNewExchangeData(
 		delegateReference: EntityReferenceInGroup,
@@ -325,5 +339,7 @@ abstract class AbstractExchangeDataManagerInGroup(
 	abstract suspend fun cacheInjectedExchangeData(
 		exchangeDataDetails: List<Pair<ExchangeDataWithUnencryptedContent, Boolean>>
 	)
+	abstract suspend fun checkForNewExchangeData(): Boolean
+	abstract fun getCacheStateToken(): Any
 	abstract fun dispose()
 }

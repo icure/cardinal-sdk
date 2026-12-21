@@ -29,6 +29,9 @@ internal class CryptoApiImpl(
 
 		override suspend fun getAccessControlKeys(groupId: String?, entityType: EntityWithEncryptionMetadataTypeName): List<String> =
 			internal.headersProvider.getAccessControlKeysHeadersFor(groupId, entityType)
+
+		override suspend fun checkForNewExchangeData(groupId: String?): Boolean =
+			internal.exchangeDataManager.checkForNewExchangeData(groupId)
 	}
 
 	override suspend fun getAccessControlKeys(entityType: EntityWithEncryptionMetadataTypeName): List<String> =
@@ -37,6 +40,9 @@ internal class CryptoApiImpl(
 	override suspend fun forceReload() {
 		internal.forceReload()
 	}
+
+	override suspend fun checkForNewExchangeData(): Boolean =
+		internal.exchangeDataManager.checkForNewExchangeData(groupId = null)
 
 	override suspend fun currentDataOwnerKeys(
 		filterTrustedKeys: Boolean

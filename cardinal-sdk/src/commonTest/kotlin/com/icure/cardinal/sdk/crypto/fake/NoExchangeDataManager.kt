@@ -49,6 +49,14 @@ object NoExchangeDataManager : ExchangeDataManager {
 		TODO("Not yet implemented")
 	}
 
+	override suspend fun checkForNewExchangeData(groupId: String?): Boolean {
+		TODO("Not yet implemented")
+	}
+
+	override suspend fun getCacheStateToken(groupId: String?): Any {
+		TODO("Not yet implemented")
+	}
+
 	override suspend fun getEncodedAccessControlKeysValue(
 		groupId: String?,
 		entityType: EntityWithEncryptionMetadataTypeName

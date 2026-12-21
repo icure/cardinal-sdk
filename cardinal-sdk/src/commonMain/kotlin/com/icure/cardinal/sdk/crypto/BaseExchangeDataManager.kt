@@ -35,6 +35,26 @@ interface BaseExchangeDataManager {
 	suspend fun getAllExchangeDataForDataOwner(dataOwnerId: String, inGroup: String?): List<ExchangeData>
 
 	/**
+	 * Get all the exchange data where the provided data owner is the delegator or the delegate, and that was created or
+	 * modified at or after [since] according to the server-managed [ExchangeData.modified] (or [ExchangeData.created])
+	 * timestamp.
+	 *
+	 * Note that:
+	 * - exchange data without any timestamp (created before the server started tracking timestamps and never modified
+	 * since) is considered by the server as having timestamp 0, so it is returned only if [since] is 0;
+	 * - deleted exchange data is never returned.
+	 *
+	 * Same as [getAllExchangeDataForDataOwner], this method should be used only for anonymous data owners.
+	 * Requires a backend that supports the `byParticipant/modifiedAfter` endpoint.
+	 *
+	 * @param dataOwnerId id of the data owner.
+	 * @param inGroup the group where the exchange data is stored, null for the sdk group.
+	 * @param since unix epoch in milliseconds, inclusive.
+	 * @return all the exchange data for the data owner modified at or after [since].
+	 */
+	suspend fun getExchangeDataForDataOwnerModifiedAfter(dataOwnerId: String, inGroup: String?, since: Long): List<ExchangeData>
+
+	/**
 	 * Get all exchange data for the provided delegator-delegate pair.
 	 * @param delegatorId id of a delegator data owner.
 	 * @param delegateId id of a delegate data owner.

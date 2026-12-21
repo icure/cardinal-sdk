@@ -330,6 +330,12 @@ private class CachedLruExchangeDataManagerInGroup(
 		TODO("Not yet implemented")
 	}
 
+	// Exchange data for explicit data owners is loaded on demand: there is nothing to discover
+	override suspend fun checkForNewExchangeData(): Boolean = false
+
+	// The refresh never changes anything for this manager
+	override fun getCacheStateToken(): Any = Unit
+
 	override fun dispose() =
 		cacheRequestsScope.cancel()
 }
