@@ -621,7 +621,7 @@ private class MessageApiImpl(
 			doHasWriteAccess(message.groupId, message.entity)
 
 		override suspend fun decryptPatientIdOf(message: GroupScoped<Message>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(message.groupId, message.entity).mapNullGroupTo(message.groupId)
+			doDecryptPatientIdOf(message.groupId, message.entity).mapNullGroupToBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Message>,
@@ -708,7 +708,7 @@ private class MessageApiImpl(
 					patientGroup,
 					patient.id,
 					config.crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
 						EntityWithEncryptionMetadataTypeName.Patient,
 						secretId

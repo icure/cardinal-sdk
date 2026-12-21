@@ -708,7 +708,7 @@ private class CalendarItemApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(calendarItem: GroupScoped<CalendarItem>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(calendarItem.groupId, calendarItem.entity).mapNullGroupTo(calendarItem.groupId)
+			doDecryptPatientIdOf(calendarItem.groupId, calendarItem.entity).mapNullGroupToBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<CalendarItem>,
@@ -855,7 +855,7 @@ private class CalendarItemApiImpl(
 					patientGroup,
 					patient.id,
 					crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
 						EntityWithEncryptionMetadataTypeName.Patient,
 						secretId
