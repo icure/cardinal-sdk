@@ -6,6 +6,7 @@ import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.PaginatedList
 import com.icure.utils.InternalIcureApi
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 
@@ -33,6 +34,15 @@ public interface RawExchangeDataApi {
 
 	suspend fun getExchangeDataByParticipantQuery(
 		dataOwnerId: String,
+		startDocumentId: String? = null,
+		limit: Int? = null,
+	): HttpResponse<PaginatedList<ExchangeData>>
+
+	suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
+		startKey: String? = null,
 		startDocumentId: String? = null,
 		limit: Int? = null,
 	): HttpResponse<PaginatedList<ExchangeData>>
@@ -84,6 +94,16 @@ public interface RawExchangeDataApi {
 
 	suspend fun getExchangeDataByParticipant(
 		dataOwnerId: String,
+		startDocumentId: String? = null,
+		limit: Int? = null,
+		groupId: String,
+	): HttpResponse<PaginatedList<ExchangeData>>
+
+	suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
+		startKey: String? = null,
 		startDocumentId: String? = null,
 		limit: Int? = null,
 		groupId: String,

@@ -22,4 +22,7 @@ enum class SubscriptionEventType(
 
 	@SerialName("DELETE")
 	Delete("DELETE"),
+
+	@SerialName("SECURITY_METADATA_UPDATE")
+	SecurityMetadataUpdate("SECURITY_METADATA_UPDATE"),
 }
