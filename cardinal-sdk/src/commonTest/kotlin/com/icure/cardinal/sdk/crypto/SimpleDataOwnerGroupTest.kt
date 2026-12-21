@@ -500,7 +500,7 @@ class SimpleDataOwnerGroupTest : FreeSpec({
 		}
 	}
 
-	"The piece of the delegator of simple group exchange data should be signed, and should be reused by the delegator".config(enabled = DEFAULT_ENABLED) {
+	"The piece of the delegator of simple group exchange data should be signed, and should be reused by the delegator".config(enabled = DEFAULT_ENABLED) - {
 		suspend fun doTest(delegator: DataOwnerDetails, group: DataOwnerDetails) {
 			val delegatorApi = delegator.api(specJob)
 			suspend fun createPatientSharedWithGroup() = delegatorApi.patient.createPatient(
