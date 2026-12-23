@@ -61,7 +61,8 @@ internal class MessageBasicApiImplJs(
 	private val messageBasicApi: MessageBasicApi,
 ) : MessageBasicApiJs {
 	override val inGroup: MessageBasicInGroupApiJs = object : MessageBasicInGroupApiJs {
-		override fun matchMessagesBy(groupId: String, filter: BaseFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
+		override fun matchMessagesBy(groupId: String, filter: BaseFilterOptionsJs<MessageJs>):
+				Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: BaseFilterOptions<Message> = baseFilterOptions_fromJs(filter)
 			val result = messageBasicApi.inGroup.matchMessagesBy(
@@ -76,9 +77,11 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun matchMessagesBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
+		override fun matchMessagesBySorted(groupId: String,
+				filter: BaseSortableFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
-			val filterConverted: BaseSortableFilterOptions<Message> = baseSortableFilterOptions_fromJs(filter)
+			val filterConverted: BaseSortableFilterOptions<Message> =
+					baseSortableFilterOptions_fromJs(filter)
 			val result = messageBasicApi.inGroup.matchMessagesBySorted(
 				groupIdConverted,
 				filterConverted,
@@ -91,7 +94,8 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun filterMessagesBy(groupId: String, filter: BaseFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+		override fun filterMessagesBy(groupId: String, filter: BaseFilterOptionsJs<MessageJs>):
+				Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: BaseFilterOptions<Message> = baseFilterOptions_fromJs(filter)
 			val result = messageBasicApi.inGroup.filterMessagesBy(
@@ -111,9 +115,12 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun filterMessagesBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+		override fun filterMessagesBySorted(groupId: String,
+				filter: BaseSortableFilterOptionsJs<MessageJs>):
+				Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
-			val filterConverted: BaseSortableFilterOptions<Message> = baseSortableFilterOptions_fromJs(filter)
+			val filterConverted: BaseSortableFilterOptions<Message> =
+					baseSortableFilterOptions_fromJs(filter)
 			val result = messageBasicApi.inGroup.filterMessagesBySorted(
 				groupIdConverted,
 				filterConverted,
@@ -131,7 +138,8 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+		override fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -140,7 +148,8 @@ internal class MessageBasicApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -162,7 +171,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+		override fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -177,7 +187,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -204,7 +215,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun purgeMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit> = GlobalScope.promise {
+		override fun purgeMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
+				= GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
 				{ x1: StoredDocumentIdentifierJs ->
@@ -217,7 +229,8 @@ internal class MessageBasicApiImplJs(
 
 		}
 
-		override fun purgeMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -246,7 +259,8 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun deleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+		override fun deleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic):
+				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
@@ -255,7 +269,8 @@ internal class MessageBasicApiImplJs(
 						message_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -277,7 +292,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+		override fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val messagesConverted: List<GroupScoped<Message>> = arrayToList(
@@ -292,7 +308,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -319,7 +336,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun purgeMessage(message: GroupScopedJs<MessageJs>): Promise<Unit> = GlobalScope.promise {
+		override fun purgeMessage(message: GroupScopedJs<MessageJs>): Promise<Unit> =
+				GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -332,7 +350,8 @@ internal class MessageBasicApiImplJs(
 
 		}
 
-		override fun purgeMessages(messages: Array<GroupScopedJs<MessageJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeMessages(messages: Array<GroupScopedJs<MessageJs>>):
+				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val messagesConverted: List<GroupScoped<Message>> = arrayToList(
 				messages,
 				"messages",
@@ -361,7 +380,8 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun getDataOwnersWithAccessTo(message: GroupScopedJs<MessageJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessTo(message: GroupScopedJs<MessageJs>):
+				Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -374,7 +394,8 @@ internal class MessageBasicApiImplJs(
 			entityAccessInformation_toJs(result)
 		}
 
-		override fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+		override fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic):
+				Promise<GroupScopedJs<EncryptedMessageJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
@@ -383,7 +404,8 @@ internal class MessageBasicApiImplJs(
 						message_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -405,7 +427,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+		override fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
@@ -420,7 +443,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -447,7 +471,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+		override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -456,7 +481,8 @@ internal class MessageBasicApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -478,7 +504,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+		override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -493,7 +520,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -520,7 +548,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+		override fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic):
+				Promise<GroupScopedJs<EncryptedMessageJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
@@ -529,7 +558,8 @@ internal class MessageBasicApiImplJs(
 						message_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -551,7 +581,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+		override fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val messagesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
@@ -566,7 +597,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -593,7 +625,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+		override fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic):
+				Promise<GroupScopedJs<EncryptedMessageJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
@@ -602,7 +635,8 @@ internal class MessageBasicApiImplJs(
 						message_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -624,7 +658,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+		override fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
@@ -639,7 +674,8 @@ internal class MessageBasicApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -666,7 +702,8 @@ internal class MessageBasicApiImplJs(
 			}
 		}
 
-		override fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<EncryptedMessageJs>?> = GlobalScope.promise {
+		override fun getMessage(groupId: String, entityId: String):
+				Promise<GroupScopedJs<EncryptedMessageJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdConverted: String = entityId
 			val result = messageBasicApi.inGroup.getMessage(
@@ -685,7 +722,8 @@ internal class MessageBasicApiImplJs(
 			)
 		}
 
-		override fun getMessages(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+		override fun getMessages(groupId: String, entityIds: Array<String>):
+				Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
@@ -712,7 +750,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun matchMessagesBy(filter: BaseFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
+	override fun matchMessagesBy(filter: BaseFilterOptionsJs<MessageJs>): Promise<Array<String>> =
+			GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<Message> = baseFilterOptions_fromJs(filter)
 		val result = messageBasicApi.matchMessagesBy(
 			filterConverted,
@@ -725,7 +764,8 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun matchMessagesBySorted(filter: BaseSortableFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
+	override fun matchMessagesBySorted(filter: BaseSortableFilterOptionsJs<MessageJs>):
+			Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: BaseSortableFilterOptions<Message> = baseSortableFilterOptions_fromJs(filter)
 		val result = messageBasicApi.matchMessagesBySorted(
 			filterConverted,
@@ -738,7 +778,8 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun filterMessagesBy(filter: BaseFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
+	override fun filterMessagesBy(filter: BaseFilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<Message> = baseFilterOptions_fromJs(filter)
 		val result = messageBasicApi.filterMessagesBy(
 			filterConverted,
@@ -751,7 +792,8 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun filterMessagesBySorted(filter: BaseSortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
+	override fun filterMessagesBySorted(filter: BaseSortableFilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
 		val filterConverted: BaseSortableFilterOptions<Message> = baseSortableFilterOptions_fromJs(filter)
 		val result = messageBasicApi.filterMessagesBySorted(
 			filterConverted,
@@ -773,7 +815,8 @@ internal class MessageBasicApiImplJs(
 		return GlobalScope.promise {
 			val entityIdConverted: String = entityId
 			val revConverted: String = rev
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -791,7 +834,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+	override fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -801,7 +845,8 @@ internal class MessageBasicApiImplJs(
 					storedDocumentIdentifier_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -833,7 +878,8 @@ internal class MessageBasicApiImplJs(
 
 	}
 
-	override fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -852,11 +898,13 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun deleteMessage(message: MessageJs, options: dynamic): Promise<StoredDocumentIdentifierJs> {
+	override fun deleteMessage(message: MessageJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val messageConverted: Message = message_fromJs(message)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -873,7 +921,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun deleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+	override fun deleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val messagesConverted: List<Message> = arrayToList(
@@ -883,7 +932,8 @@ internal class MessageBasicApiImplJs(
 					message_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -913,7 +963,8 @@ internal class MessageBasicApiImplJs(
 
 	}
 
-	override fun purgeMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>>
+			= GlobalScope.promise {
 		val messagesConverted: List<Message> = arrayToList(
 			messages,
 			"messages",
@@ -932,7 +983,8 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun getDataOwnersWithAccessTo(message: MessageJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
+	override fun getDataOwnersWithAccessTo(message: MessageJs): Promise<EntityAccessInformationJs> =
+			GlobalScope.promise {
 		val messageConverted: Message = message_fromJs(message)
 		val result = messageBasicApi.getDataOwnersWithAccessTo(
 			messageConverted,
@@ -940,11 +992,13 @@ internal class MessageBasicApiImplJs(
 		entityAccessInformation_toJs(result)
 	}
 
-	override fun createMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+	override fun createMessage(entity: EncryptedMessageJs, options: dynamic):
+			Promise<EncryptedMessageJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -961,7 +1015,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun createMessages(entities: Array<EncryptedMessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+	override fun createMessages(entities: Array<EncryptedMessageJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entitiesConverted: List<EncryptedMessage> = arrayToList(
@@ -971,7 +1026,8 @@ internal class MessageBasicApiImplJs(
 					message_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -993,11 +1049,13 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun createMessageInTopic(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+	override fun createMessageInTopic(entity: EncryptedMessageJs, options: dynamic):
+			Promise<EncryptedMessageJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1023,7 +1081,8 @@ internal class MessageBasicApiImplJs(
 		return GlobalScope.promise {
 			val idConverted: String = id
 			val revConverted: String = rev
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1041,7 +1100,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+	override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -1051,7 +1111,8 @@ internal class MessageBasicApiImplJs(
 					storedDocumentIdentifier_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1077,7 +1138,8 @@ internal class MessageBasicApiImplJs(
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val messageConverted: Message = message_fromJs(message)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1094,7 +1156,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+	override fun undeleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val messagesConverted: List<Message> = arrayToList(
@@ -1104,7 +1167,8 @@ internal class MessageBasicApiImplJs(
 					message_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1126,11 +1190,13 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun modifyMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+	override fun modifyMessage(entity: EncryptedMessageJs, options: dynamic):
+			Promise<EncryptedMessageJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1147,7 +1213,8 @@ internal class MessageBasicApiImplJs(
 		}
 	}
 
-	override fun modifyMessages(entities: Array<EncryptedMessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+	override fun modifyMessages(entities: Array<EncryptedMessageJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entitiesConverted: List<EncryptedMessage> = arrayToList(
@@ -1157,7 +1224,8 @@ internal class MessageBasicApiImplJs(
 					message_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1191,7 +1259,8 @@ internal class MessageBasicApiImplJs(
 		)
 	}
 
-	override fun getMessages(entityIds: Array<String>): Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
+	override fun getMessages(entityIds: Array<String>): Promise<Array<EncryptedMessageJs>> =
+			GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -1229,7 +1298,8 @@ internal class MessageBasicApiImplJs(
 			val timeConverted: Long? = numberToLong(time, "time")
 			val readStatusConverted: Boolean = readStatus
 			val userIdConverted: String? = undefinedToNull(userId)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -1269,7 +1339,8 @@ internal class MessageBasicApiImplJs(
 				},
 			)
 			val filterConverted: BaseFilterOptions<Message> = baseFilterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

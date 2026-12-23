@@ -32,25 +32,33 @@ public external interface ContactFlavouredInGroupApiJs<E : ContactJs, S : Servic
 		options: dynamic,
 	): Promise<GroupScopedJs<E>>
 
-	public fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
+	public fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
+			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
 
-	public fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
+	public fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
+			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
 
 	public fun createContact(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun createContacts(entities: Array<GroupScopedJs<E>>, options: dynamic): Promise<Array<GroupScopedJs<E>>>
+	public fun createContacts(entities: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
 
-	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<E>>
+	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<E>>>
 
-	public fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<E>>
+	public fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic):
+			Promise<GroupScopedJs<E>>
 
-	public fun undeleteContacts(contacts: Array<GroupScopedJs<E>>, options: dynamic): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteContacts(contacts: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
 
 	public fun modifyContact(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun modifyContacts(entities: Array<GroupScopedJs<E>>, options: dynamic): Promise<Array<GroupScopedJs<E>>>
+	public fun modifyContacts(entities: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
 
 	public fun getContact(groupId: String, entityId: String): Promise<GroupScopedJs<E>?>
 

@@ -38,9 +38,11 @@ public external interface CalendarItemFlavouredApiJs<E : CalendarItemJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun filterCalendarItemsBy(filter: FilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterCalendarItemsBy(filter: FilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterCalendarItemsBySorted(filter: SortableFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterCalendarItemsBySorted(filter: SortableFilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createCalendarItem(entity: E, options: dynamic): Promise<E>
 
@@ -54,11 +56,13 @@ public external interface CalendarItemFlavouredApiJs<E : CalendarItemJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<E>>
 
 	public fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<E>
 
-	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun modifyCalendarItem(entity: E, options: dynamic): Promise<E>
 

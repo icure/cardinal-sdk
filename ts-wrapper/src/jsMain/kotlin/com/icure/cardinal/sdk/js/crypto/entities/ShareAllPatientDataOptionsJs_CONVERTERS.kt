@@ -17,19 +17,31 @@ import kotlin.String
 import kotlin.Suppress
 
 @Suppress("UNUSED_VARIABLE")
-public fun shareAllPatientDataOptions_SharePatientDataError_toJs(obj: ShareAllPatientDataOptions.SharePatientDataError): ShareAllPatientDataOptionsJs_SharePatientDataErrorJs = when (obj) {
-	is ShareAllPatientDataOptions.BulkShareFailure -> shareAllPatientDataOptions_BulkShareFailure_toJs(obj)
+public
+		fun shareAllPatientDataOptions_SharePatientDataError_toJs(obj: ShareAllPatientDataOptions.SharePatientDataError):
+		ShareAllPatientDataOptionsJs_SharePatientDataErrorJs = when (obj) {
+	is ShareAllPatientDataOptions.BulkShareFailure ->
+			shareAllPatientDataOptions_BulkShareFailure_toJs(obj)
 	is ShareAllPatientDataOptions.FailedRequest -> shareAllPatientDataOptions_FailedRequest_toJs(obj)
 }
 
-public fun shareAllPatientDataOptions_SharePatientDataError_fromJs(obj: ShareAllPatientDataOptionsJs_SharePatientDataErrorJs): ShareAllPatientDataOptions.SharePatientDataError = when {
-	obj is ShareAllPatientDataOptionsJs_BulkShareFailureJs || obj.ktClass == "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.BulkShareFailure" ->shareAllPatientDataOptions_BulkShareFailure_fromJs(obj as com.icure.cardinal.sdk.js.crypto.entities.ShareAllPatientDataOptionsJs_BulkShareFailureJs)
-	obj is ShareAllPatientDataOptionsJs_FailedRequestJs || obj.ktClass == "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.FailedRequest" ->shareAllPatientDataOptions_FailedRequest_fromJs(obj as com.icure.cardinal.sdk.js.crypto.entities.ShareAllPatientDataOptionsJs_FailedRequestJs)
-	else -> throw IllegalArgumentException("""Unknown concrete implementation for com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.SharePatientDataError: $obj""")
+public
+		fun shareAllPatientDataOptions_SharePatientDataError_fromJs(obj: ShareAllPatientDataOptionsJs_SharePatientDataErrorJs):
+		ShareAllPatientDataOptions.SharePatientDataError = when {
+	obj is ShareAllPatientDataOptionsJs_BulkShareFailureJs || obj.ktClass ==
+			"com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.BulkShareFailure" ->shareAllPatientDataOptions_BulkShareFailure_fromJs(obj
+			as com.icure.cardinal.sdk.js.crypto.entities.ShareAllPatientDataOptionsJs_BulkShareFailureJs)
+	obj is ShareAllPatientDataOptionsJs_FailedRequestJs || obj.ktClass ==
+			"com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.FailedRequest" ->shareAllPatientDataOptions_FailedRequest_fromJs(obj
+			as com.icure.cardinal.sdk.js.crypto.entities.ShareAllPatientDataOptionsJs_FailedRequestJs)
+	else -> throw
+			IllegalArgumentException("""Unknown concrete implementation for com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.SharePatientDataError: $obj""")
 }
 
 @Suppress("UNUSED_VARIABLE")
-public fun shareAllPatientDataOptions_EntityResult_toJs(obj: ShareAllPatientDataOptions.EntityResult): ShareAllPatientDataOptionsJs_EntityResultJs {
+public
+		fun shareAllPatientDataOptions_EntityResult_toJs(obj: ShareAllPatientDataOptions.EntityResult):
+		ShareAllPatientDataOptionsJs_EntityResultJs {
 	val success = nullToUndefined(
 		obj.success
 	)
@@ -46,7 +58,9 @@ public fun shareAllPatientDataOptions_EntityResult_toJs(obj: ShareAllPatientData
 	"}"))
 }
 
-public fun shareAllPatientDataOptions_EntityResult_fromJs(obj: ShareAllPatientDataOptionsJs_EntityResultJs): ShareAllPatientDataOptions.EntityResult {
+public
+		fun shareAllPatientDataOptions_EntityResult_fromJs(obj: ShareAllPatientDataOptionsJs_EntityResultJs):
+		ShareAllPatientDataOptions.EntityResult {
 	val success = undefinedToNull(obj.success)
 	val error = obj.error?.let { nonNull1 ->
 		shareAllPatientDataOptions_SharePatientDataError_fromJs(nonNull1)
@@ -60,7 +74,8 @@ public fun shareAllPatientDataOptions_EntityResult_fromJs(obj: ShareAllPatientDa
 }
 
 @Suppress("UNUSED_VARIABLE")
-public fun shareAllPatientDataOptions_Result_toJs(obj: ShareAllPatientDataOptions.Result): ShareAllPatientDataOptionsJs_ResultJs {
+public fun shareAllPatientDataOptions_Result_toJs(obj: ShareAllPatientDataOptions.Result):
+		ShareAllPatientDataOptionsJs_ResultJs {
 	val patient = patient_toJs(obj.patient)
 	val statuses = mapToObject(
 		obj.statuses,
@@ -77,7 +92,8 @@ public fun shareAllPatientDataOptions_Result_toJs(obj: ShareAllPatientDataOption
 	"}"))
 }
 
-public fun shareAllPatientDataOptions_Result_fromJs(obj: ShareAllPatientDataOptionsJs_ResultJs): ShareAllPatientDataOptions.Result {
+public fun shareAllPatientDataOptions_Result_fromJs(obj: ShareAllPatientDataOptionsJs_ResultJs):
+		ShareAllPatientDataOptions.Result {
 	val patient = patient_fromJs(obj.patient)
 	val statuses = objectToMap(
 		obj.statuses,
@@ -96,7 +112,9 @@ public fun shareAllPatientDataOptions_Result_fromJs(obj: ShareAllPatientDataOpti
 }
 
 @Suppress("UNUSED_VARIABLE")
-public fun shareAllPatientDataOptions_BulkShareFailure_toJs(obj: ShareAllPatientDataOptions.BulkShareFailure): ShareAllPatientDataOptionsJs_BulkShareFailureJs {
+public
+		fun shareAllPatientDataOptions_BulkShareFailure_toJs(obj: ShareAllPatientDataOptions.BulkShareFailure):
+		ShareAllPatientDataOptionsJs_BulkShareFailureJs {
 	val errors = listToArray(
 		obj.errors,
 		{ x1: FailedRequestDetails ->
@@ -110,7 +128,9 @@ public fun shareAllPatientDataOptions_BulkShareFailure_toJs(obj: ShareAllPatient
 	"}"))
 }
 
-public fun shareAllPatientDataOptions_BulkShareFailure_fromJs(obj: ShareAllPatientDataOptionsJs_BulkShareFailureJs): ShareAllPatientDataOptions.BulkShareFailure {
+public
+		fun shareAllPatientDataOptions_BulkShareFailure_fromJs(obj: ShareAllPatientDataOptionsJs_BulkShareFailureJs):
+		ShareAllPatientDataOptions.BulkShareFailure {
 	val errors = arrayToList(
 		obj.errors,
 		"obj.errors",
@@ -126,14 +146,18 @@ public fun shareAllPatientDataOptions_BulkShareFailure_fromJs(obj: ShareAllPatie
 }
 
 @Suppress("UNUSED_VARIABLE")
-public fun shareAllPatientDataOptions_FailedRequest_toJs(obj: ShareAllPatientDataOptions.FailedRequest): ShareAllPatientDataOptionsJs_FailedRequestJs {
+public
+		fun shareAllPatientDataOptions_FailedRequest_toJs(obj: ShareAllPatientDataOptions.FailedRequest):
+		ShareAllPatientDataOptionsJs_FailedRequestJs {
 	val description = obj.description
 	return ShareAllPatientDataOptionsJs_FailedRequestJs(js("{" +
 		"description:description" +
 	"}"))
 }
 
-public fun shareAllPatientDataOptions_FailedRequest_fromJs(obj: ShareAllPatientDataOptionsJs_FailedRequestJs): ShareAllPatientDataOptions.FailedRequest {
+public
+		fun shareAllPatientDataOptions_FailedRequest_fromJs(obj: ShareAllPatientDataOptionsJs_FailedRequestJs):
+		ShareAllPatientDataOptions.FailedRequest {
 	val description = obj.description
 	return ShareAllPatientDataOptions.FailedRequest(
 		description = description,

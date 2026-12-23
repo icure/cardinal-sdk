@@ -32,7 +32,8 @@ public external interface TopicFlavouredApiJs<E : TopicJs> {
 
 	public fun filterTopicsBy(filter: FilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createTopic(entity: E, options: dynamic): Promise<E>
 
@@ -44,7 +45,8 @@ public external interface TopicFlavouredApiJs<E : TopicJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun undeleteTopic(topic: TopicJs, options: dynamic): Promise<E>
 

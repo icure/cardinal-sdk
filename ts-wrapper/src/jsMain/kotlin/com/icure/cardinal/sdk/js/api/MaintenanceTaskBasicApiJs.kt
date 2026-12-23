@@ -20,13 +20,17 @@ import kotlin.js.Promise
 
 @JsName("MaintenanceTaskBasicApi")
 public external interface MaintenanceTaskBasicApiJs {
-	public fun matchMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>): Promise<Array<String>>
+	public fun matchMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>):
+			Promise<Array<String>>
 
-	public fun matchMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>): Promise<Array<String>>
+	public fun matchMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>):
+			Promise<Array<String>>
 
-	public fun filterMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>>
+	public fun filterMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>):
+			Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>>
 
-	public fun filterMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>>
+	public fun filterMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>):
+			Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>>
 
 	public fun deleteMaintenanceTaskUnsafe(entityId: String): Promise<DocIdentifierJs>
 
@@ -38,19 +42,24 @@ public external interface MaintenanceTaskBasicApiJs {
 		options: dynamic,
 	): Promise<DocIdentifierJs>
 
-	public fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DocIdentifierJs>>
+	public fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<DocIdentifierJs>>
 
 	public fun purgeMaintenanceTaskById(id: String, rev: String): Promise<Unit>
 
-	public fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<DocIdentifierJs>
+	public fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic):
+			Promise<DocIdentifierJs>
 
-	public fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>, options: dynamic): Promise<Array<DocIdentifierJs>>
+	public fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>, options: dynamic):
+			Promise<Array<DocIdentifierJs>>
 
 	public fun purgeMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<Unit>
 
-	public fun createMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic): Promise<EncryptedMaintenanceTaskJs>
+	public fun createMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic):
+			Promise<EncryptedMaintenanceTaskJs>
 
-	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<MaintenanceTaskJs>
+	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic):
+			Promise<MaintenanceTaskJs>
 
 	public fun undeleteMaintenanceTaskById(
 		id: String,
@@ -58,11 +67,13 @@ public external interface MaintenanceTaskBasicApiJs {
 		options: dynamic,
 	): Promise<EncryptedMaintenanceTaskJs>
 
-	public fun modifyMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic): Promise<EncryptedMaintenanceTaskJs>
+	public fun modifyMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic):
+			Promise<EncryptedMaintenanceTaskJs>
 
 	public fun getMaintenanceTask(entityId: String): Promise<EncryptedMaintenanceTaskJs?>
 
-	public fun getMaintenanceTasks(entityIds: Array<String>): Promise<Array<EncryptedMaintenanceTaskJs>>
+	public fun getMaintenanceTasks(entityIds: Array<String>):
+			Promise<Array<EncryptedMaintenanceTaskJs>>
 
 	public fun subscribeToEvents(
 		events: Array<String>,

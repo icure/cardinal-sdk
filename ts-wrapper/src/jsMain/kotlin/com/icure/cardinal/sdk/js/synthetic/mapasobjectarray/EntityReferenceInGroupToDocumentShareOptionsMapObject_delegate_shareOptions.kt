@@ -12,13 +12,17 @@ import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import kotlin.Array
 import kotlin.collections.Map
 
-public external interface EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions {
+public external interface
+    EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions {
   public val `delegate`: EntityReferenceInGroupJs
 
   public val shareOptions: DocumentShareOptionsJs
 }
 
-public fun EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions_toJs(ktMap: Map<EntityReferenceInGroup, DocumentShareOptions>): Array<EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions> = ktMap.map { entry ->
+public
+    fun EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions_toJs(ktMap: Map<EntityReferenceInGroup, DocumentShareOptions>):
+    Array<EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions> =
+    ktMap.map { entry ->
   val delegateKt = entry.key
   val delegate: EntityReferenceInGroupJs = entityReferenceInGroup_toJs(delegateKt)
   val shareOptionsKt = entry.value
@@ -26,7 +30,9 @@ public fun EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareO
   js("{delegate: delegate, shareOptions: shareOptions}")
 }.toTypedArray()
 
-public fun EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions_fromJs(jsArray: Array<EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions>): Map<EntityReferenceInGroup, DocumentShareOptions> = CheckedConverters.objectArrayToMap(
+public
+    fun EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions_fromJs(jsArray: Array<EntityReferenceInGroupToDocumentShareOptionsMapObject_delegate_shareOptions>):
+    Map<EntityReferenceInGroup, DocumentShareOptions> = CheckedConverters.objectArrayToMap(
   jsArray,
   { entry ->
     val key = entry.delegate

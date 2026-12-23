@@ -30,9 +30,11 @@ public external interface HealthElementFlavouredApiJs<E : HealthElementJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun filterHealthElementsBy(filter: FilterOptionsJs<HealthElementJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterHealthElementsBy(filter: FilterOptionsJs<HealthElementJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterHealthElementsBySorted(filter: SortableFilterOptionsJs<HealthElementJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterHealthElementsBySorted(filter: SortableFilterOptionsJs<HealthElementJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createHealthElement(entity: E, options: dynamic): Promise<E>
 
@@ -44,11 +46,13 @@ public external interface HealthElementFlavouredApiJs<E : HealthElementJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<E>>
 
 	public fun undeleteHealthElement(healthElement: HealthElementJs, options: dynamic): Promise<E>
 
-	public fun undeleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun modifyHealthElement(entity: E, options: dynamic): Promise<E>
 

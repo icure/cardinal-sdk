@@ -29,13 +29,16 @@ public external interface MaintenanceTaskFlavouredApiJs<E : MaintenanceTaskJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun filterMaintenanceTasksBy(filter: FilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterMaintenanceTasksBy(filter: FilterOptionsJs<MaintenanceTaskJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterMaintenanceTasksBySorted(filter: SortableFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterMaintenanceTasksBySorted(filter: SortableFilterOptionsJs<MaintenanceTaskJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createMaintenanceTask(entity: E, options: dynamic): Promise<E>
 
-	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<MaintenanceTaskJs>
+	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic):
+			Promise<MaintenanceTaskJs>
 
 	public fun undeleteMaintenanceTaskById(
 		id: String,

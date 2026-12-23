@@ -46,7 +46,8 @@ internal class DataOwnerApiImplJs(
 		result
 	}
 
-	override fun getCurrentDataOwnerReference(): Promise<EntityReferenceInGroupJs> = GlobalScope.promise {
+	override fun getCurrentDataOwnerReference(): Promise<EntityReferenceInGroupJs> =
+			GlobalScope.promise {
 		val result = dataOwnerApi.getCurrentDataOwnerReference(
 		)
 		entityReferenceInGroup_toJs(result)
@@ -63,7 +64,8 @@ internal class DataOwnerApiImplJs(
 		)
 	}
 
-	override fun getCurrentDataOwnerHierarchyIdsReference(): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
+	override fun getCurrentDataOwnerHierarchyIdsReference(): Promise<Array<EntityReferenceInGroupJs>> =
+			GlobalScope.promise {
 		val result = dataOwnerApi.getCurrentDataOwnerHierarchyIdsReference(
 		)
 		listToArray(
@@ -82,7 +84,8 @@ internal class DataOwnerApiImplJs(
 		dataOwnerWithType_toJs(result)
 	}
 
-	override fun getCryptoActorStub(ownerId: String): Promise<CryptoActorStubWithTypeJs> = GlobalScope.promise {
+	override fun getCryptoActorStub(ownerId: String): Promise<CryptoActorStubWithTypeJs> =
+			GlobalScope.promise {
 		val ownerIdConverted: String = ownerId
 		val result = dataOwnerApi.getCryptoActorStub(
 			ownerIdConverted,
@@ -90,15 +93,18 @@ internal class DataOwnerApiImplJs(
 		cryptoActorStubWithType_toJs(result)
 	}
 
-	override fun getCryptoActorStubInGroup(entityReferenceInGroup: EntityReferenceInGroupJs): Promise<CryptoActorStubWithTypeJs> = GlobalScope.promise {
-		val entityReferenceInGroupConverted: EntityReferenceInGroup = entityReferenceInGroup_fromJs(entityReferenceInGroup)
+	override fun getCryptoActorStubInGroup(entityReferenceInGroup: EntityReferenceInGroupJs):
+			Promise<CryptoActorStubWithTypeJs> = GlobalScope.promise {
+		val entityReferenceInGroupConverted: EntityReferenceInGroup =
+				entityReferenceInGroup_fromJs(entityReferenceInGroup)
 		val result = dataOwnerApi.getCryptoActorStubInGroup(
 			entityReferenceInGroupConverted,
 		)
 		cryptoActorStubWithType_toJs(result)
 	}
 
-	override fun getCurrentDataOwnerHierarchyIdsFrom(parentId: String): Promise<Array<String>> = GlobalScope.promise {
+	override fun getCurrentDataOwnerHierarchyIdsFrom(parentId: String): Promise<Array<String>> =
+			GlobalScope.promise {
 		val parentIdConverted: String = parentId
 		val result = dataOwnerApi.getCurrentDataOwnerHierarchyIdsFrom(
 			parentIdConverted,
@@ -111,7 +117,8 @@ internal class DataOwnerApiImplJs(
 		)
 	}
 
-	override fun getCurrentDataOwnerHierarchy(): Promise<Array<DataOwnerWithTypeJs>> = GlobalScope.promise {
+	override fun getCurrentDataOwnerHierarchy(): Promise<Array<DataOwnerWithTypeJs>> =
+			GlobalScope.promise {
 		val result = dataOwnerApi.getCurrentDataOwnerHierarchy(
 		)
 		listToArray(
@@ -122,8 +129,10 @@ internal class DataOwnerApiImplJs(
 		)
 	}
 
-	override fun modifyDataOwnerStub(cryptoActorStubWithTypeDto: CryptoActorStubWithTypeJs): Promise<CryptoActorStubWithTypeJs> = GlobalScope.promise {
-		val cryptoActorStubWithTypeDtoConverted: CryptoActorStubWithType = cryptoActorStubWithType_fromJs(cryptoActorStubWithTypeDto)
+	override fun modifyDataOwnerStub(cryptoActorStubWithTypeDto: CryptoActorStubWithTypeJs):
+			Promise<CryptoActorStubWithTypeJs> = GlobalScope.promise {
+		val cryptoActorStubWithTypeDtoConverted: CryptoActorStubWithType =
+				cryptoActorStubWithType_fromJs(cryptoActorStubWithTypeDto)
 		val result = dataOwnerApi.modifyDataOwnerStub(
 			cryptoActorStubWithTypeDtoConverted,
 		)
