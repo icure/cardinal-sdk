@@ -31,13 +31,17 @@ public external interface ContactFlavouredApiJs<E : ContactJs, S : ServiceJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun filterContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<S>>
+	public fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>):
+			Promise<PaginatedListIteratorJs<S>>
 
-	public fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<S>>
+	public fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
+			Promise<PaginatedListIteratorJs<S>>
 
 	public fun createContact(entity: E, options: dynamic): Promise<E>
 
@@ -49,7 +53,8 @@ public external interface ContactFlavouredApiJs<E : ContactJs, S : ServiceJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun undeleteContact(contact: ContactJs, options: dynamic): Promise<E>
 

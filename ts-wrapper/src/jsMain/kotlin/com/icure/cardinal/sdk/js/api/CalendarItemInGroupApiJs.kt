@@ -53,19 +53,26 @@ public external interface CalendarItemInGroupApiJs {
 
 	public fun hasWriteAccess(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<Boolean>
 
-	public fun decryptPatientIdOf(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<Array<EntityReferenceInGroupJs>>
+	public fun decryptPatientIdOf(calendarItem: GroupScopedJs<CalendarItemJs>):
+			Promise<Array<EntityReferenceInGroupJs>>
 
-	public fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<CalendarItemJs>, delegates: Array<EntityReferenceInGroupJs>): Promise<Unit>
+	public fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<CalendarItemJs>,
+			delegates: Array<EntityReferenceInGroupJs>): Promise<Unit>
 
-	public fun decrypt(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun decrypt(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>):
+			Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun tryDecrypt(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>): Promise<Array<GroupScopedJs<CalendarItemJs>>>
+	public fun tryDecrypt(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>):
+			Promise<Array<GroupScopedJs<CalendarItemJs>>>
 
-	public fun encryptOrValidate(calendarItems: Array<GroupScopedJs<CalendarItemJs>>): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>>
+	public fun encryptOrValidate(calendarItems: Array<GroupScopedJs<CalendarItemJs>>):
+			Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>>
 
-	public fun matchCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>): Promise<Array<String>>
+	public fun matchCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>):
+			Promise<Array<String>>
 
-	public fun matchCalendarItemsBySorted(groupId: String, filter: SortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>>
+	public fun matchCalendarItemsBySorted(groupId: String,
+			filter: SortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>>
 
 	public fun getCalendarItemsOccupancyByPeriodForSelf(
 		groupId: String,
@@ -90,23 +97,31 @@ public external interface CalendarItemInGroupApiJs {
 		extensionInDays: Double?,
 	): Promise<Array<CalendarItemOccupancyJs>>
 
-	public fun deleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun purgeCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
+	public fun purgeCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
+			Promise<Unit>
 
-	public fun purgeCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun purgeCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic):
+			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<Unit>
 
-	public fun purgeCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun purgeCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>):
+			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun getDataOwnersWithAccessTo(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<EntityAccessInformationJs>
+	public fun getDataOwnersWithAccessTo(calendarItem: GroupScopedJs<CalendarItemJs>):
+			Promise<EntityAccessInformationJs>
 
 	public fun shareWith(
 		`delegate`: EntityReferenceInGroupJs,
@@ -127,27 +142,40 @@ public external interface CalendarItemInGroupApiJs {
 		options: dynamic,
 	): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
-	public fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun filterCalendarItemsBy(groupId: String, filter: FilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun filterCalendarItemsBySorted(groupId: String, filter: SortableFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun filterCalendarItemsBySorted(groupId: String,
+			filter: SortableFilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun createCalendarItem(entity: GroupScopedJs<DecryptedCalendarItemJs>, options: dynamic): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+	public fun createCalendarItem(entity: GroupScopedJs<DecryptedCalendarItemJs>, options: dynamic):
+			Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
-	public fun createCalendarItems(entities: Array<GroupScopedJs<DecryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun createCalendarItems(entities: Array<GroupScopedJs<DecryptedCalendarItemJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun undeleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+	public fun undeleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
-	public fun undeleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun undeleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun undeleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+	public fun undeleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic):
+			Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
-	public fun undeleteCalendarItems(calendarItems: Array<GroupScopedJs<DecryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun undeleteCalendarItems(calendarItems: Array<GroupScopedJs<DecryptedCalendarItemJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun modifyCalendarItem(entity: GroupScopedJs<DecryptedCalendarItemJs>, options: dynamic): Promise<GroupScopedJs<DecryptedCalendarItemJs>>
+	public fun modifyCalendarItem(entity: GroupScopedJs<DecryptedCalendarItemJs>, options: dynamic):
+			Promise<GroupScopedJs<DecryptedCalendarItemJs>>
 
-	public fun modifyCalendarItems(entities: Array<GroupScopedJs<DecryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun modifyCalendarItems(entities: Array<GroupScopedJs<DecryptedCalendarItemJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 
-	public fun getCalendarItem(groupId: String, entityId: String): Promise<GroupScopedJs<DecryptedCalendarItemJs>?>
+	public fun getCalendarItem(groupId: String, entityId: String):
+			Promise<GroupScopedJs<DecryptedCalendarItemJs>?>
 
-	public fun getCalendarItems(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
+	public fun getCalendarItems(groupId: String, entityIds: Array<String>):
+			Promise<Array<GroupScopedJs<DecryptedCalendarItemJs>>>
 }

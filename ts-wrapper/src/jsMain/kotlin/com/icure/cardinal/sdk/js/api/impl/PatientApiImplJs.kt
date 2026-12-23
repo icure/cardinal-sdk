@@ -95,8 +95,8 @@ import kotlinx.coroutines.promise
 internal class PatientApiImplJs(
 	private val patientApi: PatientApi,
 ) : PatientApiJs {
-	override val encrypted: PatientFlavouredApiJs<EncryptedPatientJs> =
-			object : PatientFlavouredApiJs<EncryptedPatientJs> {
+	override val encrypted: PatientFlavouredApiJs<EncryptedPatientJs> = object :
+			PatientFlavouredApiJs<EncryptedPatientJs> {
 		override fun shareWith(
 			delegateId: String,
 			patient: EncryptedPatientJs,
@@ -115,7 +115,8 @@ internal class PatientApiImplJs(
 						patientShareOptions_fromJs(nonNull1)
 					}
 				}
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -152,7 +153,8 @@ internal class PatientApiImplJs(
 						patientShareOptions_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -170,7 +172,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun initializeConfidentialSecretId(patient: EncryptedPatientJs): Promise<EncryptedPatientJs> = GlobalScope.promise {
+		override fun initializeConfidentialSecretId(patient: EncryptedPatientJs):
+				Promise<EncryptedPatientJs> = GlobalScope.promise {
 			val patientConverted: EncryptedPatient = patient_fromJs(patient)
 			val result = patientApi.encrypted.initializeConfidentialSecretId(
 				patientConverted,
@@ -178,7 +181,8 @@ internal class PatientApiImplJs(
 			patient_toJs(result)
 		}
 
-		override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<EncryptedPatientJs>> = GlobalScope.promise {
+		override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<EncryptedPatientJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 			val result = patientApi.encrypted.filterPatientsBy(
 				filterConverted,
@@ -191,7 +195,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<EncryptedPatientJs>> = GlobalScope.promise {
+		override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<EncryptedPatientJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 			val result = patientApi.encrypted.filterPatientsBySorted(
 				filterConverted,
@@ -204,11 +209,13 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun createPatient(patient: EncryptedPatientJs, options: dynamic): Promise<EncryptedPatientJs> {
+		override fun createPatient(patient: EncryptedPatientJs, options: dynamic):
+				Promise<EncryptedPatientJs> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: EncryptedPatient = patient_fromJs(patient)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -225,7 +232,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun createPatients(patients: Array<EncryptedPatientJs>, options: dynamic): Promise<Array<EncryptedPatientJs>> {
+		override fun createPatients(patients: Array<EncryptedPatientJs>, options: dynamic):
+				Promise<Array<EncryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<EncryptedPatient> = arrayToList(
@@ -235,7 +243,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -261,7 +270,8 @@ internal class PatientApiImplJs(
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: Patient = patient_fromJs(patient)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -278,7 +288,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<EncryptedPatientJs>> {
+		override fun undeletePatients(patients: Array<PatientJs>, options: dynamic):
+				Promise<Array<EncryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<Patient> = arrayToList(
@@ -288,7 +299,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -310,11 +322,13 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun modifyPatient(entity: EncryptedPatientJs, options: dynamic): Promise<EncryptedPatientJs> {
+		override fun modifyPatient(entity: EncryptedPatientJs, options: dynamic):
+				Promise<EncryptedPatientJs> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityConverted: EncryptedPatient = patient_fromJs(entity)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -340,7 +354,8 @@ internal class PatientApiImplJs(
 			return GlobalScope.promise {
 				val idConverted: String = id
 				val revConverted: String = rev
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -358,7 +373,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedPatientJs>> {
+		override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic):
+				Promise<Array<EncryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val idsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -368,7 +384,8 @@ internal class PatientApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -402,7 +419,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?): Promise<EncryptedPatientJs> = GlobalScope.promise {
+		override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?):
+				Promise<EncryptedPatientJs> = GlobalScope.promise {
 			val patientIdConverted: String = patientId
 			val maxMergeDepthConverted: Int? = numberToInt(maxMergeDepth, "maxMergeDepth")
 			val result = patientApi.encrypted.getPatientResolvingMerges(
@@ -412,7 +430,8 @@ internal class PatientApiImplJs(
 			patient_toJs(result)
 		}
 
-		override fun getPatients(patientIds: Array<String>): Promise<Array<EncryptedPatientJs>> = GlobalScope.promise {
+		override fun getPatients(patientIds: Array<String>): Promise<Array<EncryptedPatientJs>> =
+				GlobalScope.promise {
 			val patientIdsConverted: List<String> = arrayToList(
 				patientIds,
 				"patientIds",
@@ -431,7 +450,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun modifyPatients(patients: Array<EncryptedPatientJs>, options: dynamic): Promise<Array<EncryptedPatientJs>> {
+		override fun modifyPatients(patients: Array<EncryptedPatientJs>, options: dynamic):
+				Promise<Array<EncryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<EncryptedPatient> = arrayToList(
@@ -441,7 +461,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -463,7 +484,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun mergePatients(from: PatientJs, mergedInto: EncryptedPatientJs): Promise<EncryptedPatientJs> = GlobalScope.promise {
+		override fun mergePatients(from: PatientJs, mergedInto: EncryptedPatientJs):
+				Promise<EncryptedPatientJs> = GlobalScope.promise {
 			val fromConverted: Patient = patient_fromJs(from)
 			val mergedIntoConverted: EncryptedPatient = patient_fromJs(mergedInto)
 			val result = patientApi.encrypted.mergePatients(
@@ -474,8 +496,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override val tryAndRecover: PatientFlavouredApiJs<PatientJs> =
-			object : PatientFlavouredApiJs<PatientJs> {
+	override val tryAndRecover: PatientFlavouredApiJs<PatientJs> = object :
+			PatientFlavouredApiJs<PatientJs> {
 		override fun shareWith(
 			delegateId: String,
 			patient: PatientJs,
@@ -494,7 +516,8 @@ internal class PatientApiImplJs(
 						patientShareOptions_fromJs(nonNull1)
 					}
 				}
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -531,7 +554,8 @@ internal class PatientApiImplJs(
 						patientShareOptions_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -549,7 +573,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun initializeConfidentialSecretId(patient: PatientJs): Promise<PatientJs> = GlobalScope.promise {
+		override fun initializeConfidentialSecretId(patient: PatientJs): Promise<PatientJs> =
+				GlobalScope.promise {
 			val patientConverted: Patient = patient_fromJs(patient)
 			val result = patientApi.tryAndRecover.initializeConfidentialSecretId(
 				patientConverted,
@@ -557,7 +582,8 @@ internal class PatientApiImplJs(
 			patient_toJs(result)
 		}
 
-		override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<PatientJs>> = GlobalScope.promise {
+		override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<PatientJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 			val result = patientApi.tryAndRecover.filterPatientsBy(
 				filterConverted,
@@ -570,7 +596,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<PatientJs>> = GlobalScope.promise {
+		override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<PatientJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 			val result = patientApi.tryAndRecover.filterPatientsBySorted(
 				filterConverted,
@@ -587,7 +614,8 @@ internal class PatientApiImplJs(
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: Patient = patient_fromJs(patient)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -604,7 +632,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun createPatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<PatientJs>> {
+		override fun createPatients(patients: Array<PatientJs>, options: dynamic):
+				Promise<Array<PatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<Patient> = arrayToList(
@@ -614,7 +643,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -640,7 +670,8 @@ internal class PatientApiImplJs(
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: Patient = patient_fromJs(patient)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -657,7 +688,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<PatientJs>> {
+		override fun undeletePatients(patients: Array<PatientJs>, options: dynamic):
+				Promise<Array<PatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<Patient> = arrayToList(
@@ -667,7 +699,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -693,7 +726,8 @@ internal class PatientApiImplJs(
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityConverted: Patient = patient_fromJs(entity)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -719,7 +753,8 @@ internal class PatientApiImplJs(
 			return GlobalScope.promise {
 				val idConverted: String = id
 				val revConverted: String = rev
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -737,7 +772,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<PatientJs>> {
+		override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic):
+				Promise<Array<PatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val idsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -747,7 +783,8 @@ internal class PatientApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -781,7 +818,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?): Promise<PatientJs> = GlobalScope.promise {
+		override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?):
+				Promise<PatientJs> = GlobalScope.promise {
 			val patientIdConverted: String = patientId
 			val maxMergeDepthConverted: Int? = numberToInt(maxMergeDepth, "maxMergeDepth")
 			val result = patientApi.tryAndRecover.getPatientResolvingMerges(
@@ -791,7 +829,8 @@ internal class PatientApiImplJs(
 			patient_toJs(result)
 		}
 
-		override fun getPatients(patientIds: Array<String>): Promise<Array<PatientJs>> = GlobalScope.promise {
+		override fun getPatients(patientIds: Array<String>): Promise<Array<PatientJs>> =
+				GlobalScope.promise {
 			val patientIdsConverted: List<String> = arrayToList(
 				patientIds,
 				"patientIds",
@@ -810,7 +849,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun modifyPatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<PatientJs>> {
+		override fun modifyPatients(patients: Array<PatientJs>, options: dynamic):
+				Promise<Array<PatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<Patient> = arrayToList(
@@ -820,7 +860,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -842,7 +883,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun mergePatients(from: PatientJs, mergedInto: PatientJs): Promise<PatientJs> = GlobalScope.promise {
+		override fun mergePatients(from: PatientJs, mergedInto: PatientJs): Promise<PatientJs> =
+				GlobalScope.promise {
 			val fromConverted: Patient = patient_fromJs(from)
 			val mergedIntoConverted: Patient = patient_fromJs(mergedInto)
 			val result = patientApi.tryAndRecover.mergePatients(
@@ -854,8 +896,8 @@ internal class PatientApiImplJs(
 	}
 
 	override val inGroup: PatientInGroupApiJs = object : PatientInGroupApiJs {
-		override val encrypted: PatientFlavouredInGroupApiJs<EncryptedPatientJs> =
-				object : PatientFlavouredInGroupApiJs<EncryptedPatientJs> {
+		override val encrypted: PatientFlavouredInGroupApiJs<EncryptedPatientJs> = object :
+				PatientFlavouredInGroupApiJs<EncryptedPatientJs> {
 			override fun shareWith(
 				`delegate`: EntityReferenceInGroupJs,
 				patient: GroupScopedJs<EncryptedPatientJs>,
@@ -879,7 +921,8 @@ internal class PatientApiImplJs(
 							patientShareOptions_fromJs(nonNull1)
 						}
 					}
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -916,8 +959,10 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> = EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> =
+							EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -940,7 +985,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun initializeConfidentialSecretId(patient: GroupScopedJs<EncryptedPatientJs>): Promise<GroupScopedJs<EncryptedPatientJs>> = GlobalScope.promise {
+			override fun initializeConfidentialSecretId(patient: GroupScopedJs<EncryptedPatientJs>):
+					Promise<GroupScopedJs<EncryptedPatientJs>> = GlobalScope.promise {
 				val patientConverted: GroupScoped<EncryptedPatient> = groupScoped_fromJs(
 					patient,
 					{ x1: EncryptedPatientJs ->
@@ -958,7 +1004,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
+			override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>):
+					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 				val result = patientApi.inGroup.encrypted.filterPatientsBy(
@@ -978,7 +1025,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
+			override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
+					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 				val result = patientApi.inGroup.encrypted.filterPatientsBySorted(
@@ -998,7 +1046,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun createPatient(patient: GroupScopedJs<EncryptedPatientJs>, options: dynamic): Promise<GroupScopedJs<EncryptedPatientJs>> {
+			override fun createPatient(patient: GroupScopedJs<EncryptedPatientJs>, options: dynamic):
+					Promise<GroupScopedJs<EncryptedPatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientConverted: GroupScoped<EncryptedPatient> = groupScoped_fromJs(
@@ -1007,7 +1056,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1029,7 +1079,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun createPatients(patients: Array<GroupScopedJs<EncryptedPatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
+			override fun createPatients(patients: Array<GroupScopedJs<EncryptedPatientJs>>,
+					options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<EncryptedPatient>> = arrayToList(
@@ -1044,7 +1095,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1071,7 +1123,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<EncryptedPatientJs>> {
+			override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
+					Promise<GroupScopedJs<EncryptedPatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -1080,7 +1133,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1102,7 +1156,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
+			override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+					Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -1117,7 +1172,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1144,7 +1200,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun modifyPatient(entity: GroupScopedJs<EncryptedPatientJs>, options: dynamic): Promise<GroupScopedJs<EncryptedPatientJs>> {
+			override fun modifyPatient(entity: GroupScopedJs<EncryptedPatientJs>, options: dynamic):
+					Promise<GroupScopedJs<EncryptedPatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val entityConverted: GroupScoped<EncryptedPatient> = groupScoped_fromJs(
@@ -1153,7 +1210,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1175,7 +1233,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<EncryptedPatientJs>> {
+			override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>,
+					options: dynamic): Promise<GroupScopedJs<EncryptedPatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -1184,7 +1243,8 @@ internal class PatientApiImplJs(
 							storedDocumentIdentifier_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1206,7 +1266,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
+			override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+					options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -1221,7 +1282,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1248,7 +1310,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun getPatient(groupId: String, entityId: String): Promise<GroupScopedJs<EncryptedPatientJs>?> = GlobalScope.promise {
+			override fun getPatient(groupId: String, entityId: String):
+					Promise<GroupScopedJs<EncryptedPatientJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = patientApi.inGroup.encrypted.getPatient(
@@ -1288,7 +1351,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun getPatients(groupId: String, patientIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
+			override fun getPatients(groupId: String, patientIds: Array<String>):
+					Promise<Array<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val patientIdsConverted: List<String> = arrayToList(
 					patientIds,
@@ -1314,7 +1378,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun modifyPatients(patients: Array<GroupScopedJs<EncryptedPatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
+			override fun modifyPatients(patients: Array<GroupScopedJs<EncryptedPatientJs>>,
+					options: dynamic): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<EncryptedPatient>> = arrayToList(
@@ -1329,7 +1394,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1357,8 +1423,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override val tryAndRecover: PatientFlavouredInGroupApiJs<PatientJs> =
-				object : PatientFlavouredInGroupApiJs<PatientJs> {
+		override val tryAndRecover: PatientFlavouredInGroupApiJs<PatientJs> = object :
+				PatientFlavouredInGroupApiJs<PatientJs> {
 			override fun shareWith(
 				`delegate`: EntityReferenceInGroupJs,
 				patient: GroupScopedJs<PatientJs>,
@@ -1382,7 +1448,8 @@ internal class PatientApiImplJs(
 							patientShareOptions_fromJs(nonNull1)
 						}
 					}
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1419,8 +1486,10 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> = EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> =
+							EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1443,7 +1512,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun initializeConfidentialSecretId(patient: GroupScopedJs<PatientJs>): Promise<GroupScopedJs<PatientJs>> = GlobalScope.promise {
+			override fun initializeConfidentialSecretId(patient: GroupScopedJs<PatientJs>):
+					Promise<GroupScopedJs<PatientJs>> = GlobalScope.promise {
 				val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
 					patient,
 					{ x1: PatientJs ->
@@ -1461,7 +1531,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
+			override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>):
+					Promise<PaginatedListIteratorJs<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 				val result = patientApi.inGroup.tryAndRecover.filterPatientsBy(
@@ -1481,7 +1552,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
+			override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
+					Promise<PaginatedListIteratorJs<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 				val result = patientApi.inGroup.tryAndRecover.filterPatientsBySorted(
@@ -1501,7 +1573,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun createPatient(patient: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<PatientJs>> {
+			override fun createPatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
+					Promise<GroupScopedJs<PatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -1510,7 +1583,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1532,7 +1606,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun createPatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<PatientJs>>> {
+			override fun createPatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+					Promise<Array<GroupScopedJs<PatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -1547,7 +1622,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1574,7 +1650,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<PatientJs>> {
+			override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
+					Promise<GroupScopedJs<PatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -1583,7 +1660,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1605,7 +1683,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<PatientJs>>> {
+			override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+					Promise<Array<GroupScopedJs<PatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -1620,7 +1699,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1647,7 +1727,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun modifyPatient(entity: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<PatientJs>> {
+			override fun modifyPatient(entity: GroupScopedJs<PatientJs>, options: dynamic):
+					Promise<GroupScopedJs<PatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val entityConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -1656,7 +1737,8 @@ internal class PatientApiImplJs(
 							patient_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1678,7 +1760,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<PatientJs>> {
+			override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>,
+					options: dynamic): Promise<GroupScopedJs<PatientJs>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -1687,7 +1770,8 @@ internal class PatientApiImplJs(
 							storedDocumentIdentifier_fromJs(x1)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1709,7 +1793,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<PatientJs>>> {
+			override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+					options: dynamic): Promise<Array<GroupScopedJs<PatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -1724,7 +1809,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1751,7 +1837,8 @@ internal class PatientApiImplJs(
 				}
 			}
 
-			override fun getPatient(groupId: String, entityId: String): Promise<GroupScopedJs<PatientJs>?> = GlobalScope.promise {
+			override fun getPatient(groupId: String, entityId: String): Promise<GroupScopedJs<PatientJs>?> =
+					GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = patientApi.inGroup.tryAndRecover.getPatient(
@@ -1791,7 +1878,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun getPatients(groupId: String, patientIds: Array<String>): Promise<Array<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
+			override fun getPatients(groupId: String, patientIds: Array<String>):
+					Promise<Array<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val patientIdsConverted: List<String> = arrayToList(
 					patientIds,
@@ -1817,7 +1905,8 @@ internal class PatientApiImplJs(
 				)
 			}
 
-			override fun modifyPatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<PatientJs>>> {
+			override fun modifyPatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+					Promise<Array<GroupScopedJs<PatientJs>>> {
 				val _options = options ?: js("{}")
 				return GlobalScope.promise {
 					val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -1832,7 +1921,8 @@ internal class PatientApiImplJs(
 							)
 						},
 					)
-					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+							convertingOptionOrDefaultNullable(
 						_options,
 						"notificationMode",
 						null
@@ -1860,7 +1950,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun decrypt(patients: Array<GroupScopedJs<EncryptedPatientJs>>): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
+		override fun decrypt(patients: Array<GroupScopedJs<EncryptedPatientJs>>):
+				Promise<Array<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
 			val patientsConverted: List<GroupScoped<EncryptedPatient>> = arrayToList(
 				patients,
 				"patients",
@@ -1889,7 +1980,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun tryDecrypt(patients: Array<GroupScopedJs<EncryptedPatientJs>>): Promise<Array<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
+		override fun tryDecrypt(patients: Array<GroupScopedJs<EncryptedPatientJs>>):
+				Promise<Array<GroupScopedJs<PatientJs>>> = GlobalScope.promise {
 			val patientsConverted: List<GroupScoped<EncryptedPatient>> = arrayToList(
 				patients,
 				"patients",
@@ -1918,7 +2010,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun encryptOrValidate(patients: Array<GroupScopedJs<PatientJs>>): Promise<Array<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
+		override fun encryptOrValidate(patients: Array<GroupScopedJs<PatientJs>>):
+				Promise<Array<GroupScopedJs<EncryptedPatientJs>>> = GlobalScope.promise {
 			val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
 				patients,
 				"patients",
@@ -1947,7 +2040,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun getSecretIdsOf(patient: GroupScopedJs<PatientJs>): Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
+		override fun getSecretIdsOf(patient: GroupScopedJs<PatientJs>):
+				Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
 			val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
 				patient,
 				{ x1: PatientJs ->
@@ -1973,7 +2067,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun getEncryptionKeysOf(patient: GroupScopedJs<PatientJs>): Promise<Array<String>> = GlobalScope.promise {
+		override fun getEncryptionKeysOf(patient: GroupScopedJs<PatientJs>): Promise<Array<String>> =
+				GlobalScope.promise {
 			val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
 				patient,
 				{ x1: PatientJs ->
@@ -2011,14 +2106,16 @@ internal class PatientApiImplJs(
 						user_fromJs(nonNull1)
 					}
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> = convertingOptionOrDefaultNonNull(
+				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> =
+						convertingOptionOrDefaultNonNull(
 					_options,
 					"delegates",
 					emptyMap()
 				) { delegates: Array<EntityReferenceInGroupToAccessLevelMapObject_delegate_accessLevel> ->
 					EntityReferenceInGroupToAccessLevelMapObject_delegate_accessLevel_fromJs(delegates)
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -2055,7 +2152,8 @@ internal class PatientApiImplJs(
 				val baseConverted: DecryptedPatient? = base?.let { nonNull1 ->
 					patient_fromJs(nonNull1)
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, PatientDelegateOptions> = EntityReferenceInGroupToPatientDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
+				val delegatesConverted: Map<EntityReferenceInGroup, PatientDelegateOptions> =
+						EntityReferenceInGroupToPatientDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
 				val userConverted: User? = convertingOptionOrDefaultNullable(
 					_options,
 					"user",
@@ -2065,7 +2163,8 @@ internal class PatientApiImplJs(
 						user_fromJs(nonNull1)
 					}
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -2090,7 +2189,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun hasWriteAccess(patient: GroupScopedJs<DecryptedPatientJs>): Promise<Boolean> = GlobalScope.promise {
+		override fun hasWriteAccess(patient: GroupScopedJs<DecryptedPatientJs>): Promise<Boolean> =
+				GlobalScope.promise {
 			val patientConverted: GroupScoped<DecryptedPatient> = groupScoped_fromJs(
 				patient,
 				{ x1: DecryptedPatientJs ->
@@ -2103,7 +2203,8 @@ internal class PatientApiImplJs(
 			result
 		}
 
-		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<DecryptedPatientJs>, delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
+		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<DecryptedPatientJs>,
+				delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
 			val entityConverted: GroupScoped<DecryptedPatient> = groupScoped_fromJs(
 				entity,
 				{ x1: DecryptedPatientJs ->
@@ -2124,7 +2225,8 @@ internal class PatientApiImplJs(
 
 		}
 
-		override fun matchPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>): Promise<Array<String>> = GlobalScope.promise {
+		override fun matchPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>):
+				Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 			val result = patientApi.inGroup.matchPatientsBy(
@@ -2139,7 +2241,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun matchPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>): Promise<Array<String>> = GlobalScope.promise {
+		override fun matchPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
+				Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 			val result = patientApi.inGroup.matchPatientsBySorted(
@@ -2154,7 +2257,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun deletePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+		override fun deletePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -2163,7 +2267,8 @@ internal class PatientApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2185,7 +2290,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun deletePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+		override fun deletePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -2200,7 +2306,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2227,7 +2334,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun purgePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit> = GlobalScope.promise {
+		override fun purgePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
+				= GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
 				{ x1: StoredDocumentIdentifierJs ->
@@ -2240,7 +2348,8 @@ internal class PatientApiImplJs(
 
 		}
 
-		override fun purgePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -2269,7 +2378,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun deletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+		override fun deletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
+				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -2278,7 +2388,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2300,7 +2411,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun deletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+		override fun deletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -2315,7 +2427,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2342,7 +2455,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun purgePatient(patient: GroupScopedJs<PatientJs>): Promise<Unit> = GlobalScope.promise {
+		override fun purgePatient(patient: GroupScopedJs<PatientJs>): Promise<Unit> =
+				GlobalScope.promise {
 			val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
 				patient,
 				{ x1: PatientJs ->
@@ -2355,7 +2469,8 @@ internal class PatientApiImplJs(
 
 		}
 
-		override fun getDataOwnersWithAccessTo(patient: GroupScopedJs<PatientJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessTo(patient: GroupScopedJs<PatientJs>):
+				Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
 				patient,
 				{ x1: PatientJs ->
@@ -2391,7 +2506,8 @@ internal class PatientApiImplJs(
 						patientShareOptions_fromJs(nonNull1)
 					}
 				}
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2428,8 +2544,10 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> = EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val delegatesConverted: Map<EntityReferenceInGroup, PatientShareOptions> =
+						EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2452,7 +2570,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun initializeConfidentialSecretId(patient: GroupScopedJs<DecryptedPatientJs>): Promise<GroupScopedJs<DecryptedPatientJs>> = GlobalScope.promise {
+		override fun initializeConfidentialSecretId(patient: GroupScopedJs<DecryptedPatientJs>):
+				Promise<GroupScopedJs<DecryptedPatientJs>> = GlobalScope.promise {
 			val patientConverted: GroupScoped<DecryptedPatient> = groupScoped_fromJs(
 				patient,
 				{ x1: DecryptedPatientJs ->
@@ -2470,7 +2589,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
+		override fun filterPatientsBy(groupId: String, filter: FilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 			val result = patientApi.inGroup.filterPatientsBy(
@@ -2490,7 +2610,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
+		override fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
+				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 			val result = patientApi.inGroup.filterPatientsBySorted(
@@ -2510,7 +2631,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun createPatient(patient: GroupScopedJs<DecryptedPatientJs>, options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>> {
+		override fun createPatient(patient: GroupScopedJs<DecryptedPatientJs>, options: dynamic):
+				Promise<GroupScopedJs<DecryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: GroupScoped<DecryptedPatient> = groupScoped_fromJs(
@@ -2519,7 +2641,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2541,7 +2664,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun createPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
+		override fun createPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<GroupScoped<DecryptedPatient>> = arrayToList(
@@ -2556,7 +2680,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2583,7 +2708,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>> {
+		override fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
+				Promise<GroupScopedJs<DecryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientConverted: GroupScoped<Patient> = groupScoped_fromJs(
@@ -2592,7 +2718,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2614,7 +2741,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
+		override fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<GroupScoped<Patient>> = arrayToList(
@@ -2629,7 +2757,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2656,7 +2785,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun modifyPatient(entity: GroupScopedJs<DecryptedPatientJs>, options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>> {
+		override fun modifyPatient(entity: GroupScopedJs<DecryptedPatientJs>, options: dynamic):
+				Promise<GroupScopedJs<DecryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val entityConverted: GroupScoped<DecryptedPatient> = groupScoped_fromJs(
@@ -2665,7 +2795,8 @@ internal class PatientApiImplJs(
 						patient_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2687,7 +2818,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>> {
+		override fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
@@ -2696,7 +2828,8 @@ internal class PatientApiImplJs(
 						storedDocumentIdentifier_fromJs(x1)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2718,7 +2851,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
+		override fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
@@ -2733,7 +2867,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2760,7 +2895,8 @@ internal class PatientApiImplJs(
 			}
 		}
 
-		override fun getPatient(groupId: String, entityId: String): Promise<GroupScopedJs<DecryptedPatientJs>?> = GlobalScope.promise {
+		override fun getPatient(groupId: String, entityId: String):
+				Promise<GroupScopedJs<DecryptedPatientJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdConverted: String = entityId
 			val result = patientApi.inGroup.getPatient(
@@ -2800,7 +2936,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun getPatients(groupId: String, patientIds: Array<String>): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
+		override fun getPatients(groupId: String, patientIds: Array<String>):
+				Promise<Array<GroupScopedJs<DecryptedPatientJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val patientIdsConverted: List<String> = arrayToList(
 				patientIds,
@@ -2826,7 +2963,8 @@ internal class PatientApiImplJs(
 			)
 		}
 
-		override fun modifyPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
+		override fun modifyPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic):
+				Promise<Array<GroupScopedJs<DecryptedPatientJs>>> {
 			val _options = options ?: js("{}")
 			return GlobalScope.promise {
 				val patientsConverted: List<GroupScoped<DecryptedPatient>> = arrayToList(
@@ -2841,7 +2979,8 @@ internal class PatientApiImplJs(
 						)
 					},
 				)
-				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
 					_options,
 					"notificationMode",
 					null
@@ -2869,7 +3008,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun decrypt(patients: Array<EncryptedPatientJs>): Promise<Array<DecryptedPatientJs>> = GlobalScope.promise {
+	override fun decrypt(patients: Array<EncryptedPatientJs>): Promise<Array<DecryptedPatientJs>> =
+			GlobalScope.promise {
 		val patientsConverted: List<EncryptedPatient> = arrayToList(
 			patients,
 			"patients",
@@ -2888,7 +3028,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun tryDecrypt(patients: Array<EncryptedPatientJs>): Promise<Array<PatientJs>> = GlobalScope.promise {
+	override fun tryDecrypt(patients: Array<EncryptedPatientJs>): Promise<Array<PatientJs>> =
+			GlobalScope.promise {
 		val patientsConverted: List<EncryptedPatient> = arrayToList(
 			patients,
 			"patients",
@@ -2907,7 +3048,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun encryptOrValidate(patients: Array<PatientJs>): Promise<Array<EncryptedPatientJs>> = GlobalScope.promise {
+	override fun encryptOrValidate(patients: Array<PatientJs>): Promise<Array<EncryptedPatientJs>> =
+			GlobalScope.promise {
 		val patientsConverted: List<Patient> = arrayToList(
 			patients,
 			"patients",
@@ -2926,7 +3068,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun getSecretIdsOf(patient: PatientJs): Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
+	override fun getSecretIdsOf(patient: PatientJs):
+			Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
 		val patientConverted: Patient = patient_fromJs(patient)
 		val result = patientApi.getSecretIdsOf(
 			patientConverted,
@@ -2947,7 +3090,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun getEncryptionKeysOf(patient: PatientJs): Promise<Array<String>> = GlobalScope.promise {
+	override fun getEncryptionKeysOf(patient: PatientJs): Promise<Array<String>> =
+			GlobalScope.promise {
 		val patientConverted: Patient = patient_fromJs(patient)
 		val result = patientApi.getEncryptionKeysOf(
 			patientConverted,
@@ -2960,7 +3104,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun withEncryptionMetadata(base: DecryptedPatientJs?, options: dynamic): Promise<DecryptedPatientJs> {
+	override fun withEncryptionMetadata(base: DecryptedPatientJs?, options: dynamic):
+			Promise<DecryptedPatientJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val baseConverted: DecryptedPatient? = base?.let { nonNull1 ->
@@ -3062,7 +3207,8 @@ internal class PatientApiImplJs(
 		result
 	}
 
-	override fun createDelegationDeAnonymizationMetadata(entity: PatientJs, delegates: Array<String>): Promise<Unit> = GlobalScope.promise {
+	override fun createDelegationDeAnonymizationMetadata(entity: PatientJs, delegates: Array<String>):
+			Promise<Unit> = GlobalScope.promise {
 		val entityConverted: Patient = patient_fromJs(entity)
 		val delegatesConverted: Set<String> = arrayToSet(
 			delegates,
@@ -3078,9 +3224,12 @@ internal class PatientApiImplJs(
 
 	}
 
-	override fun shareAllDataOfPatient(patientId: String, delegatesWithShareType: Record<String, Array<String>>): Promise<ShareAllPatientDataOptionsJs_ResultJs> = GlobalScope.promise {
+	override fun shareAllDataOfPatient(patientId: String,
+			delegatesWithShareType: Record<String, Array<String>>):
+			Promise<ShareAllPatientDataOptionsJs_ResultJs> = GlobalScope.promise {
 		val patientIdConverted: String = patientId
-		val delegatesWithShareTypeConverted: Map<String, Set<ShareAllPatientDataOptions.Tag>> = objectToMap(
+		val delegatesWithShareTypeConverted: Map<String, Set<ShareAllPatientDataOptions.Tag>> =
+				objectToMap(
 			delegatesWithShareType,
 			"delegatesWithShareType",
 			{ x1: String ->
@@ -3103,7 +3252,8 @@ internal class PatientApiImplJs(
 		shareAllPatientDataOptions_Result_toJs(result)
 	}
 
-	override fun getConfidentialSecretIdsOf(patient: PatientJs): Promise<Array<String>> = GlobalScope.promise {
+	override fun getConfidentialSecretIdsOf(patient: PatientJs): Promise<Array<String>> =
+			GlobalScope.promise {
 		val patientConverted: Patient = patient_fromJs(patient)
 		val result = patientApi.getConfidentialSecretIdsOf(
 			patientConverted,
@@ -3116,7 +3266,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun forceInitializeExchangeDataToNewlyInvitedPatient(patientId: String): Promise<Boolean> = GlobalScope.promise {
+	override fun forceInitializeExchangeDataToNewlyInvitedPatient(patientId: String): Promise<Boolean>
+			= GlobalScope.promise {
 		val patientIdConverted: String = patientId
 		val result = patientApi.forceInitializeExchangeDataToNewlyInvitedPatient(
 			patientIdConverted,
@@ -3124,7 +3275,8 @@ internal class PatientApiImplJs(
 		result
 	}
 
-	override fun matchPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<Array<String>> = GlobalScope.promise {
+	override fun matchPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<Array<String>> =
+			GlobalScope.promise {
 		val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 		val result = patientApi.matchPatientsBy(
 			filterConverted,
@@ -3137,7 +3289,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun matchPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<Array<String>> = GlobalScope.promise {
+	override fun matchPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
+			Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 		val result = patientApi.matchPatientsBySorted(
 			filterConverted,
@@ -3150,7 +3303,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun ensureEncryptionMetadataForSelfIsInitialized(options: dynamic): Promise<EncryptedPatientJs> {
+	override fun ensureEncryptionMetadataForSelfIsInitialized(options: dynamic):
+			Promise<EncryptedPatientJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val sharingWithConverted: Map<String, AccessLevel> = convertingOptionOrDefaultNonNull(
@@ -3201,7 +3355,8 @@ internal class PatientApiImplJs(
 		return GlobalScope.promise {
 			val entityIdConverted: String = entityId
 			val revConverted: String = rev
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3219,7 +3374,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun deletePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+	override fun deletePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -3229,7 +3385,8 @@ internal class PatientApiImplJs(
 					storedDocumentIdentifier_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3261,7 +3418,8 @@ internal class PatientApiImplJs(
 
 	}
 
-	override fun purgePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -3280,11 +3438,13 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun deletePatient(patient: PatientJs, options: dynamic): Promise<StoredDocumentIdentifierJs> {
+	override fun deletePatient(patient: PatientJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientConverted: Patient = patient_fromJs(patient)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3301,7 +3461,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun deletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+	override fun deletePatients(patients: Array<PatientJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientsConverted: List<Patient> = arrayToList(
@@ -3311,7 +3472,8 @@ internal class PatientApiImplJs(
 					patient_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3341,7 +3503,8 @@ internal class PatientApiImplJs(
 
 	}
 
-	override fun purgePatients(patients: Array<PatientJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgePatients(patients: Array<PatientJs>): Promise<Array<StoredDocumentIdentifierJs>>
+			= GlobalScope.promise {
 		val patientsConverted: List<Patient> = arrayToList(
 			patients,
 			"patients",
@@ -3360,7 +3523,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun getDataOwnersWithAccessTo(patient: PatientJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
+	override fun getDataOwnersWithAccessTo(patient: PatientJs): Promise<EntityAccessInformationJs> =
+			GlobalScope.promise {
 		val patientConverted: Patient = patient_fromJs(patient)
 		val result = patientApi.getDataOwnersWithAccessTo(
 			patientConverted,
@@ -3386,7 +3550,8 @@ internal class PatientApiImplJs(
 					patientShareOptions_fromJs(nonNull1)
 				}
 			}
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3423,7 +3588,8 @@ internal class PatientApiImplJs(
 					patientShareOptions_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3441,7 +3607,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun initializeConfidentialSecretId(patient: DecryptedPatientJs): Promise<DecryptedPatientJs> = GlobalScope.promise {
+	override fun initializeConfidentialSecretId(patient: DecryptedPatientJs):
+			Promise<DecryptedPatientJs> = GlobalScope.promise {
 		val patientConverted: DecryptedPatient = patient_fromJs(patient)
 		val result = patientApi.initializeConfidentialSecretId(
 			patientConverted,
@@ -3449,7 +3616,8 @@ internal class PatientApiImplJs(
 		patient_toJs(result)
 	}
 
-	override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<DecryptedPatientJs>> = GlobalScope.promise {
+	override fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
+			Promise<PaginatedListIteratorJs<DecryptedPatientJs>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
 		val result = patientApi.filterPatientsBy(
 			filterConverted,
@@ -3462,7 +3630,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<DecryptedPatientJs>> = GlobalScope.promise {
+	override fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
+			Promise<PaginatedListIteratorJs<DecryptedPatientJs>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Patient> = sortableFilterOptions_fromJs(filter)
 		val result = patientApi.filterPatientsBySorted(
 			filterConverted,
@@ -3475,11 +3644,13 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun createPatient(patient: DecryptedPatientJs, options: dynamic): Promise<DecryptedPatientJs> {
+	override fun createPatient(patient: DecryptedPatientJs, options: dynamic):
+			Promise<DecryptedPatientJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientConverted: DecryptedPatient = patient_fromJs(patient)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3496,7 +3667,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun createPatients(patients: Array<DecryptedPatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>> {
+	override fun createPatients(patients: Array<DecryptedPatientJs>, options: dynamic):
+			Promise<Array<DecryptedPatientJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientsConverted: List<DecryptedPatient> = arrayToList(
@@ -3506,7 +3678,8 @@ internal class PatientApiImplJs(
 					patient_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3532,7 +3705,8 @@ internal class PatientApiImplJs(
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientConverted: Patient = patient_fromJs(patient)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3549,7 +3723,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun undeletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>> {
+	override fun undeletePatients(patients: Array<PatientJs>, options: dynamic):
+			Promise<Array<DecryptedPatientJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientsConverted: List<Patient> = arrayToList(
@@ -3559,7 +3734,8 @@ internal class PatientApiImplJs(
 					patient_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3581,11 +3757,13 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun modifyPatient(entity: DecryptedPatientJs, options: dynamic): Promise<DecryptedPatientJs> {
+	override fun modifyPatient(entity: DecryptedPatientJs, options: dynamic):
+			Promise<DecryptedPatientJs> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val entityConverted: DecryptedPatient = patient_fromJs(entity)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3611,7 +3789,8 @@ internal class PatientApiImplJs(
 		return GlobalScope.promise {
 			val idConverted: String = id
 			val revConverted: String = rev
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3629,7 +3808,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedPatientJs>> {
+	override fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<DecryptedPatientJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val idsConverted: List<StoredDocumentIdentifier> = arrayToList(
@@ -3639,7 +3819,8 @@ internal class PatientApiImplJs(
 					storedDocumentIdentifier_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3673,7 +3854,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?): Promise<DecryptedPatientJs> = GlobalScope.promise {
+	override fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?):
+			Promise<DecryptedPatientJs> = GlobalScope.promise {
 		val patientIdConverted: String = patientId
 		val maxMergeDepthConverted: Int? = numberToInt(maxMergeDepth, "maxMergeDepth")
 		val result = patientApi.getPatientResolvingMerges(
@@ -3683,7 +3865,8 @@ internal class PatientApiImplJs(
 		patient_toJs(result)
 	}
 
-	override fun getPatients(patientIds: Array<String>): Promise<Array<DecryptedPatientJs>> = GlobalScope.promise {
+	override fun getPatients(patientIds: Array<String>): Promise<Array<DecryptedPatientJs>> =
+			GlobalScope.promise {
 		val patientIdsConverted: List<String> = arrayToList(
 			patientIds,
 			"patientIds",
@@ -3702,7 +3885,8 @@ internal class PatientApiImplJs(
 		)
 	}
 
-	override fun modifyPatients(patients: Array<DecryptedPatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>> {
+	override fun modifyPatients(patients: Array<DecryptedPatientJs>, options: dynamic):
+			Promise<Array<DecryptedPatientJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val patientsConverted: List<DecryptedPatient> = arrayToList(
@@ -3712,7 +3896,8 @@ internal class PatientApiImplJs(
 					patient_fromJs(x1)
 				},
 			)
-			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"notificationMode",
 				null
@@ -3734,7 +3919,8 @@ internal class PatientApiImplJs(
 		}
 	}
 
-	override fun mergePatients(from: PatientJs, mergedInto: DecryptedPatientJs): Promise<DecryptedPatientJs> = GlobalScope.promise {
+	override fun mergePatients(from: PatientJs, mergedInto: DecryptedPatientJs):
+			Promise<DecryptedPatientJs> = GlobalScope.promise {
 		val fromConverted: Patient = patient_fromJs(from)
 		val mergedIntoConverted: DecryptedPatient = patient_fromJs(mergedInto)
 		val result = patientApi.mergePatients(
@@ -3759,7 +3945,8 @@ internal class PatientApiImplJs(
 				},
 			)
 			val filterConverted: FilterOptions<Patient> = filterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
+					convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

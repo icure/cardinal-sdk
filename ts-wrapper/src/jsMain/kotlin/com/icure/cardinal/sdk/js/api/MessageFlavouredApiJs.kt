@@ -32,9 +32,11 @@ public external interface MessageFlavouredApiJs<E : MessageJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createMessage(entity: E, options: dynamic): Promise<E>
 
@@ -48,7 +50,8 @@ public external interface MessageFlavouredApiJs<E : MessageJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun undeleteMessage(message: MessageJs, options: dynamic): Promise<E>
 

@@ -20,4 +20,4 @@ import {TimePicker} from './TimePicker.mjs';
  *  validation rules, and optional codification and tagging.
  *  /
  */
-export type Field = CheckBox | DatePicker | DateTimePicker | DropdownField | MeasureField | MultipleChoice | NumberField | RadioButton | TextField | TimePicker;
+export type Field = MeasureField | DropdownField | DatePicker | MultipleChoice | TimePicker | CheckBox | TextField | DateTimePicker | RadioButton | NumberField;

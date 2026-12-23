@@ -25,13 +25,17 @@ import kotlin.js.Promise
 public external interface CalendarItemBasicApiJs {
 	public val inGroup: CalendarItemBasicInGroupApiJs
 
-	public fun matchCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<Array<String>>
+	public fun matchCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>):
+			Promise<Array<String>>
 
-	public fun matchCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>>
+	public fun matchCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>):
+			Promise<Array<String>>
 
-	public fun filterCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>>
+	public fun filterCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>>
 
-	public fun filterCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>>
+	public fun filterCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>):
+			Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>>
 
 	public fun getCalendarItemsOccupancyByPeriodForSelf(
 		startDate: Double,
@@ -59,27 +63,36 @@ public external interface CalendarItemBasicApiJs {
 		options: dynamic,
 	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeCalendarItemById(id: String, rev: String): Promise<Unit>
 
-	public fun purgeCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgeCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
+	public fun deleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeCalendarItem(calendarItem: CalendarItemJs): Promise<Unit>
 
-	public fun purgeCalendarItems(calendarItems: Array<CalendarItemJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgeCalendarItems(calendarItems: Array<CalendarItemJs>):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun getDataOwnersWithAccessTo(calendarItem: CalendarItemJs): Promise<EntityAccessInformationJs>
+	public fun getDataOwnersWithAccessTo(calendarItem: CalendarItemJs):
+			Promise<EntityAccessInformationJs>
 
-	public fun createCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs>
+	public fun createCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic):
+			Promise<EncryptedCalendarItemJs>
 
-	public fun createCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>>
+	public fun createCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic):
+			Promise<Array<EncryptedCalendarItemJs>>
 
-	public fun bookCalendarItemCheckingAvailability(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs>
+	public fun bookCalendarItemCheckingAvailability(entity: EncryptedCalendarItemJs, options: dynamic):
+			Promise<EncryptedCalendarItemJs>
 
 	public fun undeleteCalendarItemById(
 		id: String,
@@ -87,15 +100,20 @@ public external interface CalendarItemBasicApiJs {
 		options: dynamic,
 	): Promise<EncryptedCalendarItemJs>
 
-	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>>
+	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<EncryptedCalendarItemJs>>
 
-	public fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs>
+	public fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic):
+			Promise<EncryptedCalendarItemJs>
 
-	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>>
+	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
+			Promise<Array<EncryptedCalendarItemJs>>
 
-	public fun modifyCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs>
+	public fun modifyCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic):
+			Promise<EncryptedCalendarItemJs>
 
-	public fun modifyCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>>
+	public fun modifyCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic):
+			Promise<Array<EncryptedCalendarItemJs>>
 
 	public fun getCalendarItem(entityId: String): Promise<EncryptedCalendarItemJs?>
 

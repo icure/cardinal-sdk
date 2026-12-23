@@ -27,7 +27,8 @@ public external interface CryptoApiJs {
 
 	public fun checkForNewExchangeData(): Promise<Boolean>
 
-	public fun currentDataOwnerKeys(options: dynamic): Promise<Record<String, Record<String, ByteArray>>>
+	public fun currentDataOwnerKeys(options: dynamic):
+			Promise<Record<String, Record<String, ByteArray>>>
 
 	public fun keylessCreateExchangeDataTo(`delegate`: String): Promise<RawDecryptedExchangeDataJs>
 

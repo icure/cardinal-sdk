@@ -33,9 +33,11 @@ public external interface PatientFlavouredApiJs<E : PatientJs> {
 
 	public fun initializeConfidentialSecretId(patient: E): Promise<E>
 
-	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<E>>
+	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
+			Promise<PaginatedListIteratorJs<E>>
 
 	public fun createPatient(patient: E, options: dynamic): Promise<E>
 
@@ -53,7 +55,8 @@ public external interface PatientFlavouredApiJs<E : PatientJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
+	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<E>>
 
 	public fun getPatient(entityId: String): Promise<E?>
 

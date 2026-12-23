@@ -53,7 +53,8 @@ public external interface MessageApiJs {
 
 	public fun decryptPatientIdOf(message: MessageJs): Promise<Array<EntityReferenceInGroupJs>>
 
-	public fun createDelegationDeAnonymizationMetadata(entity: MessageJs, delegates: Array<String>): Promise<Unit>
+	public fun createDelegationDeAnonymizationMetadata(entity: MessageJs, delegates: Array<String>):
+			Promise<Unit>
 
 	public fun decrypt(message: EncryptedMessageJs): Promise<DecryptedMessageJs>
 
@@ -61,11 +62,13 @@ public external interface MessageApiJs {
 
 	public fun encryptOrValidate(messages: Array<MessageJs>): Promise<Array<EncryptedMessageJs>>
 
-	public fun getSecretIdsOf(message: MessageJs): Promise<Record<String, Array<EntityReferenceInGroupJs>>>
+	public fun getSecretIdsOf(message: MessageJs):
+			Promise<Record<String, Array<EntityReferenceInGroupJs>>>
 
 	public fun matchMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<Array<String>>
 
-	public fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<Array<String>>
+	public fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
+			Promise<Array<String>>
 
 	public fun deleteMessageById(
 		entityId: String,
@@ -73,15 +76,18 @@ public external interface MessageApiJs {
 		options: dynamic,
 	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessageById(id: String, rev: String): Promise<Unit>
 
-	public fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun deleteMessage(message: MessageJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessage(message: MessageJs): Promise<Unit>
 
@@ -101,15 +107,19 @@ public external interface MessageApiJs {
 		options: dynamic,
 	): Promise<DecryptedMessageJs>
 
-	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
+	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
 
-	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
+	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
+			Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
 
 	public fun createMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs>
 
-	public fun createMessages(entities: Array<DecryptedMessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>>
+	public fun createMessages(entities: Array<DecryptedMessageJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
-	public fun createMessageInTopic(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs>
+	public fun createMessageInTopic(entity: DecryptedMessageJs, options: dynamic):
+			Promise<DecryptedMessageJs>
 
 	public fun undeleteMessageById(
 		id: String,
@@ -117,15 +127,18 @@ public external interface MessageApiJs {
 		options: dynamic,
 	): Promise<DecryptedMessageJs>
 
-	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedMessageJs>>
+	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
 	public fun undeleteMessage(message: MessageJs, options: dynamic): Promise<DecryptedMessageJs>
 
-	public fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>>
+	public fun undeleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
 	public fun modifyMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs>
 
-	public fun modifyMessages(entities: Array<DecryptedMessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>>
+	public fun modifyMessages(entities: Array<DecryptedMessageJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
 	public fun getMessage(entityId: String): Promise<DecryptedMessageJs?>
 
