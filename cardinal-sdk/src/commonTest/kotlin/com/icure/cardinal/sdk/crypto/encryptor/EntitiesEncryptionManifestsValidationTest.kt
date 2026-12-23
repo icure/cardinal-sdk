@@ -18,6 +18,8 @@ private fun rootManifest(
 	recursiveEncryption = recursiveEncryption,
 	extensionsManifestsByModelVersion = extensionsManifestsByModelVersion,
 	currentVersion = currentVersion,
+	// A builtin root with a current version must be customised
+	customisedTypeId = currentVersion?.let { "TestCustomisedPatient" },
 )
 
 private fun embeddedManifest(
