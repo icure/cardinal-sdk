@@ -93,6 +93,13 @@ describe("generated/docs-manifest.json, api methods", () => {
 		expect(linkToPatient.description).toMatch(/^Links a calendar item with a patient\./);
 		expect(linkToPatient.params.map(p => p.description).every(d => d.length > 0)).toBe(true);
 	});
+
+	it("describes an options object with the KDoc of each of its members", () => {
+		const shareWith = manifest.apis.CalendarItem.methods.find(m => m.name === "shareWith")!;
+		const description = shareWith.params.at(-1)!.description;
+		expect(description).toMatch(/^`options`: specifies how the calendar item will be shared\./);
+		expect(description).toContain("`notificationMode`: whether to notify the anonymous data owners");
+	});
 });
 
 /** Angle brackets, braces and parentheses all close; `=>` does not count as a closing bracket. */

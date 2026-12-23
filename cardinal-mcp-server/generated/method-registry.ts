@@ -961,6 +961,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -972,6 +977,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -1010,6 +1020,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "calendarItem",
 						"type": "CalendarItem",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -1021,6 +1036,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "calendarItems",
 						"type": "Array<CalendarItem>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -1073,7 +1093,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: CalendarItemShareOptions | undefined; }",
+						"type": "{ options?: CalendarItemShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -1091,6 +1111,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: CalendarItemShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1112,6 +1137,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "shareLinkWithDelegates",
 						"type": "Array<string>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1145,6 +1175,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedCalendarItem",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1156,6 +1191,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedCalendarItem>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedCalendarItem>>"
@@ -1167,6 +1207,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedCalendarItem",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1183,6 +1228,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1194,6 +1244,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedCalendarItem>>"
@@ -1205,6 +1260,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "calendarItem",
 						"type": "CalendarItem",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1216,6 +1276,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "calendarItems",
 						"type": "Array<CalendarItem>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedCalendarItem>>"
@@ -1227,6 +1292,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedCalendarItem",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedCalendarItem>"
@@ -1238,6 +1308,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedCalendarItem>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedCalendarItem>>"
@@ -2150,6 +2225,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -2161,6 +2241,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -2199,6 +2284,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "contact",
 						"type": "Contact",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -2210,6 +2300,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "contacts",
 						"type": "Array<Contact>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -2289,7 +2384,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: ContactShareOptions | undefined; }",
+						"type": "{ options?: ContactShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -2307,6 +2402,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: ContactShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedContact>"
@@ -2362,6 +2462,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedContact",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedContact>"
@@ -2373,6 +2478,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedContact>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedContact>>"
@@ -2389,6 +2499,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedContact>"
@@ -2400,6 +2515,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedContact>>"
@@ -2411,6 +2531,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "contact",
 						"type": "Contact",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedContact>"
@@ -2422,6 +2547,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "contacts",
 						"type": "Array<Contact>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedContact>>"
@@ -2433,6 +2563,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedContact",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedContact>"
@@ -2444,6 +2579,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedContact>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedContact>>"
@@ -2535,6 +2675,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 				"name": "forceReload",
 				"params": [],
 				"returnType": "Promise<void>"
+			},
+			{
+				"name": "checkForNewExchangeData",
+				"params": [],
+				"returnType": "Promise<boolean>"
 			},
 			{
 				"name": "currentDataOwnerKeys",
@@ -5408,6 +5553,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -5419,6 +5569,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -5457,6 +5612,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "healthElement",
 						"type": "HealthElement",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -5468,6 +5628,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "healthElements",
 						"type": "Array<HealthElement>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -5520,7 +5685,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: HealthElementShareOptions | undefined; }",
+						"type": "{ options?: HealthElementShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -5538,6 +5703,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: HealthElementShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedHealthElement>"
@@ -5571,6 +5741,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedHealthElement",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedHealthElement>"
@@ -5582,6 +5757,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedHealthElement>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedHealthElement>>"
@@ -5598,6 +5778,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedHealthElement>"
@@ -5609,6 +5794,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedHealthElement>>"
@@ -5620,6 +5810,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "healthElement",
 						"type": "HealthElement",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedHealthElement>"
@@ -5631,6 +5826,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "healthElements",
 						"type": "Array<HealthElement>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedHealthElement>>"
@@ -5642,6 +5842,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedHealthElement",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedHealthElement>"
@@ -5653,6 +5858,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedHealthElement>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedHealthElement>>"
@@ -7189,6 +7399,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DocIdentifier>"
@@ -7200,6 +7415,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DocIdentifier>>"
@@ -7227,6 +7447,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "maintenanceTask",
 						"type": "MaintenanceTask",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DocIdentifier>"
@@ -7238,6 +7463,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "maintenanceTasks",
 						"type": "Array<MaintenanceTask>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DocIdentifier>>"
@@ -7268,7 +7498,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: MaintenanceTaskShareOptions | undefined; }",
+						"type": "{ options?: MaintenanceTaskShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -7286,6 +7516,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: MaintenanceTaskShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMaintenanceTask>"
@@ -7319,6 +7554,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedMaintenanceTask",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMaintenanceTask>"
@@ -7330,6 +7570,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "maintenanceTask",
 						"type": "MaintenanceTask",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<MaintenanceTask>"
@@ -7346,6 +7591,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMaintenanceTask>"
@@ -7357,6 +7607,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedMaintenanceTask",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMaintenanceTask>"
@@ -7585,6 +7840,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -7596,6 +7856,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -7634,6 +7899,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "message",
 						"type": "Message",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -7645,6 +7915,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "messages",
 						"type": "Array<Message>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -7697,7 +7972,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: MessageShareOptions | undefined; }",
+						"type": "{ options?: MessageShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -7715,6 +7990,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: MessageShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7748,6 +8028,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedMessage",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7759,6 +8044,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedMessage>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedMessage>>"
@@ -7770,6 +8060,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedMessage",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7786,6 +8081,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7797,6 +8097,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedMessage>>"
@@ -7808,6 +8113,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "message",
 						"type": "Message",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7819,6 +8129,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "messages",
 						"type": "Array<Message>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedMessage>>"
@@ -7830,6 +8145,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedMessage",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedMessage>"
@@ -7841,6 +8161,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedMessage>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedMessage>>"
@@ -7889,6 +8214,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "userId",
 						"type": "string | undefined",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedMessage>>"
@@ -8123,6 +8453,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -8134,6 +8469,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -8172,6 +8512,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patient",
 						"type": "Patient",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -8183,6 +8528,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patients",
 						"type": "Array<Patient>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -8235,7 +8585,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: PatientShareOptions | undefined; }",
+						"type": "{ options?: PatientShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -8253,6 +8603,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: PatientShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedPatient>"
@@ -8297,6 +8652,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patient",
 						"type": "DecryptedPatient",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedPatient>"
@@ -8308,6 +8668,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patients",
 						"type": "Array<DecryptedPatient>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedPatient>>"
@@ -8319,6 +8684,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patient",
 						"type": "Patient",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Patient>"
@@ -8330,6 +8700,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patients",
 						"type": "Array<Patient>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedPatient>>"
@@ -8341,6 +8716,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedPatient",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedPatient>"
@@ -8357,6 +8737,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedPatient>"
@@ -8368,6 +8753,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "ids",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedPatient>>"
@@ -8417,6 +8807,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "patients",
 						"type": "Array<DecryptedPatient>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedPatient>>"
@@ -10110,6 +10505,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -10121,6 +10521,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -10159,6 +10564,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "topic",
 						"type": "Topic",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<StoredDocumentIdentifier>"
@@ -10170,6 +10580,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "topics",
 						"type": "Array<Topic>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<StoredDocumentIdentifier>>"
@@ -10222,7 +10637,7 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 					},
 					{
 						"name": "options",
-						"type": "{ options?: TopicShareOptions | undefined; }",
+						"type": "{ options?: TopicShareOptions | undefined; notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
 						"optional": true
 					}
 				],
@@ -10240,6 +10655,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "delegates",
 						"type": "{ [key: string]: TopicShareOptions; }",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10273,6 +10693,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedTopic",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10284,6 +10709,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedTopic>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedTopic>>"
@@ -10300,6 +10730,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "rev",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10311,6 +10746,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entityIds",
 						"type": "Array<StoredDocumentIdentifier>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedTopic>>"
@@ -10322,6 +10762,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "topic",
 						"type": "Topic",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10333,6 +10778,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "topics",
 						"type": "Array<Topic>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedTopic>>"
@@ -10344,6 +10794,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entity",
 						"type": "DecryptedTopic",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10355,6 +10810,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "entities",
 						"type": "Array<DecryptedTopic>",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<Array<DecryptedTopic>>"
@@ -10398,6 +10858,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "topicRole",
 						"type": "TopicRole",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
@@ -10414,6 +10879,11 @@ export const METHOD_REGISTRY: Record<string, ApiInfo> = {
 						"name": "dataOwnerId",
 						"type": "string",
 						"optional": false
+					},
+					{
+						"name": "options",
+						"type": "{ notificationMode?: AnonymousDataOwnerNotificationMode | undefined; }",
+						"optional": true
 					}
 				],
 				"returnType": "Promise<DecryptedTopic>"
