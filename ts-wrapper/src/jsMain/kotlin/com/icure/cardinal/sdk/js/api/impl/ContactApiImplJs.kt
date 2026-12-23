@@ -86,6 +86,7 @@ import com.icure.cardinal.sdk.model.embed.DecryptedService
 import com.icure.cardinal.sdk.model.embed.EncryptedService
 import com.icure.cardinal.sdk.model.embed.Service
 import com.icure.cardinal.sdk.model.specializations.HexString
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import kotlin.Array
@@ -107,8 +108,8 @@ import kotlinx.coroutines.promise
 internal class ContactApiImplJs(
 	private val contactApi: ContactApi,
 ) : ContactApiJs {
-	override val encrypted: ContactFlavouredApiJs<EncryptedContactJs, EncryptedServiceJs> = object :
-			ContactFlavouredApiJs<EncryptedContactJs, EncryptedServiceJs> {
+	override val encrypted: ContactFlavouredApiJs<EncryptedContactJs, EncryptedServiceJs> =
+			object : ContactFlavouredApiJs<EncryptedContactJs, EncryptedServiceJs> {
 		override fun shareWith(
 			delegateId: String,
 			contact: EncryptedContactJs,
@@ -127,38 +128,62 @@ internal class ContactApiImplJs(
 						contactShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = contactApi.encrypted.shareWith(
 					delegateIdConverted,
 					contactConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				contact_toJs(result)
 			}
 		}
 
-		override fun shareWithMany(contact: EncryptedContactJs,
-				delegates: Record<String, ContactShareOptionsJs>): Promise<EncryptedContactJs> =
-				GlobalScope.promise {
-			val contactConverted: EncryptedContact = contact_fromJs(contact)
-			val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
-				delegates,
-				"delegates",
-				{ x1: String ->
-					x1
-				},
-				{ x1: ContactShareOptionsJs ->
-					contactShareOptions_fromJs(x1)
-				},
-			)
-			val result = contactApi.encrypted.shareWithMany(
-				contactConverted,
-				delegatesConverted,
-			)
-			contact_toJs(result)
+		override fun shareWithMany(
+			contact: EncryptedContactJs,
+			delegates: Record<String, ContactShareOptionsJs>,
+			options: dynamic,
+		): Promise<EncryptedContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: EncryptedContact = contact_fromJs(contact)
+				val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
+					delegates,
+					"delegates",
+					{ x1: String ->
+						x1
+					},
+					{ x1: ContactShareOptionsJs ->
+						contactShareOptions_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.shareWithMany(
+					contactConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<EncryptedContactJs>> = GlobalScope.promise {
+		override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<EncryptedContactJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 			val result = contactApi.encrypted.filterContactsBy(
 				filterConverted,
@@ -171,8 +196,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>):
-				Promise<PaginatedListIteratorJs<EncryptedServiceJs>> = GlobalScope.promise {
+		override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<EncryptedServiceJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
 			val result = contactApi.encrypted.filterServicesBy(
 				filterConverted,
@@ -185,8 +209,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<EncryptedContactJs>> = GlobalScope.promise {
+		override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<EncryptedContactJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.encrypted.filterContactsBySorted(
 				filterConverted,
@@ -199,8 +222,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
-				Promise<PaginatedListIteratorJs<EncryptedServiceJs>> = GlobalScope.promise {
+		override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<EncryptedServiceJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Service> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.encrypted.filterServicesBySorted(
 				filterConverted,
@@ -213,122 +235,222 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun createContact(entity: EncryptedContactJs): Promise<EncryptedContactJs> =
-				GlobalScope.promise {
-			val entityConverted: EncryptedContact = contact_fromJs(entity)
-			val result = contactApi.encrypted.createContact(
-				entityConverted,
-			)
-			contact_toJs(result)
+		override fun createContact(entity: EncryptedContactJs, options: dynamic): Promise<EncryptedContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: EncryptedContact = contact_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.createContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun createContacts(entities: Array<EncryptedContactJs>):
-				Promise<Array<EncryptedContactJs>> = GlobalScope.promise {
-			val entitiesConverted: List<EncryptedContact> = arrayToList(
-				entities,
-				"entities",
-				{ x1: EncryptedContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.encrypted.createContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun createContacts(entities: Array<EncryptedContactJs>, options: dynamic): Promise<Array<EncryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<EncryptedContact> = arrayToList(
+					entities,
+					"entities",
+					{ x1: EncryptedContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.createContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContactById(id: String, rev: String): Promise<EncryptedContactJs> =
-				GlobalScope.promise {
-			val idConverted: String = id
-			val revConverted: String = rev
-			val result = contactApi.encrypted.undeleteContactById(
-				idConverted,
-				revConverted,
-			)
-			contact_toJs(result)
+		override fun undeleteContactById(
+			id: String,
+			rev: String,
+			options: dynamic,
+		): Promise<EncryptedContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val idConverted: String = id
+				val revConverted: String = rev
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.undeleteContactById(
+					idConverted,
+					revConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-				Promise<Array<EncryptedContactJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = contactApi.encrypted.undeleteContactsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.undeleteContactsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContact(contact: ContactJs): Promise<EncryptedContactJs> =
-				GlobalScope.promise {
-			val contactConverted: Contact = contact_fromJs(contact)
-			val result = contactApi.encrypted.undeleteContact(
-				contactConverted,
-			)
-			contact_toJs(result)
+		override fun undeleteContact(contact: ContactJs, options: dynamic): Promise<EncryptedContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: Contact = contact_fromJs(contact)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.undeleteContact(
+					contactConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun undeleteContacts(contacts: Array<ContactJs>): Promise<Array<EncryptedContactJs>> =
-				GlobalScope.promise {
-			val contactsConverted: List<Contact> = arrayToList(
-				contacts,
-				"contacts",
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.encrypted.undeleteContacts(
-				contactsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContacts(contacts: Array<ContactJs>, options: dynamic): Promise<Array<EncryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactsConverted: List<Contact> = arrayToList(
+					contacts,
+					"contacts",
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.undeleteContacts(
+					contactsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyContact(entity: EncryptedContactJs): Promise<EncryptedContactJs> =
-				GlobalScope.promise {
-			val entityConverted: EncryptedContact = contact_fromJs(entity)
-			val result = contactApi.encrypted.modifyContact(
-				entityConverted,
-			)
-			contact_toJs(result)
+		override fun modifyContact(entity: EncryptedContactJs, options: dynamic): Promise<EncryptedContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: EncryptedContact = contact_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.modifyContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun modifyContacts(entities: Array<EncryptedContactJs>):
-				Promise<Array<EncryptedContactJs>> = GlobalScope.promise {
-			val entitiesConverted: List<EncryptedContact> = arrayToList(
-				entities,
-				"entities",
-				{ x1: EncryptedContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.encrypted.modifyContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun modifyContacts(entities: Array<EncryptedContactJs>, options: dynamic): Promise<Array<EncryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<EncryptedContact> = arrayToList(
+					entities,
+					"entities",
+					{ x1: EncryptedContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.encrypted.modifyContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override fun getContact(entityId: String): Promise<EncryptedContactJs?> = GlobalScope.promise {
@@ -343,8 +465,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getContacts(entityIds: Array<String>): Promise<Array<EncryptedContactJs>> =
-				GlobalScope.promise {
+		override fun getContacts(entityIds: Array<String>): Promise<Array<EncryptedContactJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -375,8 +496,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getServices(entityIds: Array<String>): Promise<Array<EncryptedServiceJs>> =
-				GlobalScope.promise {
+		override fun getServices(entityIds: Array<String>): Promise<Array<EncryptedServiceJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -396,8 +516,8 @@ internal class ContactApiImplJs(
 		}
 	}
 
-	override val tryAndRecover: ContactFlavouredApiJs<ContactJs, ServiceJs> = object :
-			ContactFlavouredApiJs<ContactJs, ServiceJs> {
+	override val tryAndRecover: ContactFlavouredApiJs<ContactJs, ServiceJs> =
+			object : ContactFlavouredApiJs<ContactJs, ServiceJs> {
 		override fun shareWith(
 			delegateId: String,
 			contact: ContactJs,
@@ -416,37 +536,62 @@ internal class ContactApiImplJs(
 						contactShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = contactApi.tryAndRecover.shareWith(
 					delegateIdConverted,
 					contactConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				contact_toJs(result)
 			}
 		}
 
-		override fun shareWithMany(contact: ContactJs, delegates: Record<String, ContactShareOptionsJs>):
-				Promise<ContactJs> = GlobalScope.promise {
-			val contactConverted: Contact = contact_fromJs(contact)
-			val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
-				delegates,
-				"delegates",
-				{ x1: String ->
-					x1
-				},
-				{ x1: ContactShareOptionsJs ->
-					contactShareOptions_fromJs(x1)
-				},
-			)
-			val result = contactApi.tryAndRecover.shareWithMany(
-				contactConverted,
-				delegatesConverted,
-			)
-			contact_toJs(result)
+		override fun shareWithMany(
+			contact: ContactJs,
+			delegates: Record<String, ContactShareOptionsJs>,
+			options: dynamic,
+		): Promise<ContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: Contact = contact_fromJs(contact)
+				val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
+					delegates,
+					"delegates",
+					{ x1: String ->
+						x1
+					},
+					{ x1: ContactShareOptionsJs ->
+						contactShareOptions_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.shareWithMany(
+					contactConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<ContactJs>> = GlobalScope.promise {
+		override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<ContactJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 			val result = contactApi.tryAndRecover.filterContactsBy(
 				filterConverted,
@@ -459,8 +604,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>):
-				Promise<PaginatedListIteratorJs<ServiceJs>> = GlobalScope.promise {
+		override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<ServiceJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
 			val result = contactApi.tryAndRecover.filterServicesBy(
 				filterConverted,
@@ -473,8 +617,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<ContactJs>> = GlobalScope.promise {
+		override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<ContactJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.tryAndRecover.filterContactsBySorted(
 				filterConverted,
@@ -487,8 +630,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
-				Promise<PaginatedListIteratorJs<ServiceJs>> = GlobalScope.promise {
+		override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<ServiceJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Service> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.tryAndRecover.filterServicesBySorted(
 				filterConverted,
@@ -501,119 +643,222 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun createContact(entity: ContactJs): Promise<ContactJs> = GlobalScope.promise {
-			val entityConverted: Contact = contact_fromJs(entity)
-			val result = contactApi.tryAndRecover.createContact(
-				entityConverted,
-			)
-			contact_toJs(result)
+		override fun createContact(entity: ContactJs, options: dynamic): Promise<ContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: Contact = contact_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.createContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun createContacts(entities: Array<ContactJs>): Promise<Array<ContactJs>> =
-				GlobalScope.promise {
-			val entitiesConverted: List<Contact> = arrayToList(
-				entities,
-				"entities",
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.tryAndRecover.createContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Contact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun createContacts(entities: Array<ContactJs>, options: dynamic): Promise<Array<ContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<Contact> = arrayToList(
+					entities,
+					"entities",
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.createContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Contact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContactById(id: String, rev: String): Promise<ContactJs> =
-				GlobalScope.promise {
-			val idConverted: String = id
-			val revConverted: String = rev
-			val result = contactApi.tryAndRecover.undeleteContactById(
-				idConverted,
-				revConverted,
-			)
-			contact_toJs(result)
+		override fun undeleteContactById(
+			id: String,
+			rev: String,
+			options: dynamic,
+		): Promise<ContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val idConverted: String = id
+				val revConverted: String = rev
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.undeleteContactById(
+					idConverted,
+					revConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-				Promise<Array<ContactJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = contactApi.tryAndRecover.undeleteContactsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Contact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<ContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.undeleteContactsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Contact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContact(contact: ContactJs): Promise<ContactJs> = GlobalScope.promise {
-			val contactConverted: Contact = contact_fromJs(contact)
-			val result = contactApi.tryAndRecover.undeleteContact(
-				contactConverted,
-			)
-			contact_toJs(result)
+		override fun undeleteContact(contact: ContactJs, options: dynamic): Promise<ContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: Contact = contact_fromJs(contact)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.undeleteContact(
+					contactConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun undeleteContacts(contacts: Array<ContactJs>): Promise<Array<ContactJs>> =
-				GlobalScope.promise {
-			val contactsConverted: List<Contact> = arrayToList(
-				contacts,
-				"contacts",
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.tryAndRecover.undeleteContacts(
-				contactsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Contact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContacts(contacts: Array<ContactJs>, options: dynamic): Promise<Array<ContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactsConverted: List<Contact> = arrayToList(
+					contacts,
+					"contacts",
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.undeleteContacts(
+					contactsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Contact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyContact(entity: ContactJs): Promise<ContactJs> = GlobalScope.promise {
-			val entityConverted: Contact = contact_fromJs(entity)
-			val result = contactApi.tryAndRecover.modifyContact(
-				entityConverted,
-			)
-			contact_toJs(result)
+		override fun modifyContact(entity: ContactJs, options: dynamic): Promise<ContactJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: Contact = contact_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.modifyContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				contact_toJs(result)
+			}
 		}
 
-		override fun modifyContacts(entities: Array<ContactJs>): Promise<Array<ContactJs>> =
-				GlobalScope.promise {
-			val entitiesConverted: List<Contact> = arrayToList(
-				entities,
-				"entities",
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.tryAndRecover.modifyContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Contact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun modifyContacts(entities: Array<ContactJs>, options: dynamic): Promise<Array<ContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<Contact> = arrayToList(
+					entities,
+					"entities",
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.tryAndRecover.modifyContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Contact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override fun getContact(entityId: String): Promise<ContactJs?> = GlobalScope.promise {
@@ -628,8 +873,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getContacts(entityIds: Array<String>): Promise<Array<ContactJs>> =
-				GlobalScope.promise {
+		override fun getContacts(entityIds: Array<String>): Promise<Array<ContactJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -660,8 +904,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getServices(entityIds: Array<String>): Promise<Array<ServiceJs>> =
-				GlobalScope.promise {
+		override fun getServices(entityIds: Array<String>): Promise<Array<ServiceJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -707,10 +950,20 @@ internal class ContactApiImplJs(
 							contactShareOptions_fromJs(nonNull1)
 						}
 					}
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
 					val result = contactApi.inGroup.encrypted.shareWith(
 						delegateConverted,
 						contactConverted,
 						optionsConverted,
+						notificationModeConverted,
 					)
 					groupScoped_toJs(
 						result,
@@ -721,31 +974,44 @@ internal class ContactApiImplJs(
 				}
 			}
 
-			override fun shareWithMany(contact: GroupScopedJs<EncryptedContactJs>,
-					delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>):
-					Promise<GroupScopedJs<EncryptedContactJs>> = GlobalScope.promise {
-				val contactConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
-					contact,
-					{ x1: EncryptedContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> =
-						EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-				val result = contactApi.inGroup.encrypted.shareWithMany(
-					contactConverted,
-					delegatesConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedContact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun shareWithMany(
+				contact: GroupScopedJs<EncryptedContactJs>,
+				delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>,
+				options: dynamic,
+			): Promise<GroupScopedJs<EncryptedContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
+						contact,
+						{ x1: EncryptedContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> = EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.shareWithMany(
+						contactConverted,
+						delegatesConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedContact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
+			override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 				val result = contactApi.inGroup.encrypted.filterContactsBy(
@@ -765,8 +1031,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
+			override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 				val result = contactApi.inGroup.encrypted.filterContactsBySorted(
@@ -786,204 +1051,299 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun createContact(entity: GroupScopedJs<EncryptedContactJs>):
-					Promise<GroupScopedJs<EncryptedContactJs>> = GlobalScope.promise {
-				val entityConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
-					entity,
-					{ x1: EncryptedContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.createContact(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedContact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun createContact(entity: GroupScopedJs<EncryptedContactJs>, options: dynamic): Promise<GroupScopedJs<EncryptedContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
+						entity,
+						{ x1: EncryptedContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.createContact(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedContact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun createContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>):
-					Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<EncryptedContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.createContacts(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedContact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedContact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun createContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<EncryptedContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.createContacts(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedContact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedContact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-					Promise<GroupScopedJs<EncryptedContactJs>> = GlobalScope.promise {
-				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-					entityId,
-					{ x1: StoredDocumentIdentifierJs ->
-						storedDocumentIdentifier_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.undeleteContactById(
-					entityIdConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedContact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<EncryptedContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+						entityId,
+						{ x1: StoredDocumentIdentifierJs ->
+							storedDocumentIdentifier_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.undeleteContactById(
+						entityIdConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedContact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-					Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
-				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-					entityIds,
-					"entityIds",
-					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: StoredDocumentIdentifierJs ->
-								storedDocumentIdentifier_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.undeleteContactsByIds(
-					entityIdsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedContact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedContact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+						entityIds,
+						"entityIds",
+						{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: StoredDocumentIdentifierJs ->
+									storedDocumentIdentifier_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.undeleteContactsByIds(
+						entityIdsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedContact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedContact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContact(contact: GroupScopedJs<ContactJs>):
-					Promise<GroupScopedJs<EncryptedContactJs>> = GlobalScope.promise {
-				val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
-					contact,
-					{ x1: ContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.undeleteContact(
-					contactConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedContact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<EncryptedContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
+						contact,
+						{ x1: ContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.undeleteContact(
+						contactConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedContact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContacts(contacts: Array<GroupScopedJs<EncryptedContactJs>>):
-					Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
-				val contactsConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
-					contacts,
-					"contacts",
-					{ x1: GroupScopedJs<EncryptedContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.undeleteContacts(
-					contactsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedContact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedContact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteContacts(contacts: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactsConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
+						contacts,
+						"contacts",
+						{ x1: GroupScopedJs<EncryptedContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.undeleteContacts(
+						contactsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedContact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedContact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun modifyContact(entity: GroupScopedJs<EncryptedContactJs>):
-					Promise<GroupScopedJs<EncryptedContactJs>> = GlobalScope.promise {
-				val entityConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
-					entity,
-					{ x1: EncryptedContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.modifyContact(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedContact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun modifyContact(entity: GroupScopedJs<EncryptedContactJs>, options: dynamic): Promise<GroupScopedJs<EncryptedContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<EncryptedContact> = groupScoped_fromJs(
+						entity,
+						{ x1: EncryptedContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.modifyContact(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedContact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun modifyContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>):
-					Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<EncryptedContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.encrypted.modifyContacts(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedContact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedContact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun modifyContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<EncryptedContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.encrypted.modifyContacts(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedContact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedContact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun getContact(groupId: String, entityId: String):
-					Promise<GroupScopedJs<EncryptedContactJs>?> = GlobalScope.promise {
+			override fun getContact(groupId: String, entityId: String): Promise<GroupScopedJs<EncryptedContactJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = contactApi.inGroup.encrypted.getContact(
@@ -1002,8 +1362,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getContacts(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
+			override fun getContacts(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -1029,8 +1388,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getService(groupId: String, serviceId: String):
-					Promise<GroupScopedJs<EncryptedServiceJs>?> = GlobalScope.promise {
+			override fun getService(groupId: String, serviceId: String): Promise<GroupScopedJs<EncryptedServiceJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val serviceIdConverted: String = serviceId
 				val result = contactApi.inGroup.encrypted.getService(
@@ -1049,8 +1407,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getServices(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<EncryptedServiceJs>>> = GlobalScope.promise {
+			override fun getServices(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedServiceJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -1077,8 +1434,8 @@ internal class ContactApiImplJs(
 			}
 		}
 
-		override val tryAndRecover: ContactFlavouredInGroupApiJs<ContactJs, ServiceJs> = object :
-				ContactFlavouredInGroupApiJs<ContactJs, ServiceJs> {
+		override val tryAndRecover: ContactFlavouredInGroupApiJs<ContactJs, ServiceJs> =
+				object : ContactFlavouredInGroupApiJs<ContactJs, ServiceJs> {
 			override fun shareWith(
 				`delegate`: EntityReferenceInGroupJs,
 				contact: GroupScopedJs<ContactJs>,
@@ -1102,10 +1459,20 @@ internal class ContactApiImplJs(
 							contactShareOptions_fromJs(nonNull1)
 						}
 					}
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
 					val result = contactApi.inGroup.tryAndRecover.shareWith(
 						delegateConverted,
 						contactConverted,
 						optionsConverted,
+						notificationModeConverted,
 					)
 					groupScoped_toJs(
 						result,
@@ -1116,31 +1483,44 @@ internal class ContactApiImplJs(
 				}
 			}
 
-			override fun shareWithMany(contact: GroupScopedJs<ContactJs>,
-					delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>):
-					Promise<GroupScopedJs<ContactJs>> = GlobalScope.promise {
-				val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
-					contact,
-					{ x1: ContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> =
-						EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-				val result = contactApi.inGroup.tryAndRecover.shareWithMany(
-					contactConverted,
-					delegatesConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Contact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun shareWithMany(
+				contact: GroupScopedJs<ContactJs>,
+				delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>,
+				options: dynamic,
+			): Promise<GroupScopedJs<ContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
+						contact,
+						{ x1: ContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> = EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.shareWithMany(
+						contactConverted,
+						delegatesConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Contact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
+			override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 				val result = contactApi.inGroup.tryAndRecover.filterContactsBy(
@@ -1160,8 +1540,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
+			override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 				val result = contactApi.inGroup.tryAndRecover.filterContactsBySorted(
@@ -1181,204 +1560,299 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun createContact(entity: GroupScopedJs<ContactJs>): Promise<GroupScopedJs<ContactJs>> =
-					GlobalScope.promise {
-				val entityConverted: GroupScoped<Contact> = groupScoped_fromJs(
-					entity,
-					{ x1: ContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.createContact(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Contact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun createContact(entity: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<ContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<Contact> = groupScoped_fromJs(
+						entity,
+						{ x1: ContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.createContact(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Contact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun createContacts(entities: Array<GroupScopedJs<ContactJs>>):
-					Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<Contact>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<ContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: ContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.createContacts(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Contact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Contact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun createContacts(entities: Array<GroupScopedJs<ContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<ContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<Contact>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<ContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: ContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.createContacts(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Contact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Contact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-					Promise<GroupScopedJs<ContactJs>> = GlobalScope.promise {
-				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-					entityId,
-					{ x1: StoredDocumentIdentifierJs ->
-						storedDocumentIdentifier_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.undeleteContactById(
-					entityIdConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Contact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<ContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+						entityId,
+						{ x1: StoredDocumentIdentifierJs ->
+							storedDocumentIdentifier_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.undeleteContactById(
+						entityIdConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Contact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-					Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
-				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-					entityIds,
-					"entityIds",
-					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: StoredDocumentIdentifierJs ->
-								storedDocumentIdentifier_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.undeleteContactsByIds(
-					entityIdsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Contact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Contact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<ContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+						entityIds,
+						"entityIds",
+						{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: StoredDocumentIdentifierJs ->
+									storedDocumentIdentifier_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.undeleteContactsByIds(
+						entityIdsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Contact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Contact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContact(contact: GroupScopedJs<ContactJs>):
-					Promise<GroupScopedJs<ContactJs>> = GlobalScope.promise {
-				val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
-					contact,
-					{ x1: ContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.undeleteContact(
-					contactConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Contact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<ContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
+						contact,
+						{ x1: ContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.undeleteContact(
+						contactConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Contact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteContacts(contacts: Array<GroupScopedJs<ContactJs>>):
-					Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
-				val contactsConverted: List<GroupScoped<Contact>> = arrayToList(
-					contacts,
-					"contacts",
-					{ x1: GroupScopedJs<ContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: ContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.undeleteContacts(
-					contactsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Contact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Contact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteContacts(contacts: Array<GroupScopedJs<ContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<ContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val contactsConverted: List<GroupScoped<Contact>> = arrayToList(
+						contacts,
+						"contacts",
+						{ x1: GroupScopedJs<ContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: ContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.undeleteContacts(
+						contactsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Contact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Contact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun modifyContact(entity: GroupScopedJs<ContactJs>): Promise<GroupScopedJs<ContactJs>> =
-					GlobalScope.promise {
-				val entityConverted: GroupScoped<Contact> = groupScoped_fromJs(
-					entity,
-					{ x1: ContactJs ->
-						contact_fromJs(x1)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.modifyContact(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Contact ->
-						contact_toJs(x1)
-					},
-				)
+			override fun modifyContact(entity: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<ContactJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<Contact> = groupScoped_fromJs(
+						entity,
+						{ x1: ContactJs ->
+							contact_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.modifyContact(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Contact ->
+							contact_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun modifyContacts(entities: Array<GroupScopedJs<ContactJs>>):
-					Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<Contact>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<ContactJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: ContactJs ->
-								contact_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = contactApi.inGroup.tryAndRecover.modifyContacts(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Contact> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Contact ->
-								contact_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun modifyContacts(entities: Array<GroupScopedJs<ContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<ContactJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<Contact>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<ContactJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: ContactJs ->
+									contact_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = contactApi.inGroup.tryAndRecover.modifyContacts(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Contact> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Contact ->
+									contact_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun getContact(groupId: String, entityId: String): Promise<GroupScopedJs<ContactJs>?> =
-					GlobalScope.promise {
+			override fun getContact(groupId: String, entityId: String): Promise<GroupScopedJs<ContactJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = contactApi.inGroup.tryAndRecover.getContact(
@@ -1397,8 +1871,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getContacts(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
+			override fun getContacts(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -1424,8 +1897,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getService(groupId: String, serviceId: String): Promise<GroupScopedJs<ServiceJs>?> =
-					GlobalScope.promise {
+			override fun getService(groupId: String, serviceId: String): Promise<GroupScopedJs<ServiceJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val serviceIdConverted: String = serviceId
 				val result = contactApi.inGroup.tryAndRecover.getService(
@@ -1444,8 +1916,7 @@ internal class ContactApiImplJs(
 				)
 			}
 
-			override fun getServices(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<ServiceJs>>> = GlobalScope.promise {
+			override fun getServices(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<ServiceJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -1501,8 +1972,7 @@ internal class ContactApiImplJs(
 						user_fromJs(nonNull1)
 					}
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> =
-						convertingOptionOrDefaultNonNull(
+				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> = convertingOptionOrDefaultNonNull(
 					_options,
 					"delegates",
 					emptyMap()
@@ -1516,8 +1986,7 @@ internal class ContactApiImplJs(
 				) { secretId: SecretIdUseOptionJs ->
 					secretIdUseOption_fromJs(secretId)
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
-						convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -1565,8 +2034,7 @@ internal class ContactApiImplJs(
 						},
 					)
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, ContactDelegateOptions> =
-						EntityReferenceInGroupToContactDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
+				val delegatesConverted: Map<EntityReferenceInGroup, ContactDelegateOptions> = EntityReferenceInGroupToContactDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
 				val userConverted: User? = convertingOptionOrDefaultNullable(
 					_options,
 					"user",
@@ -1583,8 +2051,7 @@ internal class ContactApiImplJs(
 				) { secretId: SecretIdUseOptionJs ->
 					secretIdUseOption_fromJs(secretId)
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
-						convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -1611,8 +2078,7 @@ internal class ContactApiImplJs(
 			}
 		}
 
-		override fun getEncryptionKeysOf(contact: GroupScopedJs<ContactJs>): Promise<Array<String>> =
-				GlobalScope.promise {
+		override fun getEncryptionKeysOf(contact: GroupScopedJs<ContactJs>): Promise<Array<String>> = GlobalScope.promise {
 			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				contact,
 				{ x1: ContactJs ->
@@ -1630,8 +2096,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun hasWriteAccess(contact: GroupScopedJs<ContactJs>): Promise<Boolean> =
-				GlobalScope.promise {
+		override fun hasWriteAccess(contact: GroupScopedJs<ContactJs>): Promise<Boolean> = GlobalScope.promise {
 			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				contact,
 				{ x1: ContactJs ->
@@ -1644,8 +2109,7 @@ internal class ContactApiImplJs(
 			result
 		}
 
-		override fun decryptPatientIdOf(contact: GroupScopedJs<ContactJs>):
-				Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
+		override fun decryptPatientIdOf(contact: GroupScopedJs<ContactJs>): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				contact,
 				{ x1: ContactJs ->
@@ -1663,8 +2127,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun decryptPatientIdOfService(service: GroupScopedJs<ServiceJs>):
-				Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
+		override fun decryptPatientIdOfService(service: GroupScopedJs<ServiceJs>): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 			val serviceConverted: GroupScoped<Service> = groupScoped_fromJs(
 				service,
 				{ x1: ServiceJs ->
@@ -1682,8 +2145,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<ContactJs>,
-				delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
+		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<ContactJs>, delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
 			val entityConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				entity,
 				{ x1: ContactJs ->
@@ -1704,8 +2166,7 @@ internal class ContactApiImplJs(
 
 		}
 
-		override fun decrypt(contacts: Array<GroupScopedJs<EncryptedContactJs>>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
+		override fun decrypt(contacts: Array<GroupScopedJs<EncryptedContactJs>>): Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
 			val contactsConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
 				contacts,
 				"contacts",
@@ -1734,8 +2195,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun tryDecrypt(contacts: Array<GroupScopedJs<EncryptedContactJs>>):
-				Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
+		override fun tryDecrypt(contacts: Array<GroupScopedJs<EncryptedContactJs>>): Promise<Array<GroupScopedJs<ContactJs>>> = GlobalScope.promise {
 			val contactsConverted: List<GroupScoped<EncryptedContact>> = arrayToList(
 				contacts,
 				"contacts",
@@ -1764,8 +2224,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun decryptService(service: GroupScopedJs<EncryptedServiceJs>):
-				Promise<GroupScopedJs<DecryptedServiceJs>> = GlobalScope.promise {
+		override fun decryptService(service: GroupScopedJs<EncryptedServiceJs>): Promise<GroupScopedJs<DecryptedServiceJs>> = GlobalScope.promise {
 			val serviceConverted: GroupScoped<EncryptedService> = groupScoped_fromJs(
 				service,
 				{ x1: EncryptedServiceJs ->
@@ -1783,8 +2242,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun tryDecryptService(service: GroupScopedJs<EncryptedServiceJs>):
-				Promise<GroupScopedJs<ServiceJs>> = GlobalScope.promise {
+		override fun tryDecryptService(service: GroupScopedJs<EncryptedServiceJs>): Promise<GroupScopedJs<ServiceJs>> = GlobalScope.promise {
 			val serviceConverted: GroupScoped<EncryptedService> = groupScoped_fromJs(
 				service,
 				{ x1: EncryptedServiceJs ->
@@ -1802,8 +2260,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun matchContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 			val result = contactApi.inGroup.matchContactsBy(
@@ -1818,8 +2275,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun matchContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.inGroup.matchContactsBySorted(
@@ -1834,8 +2290,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun matchServicesBy(groupId: String, filter: FilterOptionsJs<ServiceJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchServicesBy(groupId: String, filter: FilterOptionsJs<ServiceJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
 			val result = contactApi.inGroup.matchServicesBy(
@@ -1850,8 +2305,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun matchServicesBySorted(groupId: String, filter: SortableFilterOptionsJs<ServiceJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchServicesBySorted(groupId: String, filter: SortableFilterOptionsJs<ServiceJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Service> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.inGroup.matchServicesBySorted(
@@ -1866,57 +2320,80 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.deleteContactById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.deleteContactById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.deleteContactsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.deleteContactsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
-				= GlobalScope.promise {
+		override fun purgeContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
 				{ x1: StoredDocumentIdentifierJs ->
@@ -1929,8 +2406,7 @@ internal class ContactApiImplJs(
 
 		}
 
-		override fun purgeContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -1959,57 +2435,80 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun deleteContact(contact: GroupScopedJs<ContactJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
-				contact,
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.deleteContact(
-				contactConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
+					contact,
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.deleteContact(
+					contactConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val contactsConverted: List<GroupScoped<Contact>> = arrayToList(
-				contacts,
-				"contacts",
-				{ x1: GroupScopedJs<ContactJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: ContactJs ->
-							contact_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.deleteContacts(
-				contactsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactsConverted: List<GroupScoped<Contact>> = arrayToList(
+					contacts,
+					"contacts",
+					{ x1: GroupScopedJs<ContactJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: ContactJs ->
+								contact_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.deleteContacts(
+					contactsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeContact(contact: GroupScopedJs<ContactJs>): Promise<Unit> =
-				GlobalScope.promise {
+		override fun purgeContact(contact: GroupScopedJs<ContactJs>): Promise<Unit> = GlobalScope.promise {
 			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				contact,
 				{ x1: ContactJs ->
@@ -2022,8 +2521,7 @@ internal class ContactApiImplJs(
 
 		}
 
-		override fun purgeContacts(contacts: Array<GroupScopedJs<ContactJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeContacts(contacts: Array<GroupScopedJs<ContactJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val contactsConverted: List<GroupScoped<Contact>> = arrayToList(
 				contacts,
 				"contacts",
@@ -2052,8 +2550,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getDataOwnersWithAccessTo(contact: GroupScopedJs<ContactJs>):
-				Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessTo(contact: GroupScopedJs<ContactJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
 				contact,
 				{ x1: ContactJs ->
@@ -2066,8 +2563,7 @@ internal class ContactApiImplJs(
 			entityAccessInformation_toJs(result)
 		}
 
-		override fun getDataOwnersWithAccessToService(service: GroupScopedJs<ServiceJs>):
-				Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessToService(service: GroupScopedJs<ServiceJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val serviceConverted: GroupScoped<Service> = groupScoped_fromJs(
 				service,
 				{ x1: ServiceJs ->
@@ -2103,10 +2599,20 @@ internal class ContactApiImplJs(
 						contactShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = contactApi.inGroup.shareWith(
 					delegateConverted,
 					contactConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				groupScoped_toJs(
 					result,
@@ -2117,31 +2623,44 @@ internal class ContactApiImplJs(
 			}
 		}
 
-		override fun shareWithMany(contact: GroupScopedJs<DecryptedContactJs>,
-				delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>):
-				Promise<GroupScopedJs<DecryptedContactJs>> = GlobalScope.promise {
-			val contactConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
-				contact,
-				{ x1: DecryptedContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> =
-					EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-			val result = contactApi.inGroup.shareWithMany(
-				contactConverted,
-				delegatesConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun shareWithMany(
+			contact: GroupScopedJs<DecryptedContactJs>,
+			delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>,
+			options: dynamic,
+		): Promise<GroupScopedJs<DecryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
+					contact,
+					{ x1: DecryptedContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val delegatesConverted: Map<EntityReferenceInGroup, ContactShareOptions> = EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.shareWithMany(
+					contactConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
+		override fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 			val result = contactApi.inGroup.filterContactsBy(
@@ -2161,8 +2680,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
+		override fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 			val result = contactApi.inGroup.filterContactsBySorted(
@@ -2182,204 +2700,299 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun createContact(entity: GroupScopedJs<DecryptedContactJs>):
-				Promise<GroupScopedJs<DecryptedContactJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
-				entity,
-				{ x1: DecryptedContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.createContact(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun createContact(entity: GroupScopedJs<DecryptedContactJs>, options: dynamic): Promise<GroupScopedJs<DecryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
+					entity,
+					{ x1: DecryptedContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.createContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<DecryptedContactJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedContactJs ->
-							contact_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.createContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedContact> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedContact ->
-							contact_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun createContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedContactJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<DecryptedContactJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedContactJs ->
+								contact_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.createContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedContact> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedContact ->
+								contact_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<DecryptedContactJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.undeleteContactById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<DecryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.undeleteContactById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.undeleteContactsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedContact> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedContact ->
-							contact_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedContactJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.undeleteContactsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedContact> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedContact ->
+								contact_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContact(contact: GroupScopedJs<ContactJs>):
-				Promise<GroupScopedJs<DecryptedContactJs>> = GlobalScope.promise {
-			val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
-				contact,
-				{ x1: ContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.undeleteContact(
-				contactConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic): Promise<GroupScopedJs<DecryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactConverted: GroupScoped<Contact> = groupScoped_fromJs(
+					contact,
+					{ x1: ContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.undeleteContact(
+					contactConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteContacts(contacts: Array<GroupScopedJs<DecryptedContactJs>>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
-			val contactsConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
-				contacts,
-				"contacts",
-				{ x1: GroupScopedJs<DecryptedContactJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedContactJs ->
-							contact_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.undeleteContacts(
-				contactsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedContact> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedContact ->
-							contact_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteContacts(contacts: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedContactJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val contactsConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
+					contacts,
+					"contacts",
+					{ x1: GroupScopedJs<DecryptedContactJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedContactJs ->
+								contact_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.undeleteContacts(
+					contactsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedContact> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedContact ->
+								contact_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun modifyContact(entity: GroupScopedJs<DecryptedContactJs>):
-				Promise<GroupScopedJs<DecryptedContactJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
-				entity,
-				{ x1: DecryptedContactJs ->
-					contact_fromJs(x1)
-				},
-			)
-			val result = contactApi.inGroup.modifyContact(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedContact ->
-					contact_toJs(x1)
-				},
-			)
+		override fun modifyContact(entity: GroupScopedJs<DecryptedContactJs>, options: dynamic): Promise<GroupScopedJs<DecryptedContactJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<DecryptedContact> = groupScoped_fromJs(
+					entity,
+					{ x1: DecryptedContactJs ->
+						contact_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.modifyContact(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedContact ->
+						contact_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<DecryptedContactJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedContactJs ->
-							contact_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = contactApi.inGroup.modifyContacts(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedContact> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedContact ->
-							contact_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun modifyContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedContactJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<DecryptedContact>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<DecryptedContactJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedContactJs ->
+								contact_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = contactApi.inGroup.modifyContacts(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedContact> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedContact ->
+								contact_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun getContact(groupId: String, entityId: String):
-				Promise<GroupScopedJs<DecryptedContactJs>?> = GlobalScope.promise {
+		override fun getContact(groupId: String, entityId: String): Promise<GroupScopedJs<DecryptedContactJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdConverted: String = entityId
 			val result = contactApi.inGroup.getContact(
@@ -2398,8 +3011,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getContacts(groupId: String, entityIds: Array<String>):
-				Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
+		override fun getContacts(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<DecryptedContactJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
@@ -2425,8 +3037,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getService(groupId: String, serviceId: String):
-				Promise<GroupScopedJs<DecryptedServiceJs>?> = GlobalScope.promise {
+		override fun getService(groupId: String, serviceId: String): Promise<GroupScopedJs<DecryptedServiceJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val serviceIdConverted: String = serviceId
 			val result = contactApi.inGroup.getService(
@@ -2445,8 +3056,7 @@ internal class ContactApiImplJs(
 			)
 		}
 
-		override fun getServices(groupId: String, entityIds: Array<String>):
-				Promise<Array<GroupScopedJs<DecryptedServiceJs>>> = GlobalScope.promise {
+		override fun getServices(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<DecryptedServiceJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
@@ -2473,8 +3083,7 @@ internal class ContactApiImplJs(
 		}
 	}
 
-	override fun matchContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<Array<String>> =
-			GlobalScope.promise {
+	override fun matchContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 		val result = contactApi.matchContactsBy(
 			filterConverted,
@@ -2487,8 +3096,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun matchServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<Array<String>> =
-			GlobalScope.promise {
+	override fun matchServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
 		val result = contactApi.matchServicesBy(
 			filterConverted,
@@ -2501,8 +3109,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun matchContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
-			Promise<Array<String>> = GlobalScope.promise {
+	override fun matchContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 		val result = contactApi.matchContactsBySorted(
 			filterConverted,
@@ -2515,8 +3122,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun matchServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
-			Promise<Array<String>> = GlobalScope.promise {
+	override fun matchServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Service> = sortableFilterOptions_fromJs(filter)
 		val result = contactApi.matchServicesBySorted(
 			filterConverted,
@@ -2648,8 +3254,7 @@ internal class ContactApiImplJs(
 		}
 	}
 
-	override fun getEncryptionKeysOf(contact: ContactJs): Promise<Array<String>> =
-			GlobalScope.promise {
+	override fun getEncryptionKeysOf(contact: ContactJs): Promise<Array<String>> = GlobalScope.promise {
 		val contactConverted: Contact = contact_fromJs(contact)
 		val result = contactApi.getEncryptionKeysOf(
 			contactConverted,
@@ -2670,8 +3275,7 @@ internal class ContactApiImplJs(
 		result
 	}
 
-	override fun decryptPatientIdOf(contact: ContactJs): Promise<Array<EntityReferenceInGroupJs>> =
-			GlobalScope.promise {
+	override fun decryptPatientIdOf(contact: ContactJs): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 		val contactConverted: Contact = contact_fromJs(contact)
 		val result = contactApi.decryptPatientIdOf(
 			contactConverted,
@@ -2684,8 +3288,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun decryptPatientIdOfService(service: ServiceJs):
-			Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
+	override fun decryptPatientIdOfService(service: ServiceJs): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 		val serviceConverted: Service = service_fromJs(service)
 		val result = contactApi.decryptPatientIdOfService(
 			serviceConverted,
@@ -2698,8 +3301,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun createDelegationDeAnonymizationMetadata(entity: ContactJs, delegates: Array<String>):
-			Promise<Unit> = GlobalScope.promise {
+	override fun createDelegationDeAnonymizationMetadata(entity: ContactJs, delegates: Array<String>): Promise<Unit> = GlobalScope.promise {
 		val entityConverted: Contact = contact_fromJs(entity)
 		val delegatesConverted: Set<String> = arrayToSet(
 			delegates,
@@ -2715,8 +3317,7 @@ internal class ContactApiImplJs(
 
 	}
 
-	override fun decrypt(contact: EncryptedContactJs): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
+	override fun decrypt(contact: EncryptedContactJs): Promise<DecryptedContactJs> = GlobalScope.promise {
 		val contactConverted: EncryptedContact = contact_fromJs(contact)
 		val result = contactApi.decrypt(
 			contactConverted,
@@ -2732,8 +3333,7 @@ internal class ContactApiImplJs(
 		contact_toJs(result)
 	}
 
-	override fun decryptService(service: EncryptedServiceJs): Promise<DecryptedServiceJs> =
-			GlobalScope.promise {
+	override fun decryptService(service: EncryptedServiceJs): Promise<DecryptedServiceJs> = GlobalScope.promise {
 		val serviceConverted: EncryptedService = service_fromJs(service)
 		val result = contactApi.decryptService(
 			serviceConverted,
@@ -2741,8 +3341,7 @@ internal class ContactApiImplJs(
 		service_toJs(result)
 	}
 
-	override fun tryDecryptService(service: EncryptedServiceJs): Promise<ServiceJs> =
-			GlobalScope.promise {
+	override fun tryDecryptService(service: EncryptedServiceJs): Promise<ServiceJs> = GlobalScope.promise {
 		val serviceConverted: EncryptedService = service_fromJs(service)
 		val result = contactApi.tryDecryptService(
 			serviceConverted,
@@ -2750,13 +3349,11 @@ internal class ContactApiImplJs(
 		service_toJs(result)
 	}
 
-	override fun subscribeToServiceCreateOrUpdateEvents(filter: FilterOptionsJs<ServiceJs>,
-			options: dynamic): Promise<EntitySubscriptionJs<EncryptedServiceJs>> {
+	override fun subscribeToServiceCreateOrUpdateEvents(filter: FilterOptionsJs<ServiceJs>, options: dynamic): Promise<EntitySubscriptionJs<EncryptedServiceJs>> {
 		val _options = options ?: js("{}")
 		return GlobalScope.promise {
 			val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
-					convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null
@@ -2778,35 +3375,63 @@ internal class ContactApiImplJs(
 		}
 	}
 
-	override fun deleteContactById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
-			= GlobalScope.promise {
-		val entityIdConverted: String = entityId
-		val revConverted: String = rev
-		val result = contactApi.deleteContactById(
-			entityIdConverted,
-			revConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteContactById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdConverted: String = entityId
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.deleteContactById(
+				entityIdConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = contactApi.deleteContactsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.deleteContactsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeContactById(id: String, rev: String): Promise<Unit> = GlobalScope.promise {
@@ -2819,8 +3444,7 @@ internal class ContactApiImplJs(
 
 	}
 
-	override fun purgeContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -2839,33 +3463,57 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun deleteContact(contact: ContactJs): Promise<StoredDocumentIdentifierJs> =
-			GlobalScope.promise {
-		val contactConverted: Contact = contact_fromJs(contact)
-		val result = contactApi.deleteContact(
-			contactConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteContact(contact: ContactJs, options: dynamic): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val contactConverted: Contact = contact_fromJs(contact)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.deleteContact(
+				contactConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteContacts(contacts: Array<ContactJs>): Promise<Array<StoredDocumentIdentifierJs>>
-			= GlobalScope.promise {
-		val contactsConverted: List<Contact> = arrayToList(
-			contacts,
-			"contacts",
-			{ x1: ContactJs ->
-				contact_fromJs(x1)
-			},
-		)
-		val result = contactApi.deleteContacts(
-			contactsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteContacts(contacts: Array<ContactJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val contactsConverted: List<Contact> = arrayToList(
+				contacts,
+				"contacts",
+				{ x1: ContactJs ->
+					contact_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.deleteContacts(
+				contactsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeContact(contact: ContactJs): Promise<Unit> = GlobalScope.promise {
@@ -2876,8 +3524,7 @@ internal class ContactApiImplJs(
 
 	}
 
-	override fun purgeContacts(contacts: Array<ContactJs>): Promise<Array<StoredDocumentIdentifierJs>>
-			= GlobalScope.promise {
+	override fun purgeContacts(contacts: Array<ContactJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val contactsConverted: List<Contact> = arrayToList(
 			contacts,
 			"contacts",
@@ -2896,8 +3543,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun getServiceCodesOccurrences(codeType: String, minOccurrences: Double):
-			Promise<Array<LabelledOccurenceJs>> = GlobalScope.promise {
+	override fun getServiceCodesOccurrences(codeType: String, minOccurrences: Double): Promise<Array<LabelledOccurenceJs>> = GlobalScope.promise {
 		val codeTypeConverted: String = codeType
 		val minOccurrencesConverted: Long = numberToLong(minOccurrences, "minOccurrences")
 		val result = contactApi.getServiceCodesOccurrences(
@@ -2912,8 +3558,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun getDataOwnersWithAccessTo(contact: ContactJs): Promise<EntityAccessInformationJs> =
-			GlobalScope.promise {
+	override fun getDataOwnersWithAccessTo(contact: ContactJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 		val contactConverted: Contact = contact_fromJs(contact)
 		val result = contactApi.getDataOwnersWithAccessTo(
 			contactConverted,
@@ -2921,8 +3566,7 @@ internal class ContactApiImplJs(
 		entityAccessInformation_toJs(result)
 	}
 
-	override fun getDataOwnersWithAccessToService(service: ServiceJs):
-			Promise<EntityAccessInformationJs> = GlobalScope.promise {
+	override fun getDataOwnersWithAccessToService(service: ServiceJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 		val serviceConverted: Service = service_fromJs(service)
 		val result = contactApi.getDataOwnersWithAccessToService(
 			serviceConverted,
@@ -2948,38 +3592,62 @@ internal class ContactApiImplJs(
 					contactShareOptions_fromJs(nonNull1)
 				}
 			}
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
 			val result = contactApi.shareWith(
 				delegateIdConverted,
 				contactConverted,
 				optionsConverted,
+				notificationModeConverted,
 			)
 			contact_toJs(result)
 		}
 	}
 
-	override fun shareWithMany(contact: DecryptedContactJs,
-			delegates: Record<String, ContactShareOptionsJs>): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
-		val contactConverted: DecryptedContact = contact_fromJs(contact)
-		val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
-			delegates,
-			"delegates",
-			{ x1: String ->
-				x1
-			},
-			{ x1: ContactShareOptionsJs ->
-				contactShareOptions_fromJs(x1)
-			},
-		)
-		val result = contactApi.shareWithMany(
-			contactConverted,
-			delegatesConverted,
-		)
-		contact_toJs(result)
+	override fun shareWithMany(
+		contact: DecryptedContactJs,
+		delegates: Record<String, ContactShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedContactJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val contactConverted: DecryptedContact = contact_fromJs(contact)
+			val delegatesConverted: Map<String, ContactShareOptions> = objectToMap(
+				delegates,
+				"delegates",
+				{ x1: String ->
+					x1
+				},
+				{ x1: ContactShareOptionsJs ->
+					contactShareOptions_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.shareWithMany(
+				contactConverted,
+				delegatesConverted,
+				notificationModeConverted,
+			)
+			contact_toJs(result)
+		}
 	}
 
-	override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
-			Promise<PaginatedListIteratorJs<DecryptedContactJs>> = GlobalScope.promise {
+	override fun filterContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<DecryptedContactJs>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
 		val result = contactApi.filterContactsBy(
 			filterConverted,
@@ -2992,8 +3660,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>):
-			Promise<PaginatedListIteratorJs<DecryptedServiceJs>> = GlobalScope.promise {
+	override fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<DecryptedServiceJs>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Service> = filterOptions_fromJs(filter)
 		val result = contactApi.filterServicesBy(
 			filterConverted,
@@ -3006,8 +3673,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
-			Promise<PaginatedListIteratorJs<DecryptedContactJs>> = GlobalScope.promise {
+	override fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<DecryptedContactJs>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Contact> = sortableFilterOptions_fromJs(filter)
 		val result = contactApi.filterContactsBySorted(
 			filterConverted,
@@ -3020,8 +3686,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
-			Promise<PaginatedListIteratorJs<DecryptedServiceJs>> = GlobalScope.promise {
+	override fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<DecryptedServiceJs>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Service> = sortableFilterOptions_fromJs(filter)
 		val result = contactApi.filterServicesBySorted(
 			filterConverted,
@@ -3034,122 +3699,222 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun createContact(entity: DecryptedContactJs): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
-		val entityConverted: DecryptedContact = contact_fromJs(entity)
-		val result = contactApi.createContact(
-			entityConverted,
-		)
-		contact_toJs(result)
+	override fun createContact(entity: DecryptedContactJs, options: dynamic): Promise<DecryptedContactJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: DecryptedContact = contact_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.createContact(
+				entityConverted,
+				notificationModeConverted,
+			)
+			contact_toJs(result)
+		}
 	}
 
-	override fun createContacts(entities: Array<DecryptedContactJs>):
-			Promise<Array<DecryptedContactJs>> = GlobalScope.promise {
-		val entitiesConverted: List<DecryptedContact> = arrayToList(
-			entities,
-			"entities",
-			{ x1: DecryptedContactJs ->
-				contact_fromJs(x1)
-			},
-		)
-		val result = contactApi.createContacts(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedContact ->
-				contact_toJs(x1)
-			},
-		)
+	override fun createContacts(entities: Array<DecryptedContactJs>, options: dynamic): Promise<Array<DecryptedContactJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<DecryptedContact> = arrayToList(
+				entities,
+				"entities",
+				{ x1: DecryptedContactJs ->
+					contact_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.createContacts(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedContact ->
+					contact_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteContactById(id: String, rev: String): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
-		val idConverted: String = id
-		val revConverted: String = rev
-		val result = contactApi.undeleteContactById(
-			idConverted,
-			revConverted,
-		)
-		contact_toJs(result)
+	override fun undeleteContactById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedContactJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val idConverted: String = id
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.undeleteContactById(
+				idConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			contact_toJs(result)
+		}
 	}
 
-	override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DecryptedContactJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = contactApi.undeleteContactsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedContact ->
-				contact_toJs(x1)
-			},
-		)
+	override fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedContactJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.undeleteContactsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedContact ->
+					contact_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteContact(contact: ContactJs): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
-		val contactConverted: Contact = contact_fromJs(contact)
-		val result = contactApi.undeleteContact(
-			contactConverted,
-		)
-		contact_toJs(result)
+	override fun undeleteContact(contact: ContactJs, options: dynamic): Promise<DecryptedContactJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val contactConverted: Contact = contact_fromJs(contact)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.undeleteContact(
+				contactConverted,
+				notificationModeConverted,
+			)
+			contact_toJs(result)
+		}
 	}
 
-	override fun undeleteContacts(contacts: Array<ContactJs>): Promise<Array<DecryptedContactJs>> =
-			GlobalScope.promise {
-		val contactsConverted: List<Contact> = arrayToList(
-			contacts,
-			"contacts",
-			{ x1: ContactJs ->
-				contact_fromJs(x1)
-			},
-		)
-		val result = contactApi.undeleteContacts(
-			contactsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedContact ->
-				contact_toJs(x1)
-			},
-		)
+	override fun undeleteContacts(contacts: Array<ContactJs>, options: dynamic): Promise<Array<DecryptedContactJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val contactsConverted: List<Contact> = arrayToList(
+				contacts,
+				"contacts",
+				{ x1: ContactJs ->
+					contact_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.undeleteContacts(
+				contactsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedContact ->
+					contact_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun modifyContact(entity: DecryptedContactJs): Promise<DecryptedContactJs> =
-			GlobalScope.promise {
-		val entityConverted: DecryptedContact = contact_fromJs(entity)
-		val result = contactApi.modifyContact(
-			entityConverted,
-		)
-		contact_toJs(result)
+	override fun modifyContact(entity: DecryptedContactJs, options: dynamic): Promise<DecryptedContactJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: DecryptedContact = contact_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.modifyContact(
+				entityConverted,
+				notificationModeConverted,
+			)
+			contact_toJs(result)
+		}
 	}
 
-	override fun modifyContacts(entities: Array<DecryptedContactJs>):
-			Promise<Array<DecryptedContactJs>> = GlobalScope.promise {
-		val entitiesConverted: List<DecryptedContact> = arrayToList(
-			entities,
-			"entities",
-			{ x1: DecryptedContactJs ->
-				contact_fromJs(x1)
-			},
-		)
-		val result = contactApi.modifyContacts(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedContact ->
-				contact_toJs(x1)
-			},
-		)
+	override fun modifyContacts(entities: Array<DecryptedContactJs>, options: dynamic): Promise<Array<DecryptedContactJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<DecryptedContact> = arrayToList(
+				entities,
+				"entities",
+				{ x1: DecryptedContactJs ->
+					contact_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = contactApi.modifyContacts(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedContact ->
+					contact_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun getContact(entityId: String): Promise<DecryptedContactJs?> = GlobalScope.promise {
@@ -3164,8 +3929,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun getContacts(entityIds: Array<String>): Promise<Array<DecryptedContactJs>> =
-			GlobalScope.promise {
+	override fun getContacts(entityIds: Array<String>): Promise<Array<DecryptedContactJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -3196,8 +3960,7 @@ internal class ContactApiImplJs(
 		)
 	}
 
-	override fun getServices(entityIds: Array<String>): Promise<Array<DecryptedServiceJs>> =
-			GlobalScope.promise {
+	override fun getServices(entityIds: Array<String>): Promise<Array<DecryptedServiceJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -3231,8 +3994,7 @@ internal class ContactApiImplJs(
 				},
 			)
 			val filterConverted: FilterOptions<Contact> = filterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
-					convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

@@ -24,6 +24,7 @@ import com.icure.cardinal.sdk.model.embed.EncryptedService
 import com.icure.cardinal.sdk.model.embed.Service
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.Subscribable
@@ -39,19 +40,32 @@ interface ContactBasicFlavourlessApi {
 	 * Deletes a contact. If you don't have write access to the contact the method will fail.
 	 * @param entityId id of the contact.
 	 * @param rev the latest known rev of the contact to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted contact.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteContactById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deleteContactById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many contacts. Ids that don't correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the contacts to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted contacts. If some entities couldn't be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteContactsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deleteContactsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a contact.
@@ -72,22 +86,37 @@ interface ContactBasicFlavourlessApi {
 	/**
 	 * Deletes a contact. If you don't have write access to the contact the method will fail.
 	 * @param contact the contact to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted contact.
 	 * @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
-	suspend fun deleteContact(contact: Contact): StoredDocumentIdentifier =
-		deleteContactById(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" })
+	suspend fun deleteContact(
+		contact: Contact,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deleteContactById(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" }, notificationMode)
 
 	/**
 	 * Deletes many contacts. Ignores contact for which you don't have write access or that don't match the latest revision.
 	 * @param contacts the contacts to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted contacts. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteContacts(contacts: List<Contact>): List<StoredDocumentIdentifier> =
-		deleteContactsByIds(contacts.map { contact ->
-			StoredDocumentIdentifier(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" })
-		})
+	suspend fun deleteContacts(
+		contacts: List<Contact>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deleteContactsByIds(
+			contacts.map { contact ->
+				StoredDocumentIdentifier(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" })
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a contact.
@@ -144,12 +173,20 @@ interface ContactBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.deleteContactById]
 	 */
-	suspend fun deleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deleteContactById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.deleteContactsByIds]
 	 */
-	suspend fun deleteContactsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deleteContactsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.purgeContactById]
@@ -164,14 +201,22 @@ interface ContactBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.deleteContact]
 	 */
-	suspend fun deleteContact(contact: GroupScoped<Contact>): GroupScoped<StoredDocumentIdentifier> =
-		deleteContactById(contact.toStoredDocumentIdentifier())
+	suspend fun deleteContact(
+		contact: GroupScoped<Contact>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deleteContactById(contact.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.deleteContacts]
 	 */
-	suspend fun deleteContacts(contacts: List<GroupScoped<Contact>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deleteContactsByIds(contacts.toStoredDocumentIdentifier())
+	suspend fun deleteContacts(
+		contacts: List<GroupScoped<Contact>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deleteContactsByIds(contacts.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [ContactBasicFlavourlessApi.purgeContact]
@@ -202,70 +247,119 @@ interface ContactBasicFlavouredApi<E : Contact, S : Service> {
 	/**
 	 * Create a new contact. The provided contact must have the encryption metadata initialized.
 	 * @param entity a contact with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created contact with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createContact(entity: E): E
+	suspend fun createContact(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Create multiple contacts. All the provided contacts must have the encryption metadata initialized, otherwise
 	 * this method fails without doing anything.
 	 * @param entities contacts with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created contacts with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of any contact in the input was not initialized.
 	 */
-	suspend fun createContacts(entities: List<E>): List<E>
+	suspend fun createContacts(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a contact that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteContactById(id: String, rev: String): E
+	suspend fun undeleteContactById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a batch of contacts that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the contacts to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteContactsByIds(entityIds: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeleteContactsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a contact that was marked as deleted.
 	 * @param contact the contact to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored contact.
 	 * @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
-	suspend fun undeleteContact(contact: Contact): E =
-		undeleteContactById(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" })
+	suspend fun undeleteContact(
+		contact: Contact,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E =
+		undeleteContactById(contact.id, requireNotNull(contact.rev) { "Can't delete a contact that has no rev" }, notificationMode)
 
 	/**
 	 * Restores a batch of contacts that were marked as deleted.
 	 * @param contacts the contacts to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteContacts(contacts: List<Contact>): List<E> =
-		undeleteContactsByIds(contacts.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteContacts(
+		contacts: List<Contact>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeleteContactsByIds(contacts.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a contact. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a contact with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the contact updated with the provided content and a new revision.
 	 */
-	suspend fun modifyContact(entity: E): E
+	suspend fun modifyContact(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies multiple contacts. Ignores all contacts for which you don't have write access.
 	 * Flavoured method.
 	 * @param entities contacts with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated contacts with a new revision.
 	 */
-	suspend fun modifyContacts(entities: List<E>): List<E>
+	suspend fun modifyContacts(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a contact by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -311,44 +405,76 @@ interface ContactBasicFlavouredInGroupApi<E : Contact, S: Service> {
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.createContact].
 	 */
-	suspend fun createContact(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun createContact(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.createContacts].
 	 */
-	suspend fun createContacts(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createContacts(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.undeleteContactById]
 	 */
-	suspend fun undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeleteContactById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.undeleteContactsByIds]
 	 */
-	suspend fun undeleteContactsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeleteContactsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.undeleteContact]
 	 */
-	suspend fun undeleteContact(contact: GroupScoped<Contact>): GroupScoped<E> =
-		undeleteContactById(contact.toStoredDocumentIdentifier())
+	suspend fun undeleteContact(
+		contact: GroupScoped<Contact>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeleteContactById(contact.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.undeleteContacts]
 	 */
-	suspend fun undeleteContacts(contacts: List<GroupScoped<E>>): List<GroupScoped<E>> =
-		undeleteContactsByIds(contacts.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteContacts(
+		contacts: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeleteContactsByIds(contacts.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.modifyContact]
 	 */
-	suspend fun modifyContact(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyContact(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.modifyContacts]
 	 */
-	suspend fun modifyContacts(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyContacts(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [ContactBasicFlavouredApi.getContact]
@@ -383,13 +509,17 @@ interface ContactFlavouredApi<E : Contact, S : Service> : ContactBasicFlavouredA
 	 * @param options specifies how the contact will be shared. By default, all data available to the current user
 	 * will be shared, and the delegate will have the same permissions as the current user on the contact. Refer
 	 * to the documentation of [ContactShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated contact if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		contact: E,
 		@DefaultValue("null")
-		options: ContactShareOptions? = null
+		options: ContactShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -401,11 +531,15 @@ interface ContactFlavouredApi<E : Contact, S : Service> : ContactBasicFlavouredA
 	 * @param contact the contact to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated contact.
 	 */
 	suspend fun shareWithMany(
 		contact: E,
-		delegates: Map<String, ContactShareOptions>
+		delegates: Map<String, ContactShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -469,7 +603,9 @@ interface ContactFlavouredInGroupApi<E : Contact, S : Service> : ContactBasicFla
 		delegate: EntityReferenceInGroup,
 		contact: GroupScoped<E>,
 		@DefaultValue("null")
-		options: ContactShareOptions? = null
+		options: ContactShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -477,7 +613,9 @@ interface ContactFlavouredInGroupApi<E : Contact, S : Service> : ContactBasicFla
 	 */
 	suspend fun shareWithMany(
 		contact: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**

@@ -1,5 +1,6 @@
 package com.icure.cardinal.sdk
 
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.api.AgendaApi
 import com.icure.cardinal.sdk.api.AuthApi
 import com.icure.cardinal.sdk.api.CalendarItemTypeApi
@@ -168,7 +169,8 @@ interface CardinalUnboundBaseSdk : CardinalBaseApis {
 				),
 				encryption = manifests,
 				rawApiConfig = rawApiConfig,
-				boundGroupProvider = boundGroupProvider
+				boundGroupProvider = boundGroupProvider,
+				defaultAnonymousDataOwnerNotificationMode = options.defaultAnonymousDataOwnerNotificationMode,
 			)
 			return object : CardinalUnboundBaseSdk, CardinalBaseApis by CardinalBaseApisImpl(authProvider, config) {}
 		}
@@ -282,7 +284,8 @@ interface CardinalBaseSdk : CardinalBaseApis {
 				),
 				encryption = manifests,
 				rawApiConfig = rawApiConfig,
-				boundGroup = boundGroup
+				boundGroup = boundGroup,
+				defaultAnonymousDataOwnerNotificationMode = options.defaultAnonymousDataOwnerNotificationMode,
 			)
 			return CardinalBaseSdkImpl(
 				authProvider,
@@ -626,6 +629,7 @@ private fun BasicSdkOptions.asInitialized() =
 		requestTimeout = requestTimeout,
 		requestRetryConfiguration = requestRetryConfiguration,
 		entityListDecodingStrategy = entityListDecodingStrategy,
+		defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode,
 	)
 
 private data class InitializedBaseSdkOptions(
@@ -633,6 +637,7 @@ private data class InitializedBaseSdkOptions(
 	val requestTimeout: Duration? = null,
 	val requestRetryConfiguration: RequestRetryConfiguration = RequestRetryConfiguration(),
 	val entityListDecodingStrategy: EntityListDecodingStrategy = EntityListDecodingStrategy.Strict,
+	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
 )
 
 private fun makeInitializedSdkOptions(
@@ -651,6 +656,7 @@ private fun makeInitializedSdkOptions(
 	entityListDecodingStrategy = base.entityListDecodingStrategy,
 	keyStorage = full.keyStorage,
 	baseStorage = storage,
+	defaultAnonymousDataOwnerNotificationMode = base.defaultAnonymousDataOwnerNotificationMode,
 )
 
 @InternalIcureApi

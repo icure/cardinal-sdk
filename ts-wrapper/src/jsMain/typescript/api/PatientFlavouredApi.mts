@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {PatientShareOptions} from '../crypto/entities/PatientShareOptions.mjs';
 import {Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface PatientFlavouredApi<E extends Patient> {
@@ -16,10 +17,12 @@ export interface PatientFlavouredApi<E extends Patient> {
 	 *  @param delegateId the owner that will gain access to the patient
 	 *  @param patient the patient to share with [delegateId]
 	 *  @param options specifies how the patient will be shared. Refer to the documentation of [PatientShareOptions] for more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated patient if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, patient: E,
-			options?: { options?: PatientShareOptions | undefined }): Promise<E>;
+			options?: { options?: PatientShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -31,9 +34,12 @@ export interface PatientFlavouredApi<E extends Patient> {
 	 *  @param patient the patient to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated patient.
 	 */
-	shareWithMany(patient: E, delegates: { [ key: string ]: PatientShareOptions }): Promise<E>;
+	shareWithMany(patient: E, delegates: { [ key: string ]: PatientShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -90,55 +96,73 @@ export interface PatientFlavouredApi<E extends Patient> {
 	 *
 	 *  Create a new patient. The provided patient must have the encryption metadata initialized.
 	 *  @param patient a patient with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created patient with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input wasn't initialized.
 	 */
-	createPatient(patient: E): Promise<E>;
+	createPatient(patient: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Bulk version of [createPatient], returns all the successfully created patients.
 	 *  If a patient couldn't be created (for example because there is already a patient with the same id) it will be
 	 *  excluded from the result.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	createPatients(patients: Array<E>): Promise<Array<E>>;
+	createPatients(patients: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a patient that was marked as deleted.
 	 *  @param patient the patient to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patient.
 	 *  @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
-	undeletePatient(patient: Patient): Promise<Patient>;
+	undeletePatient(patient: Patient,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Patient>;
 
 	/**
 	 *
 	 *  Restores a batch of patients that were marked as deleted.
 	 *  @param patients the patients to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patients. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeletePatients(patients: Array<Patient>): Promise<Array<E>>;
+	undeletePatients(patients: Array<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Modifies a patient. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a patient with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the patient updated with the provided content and a new revision.
 	 */
-	modifyPatient(entity: E): Promise<E>;
+	modifyPatient(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a patient that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeletePatientById(id: string, rev: string): Promise<E>;
+	undeletePatientById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -146,9 +170,12 @@ export interface PatientFlavouredApi<E extends Patient> {
 	 *  Ignores any entities that the current user is not allowed to restore or that have a revision different from the
 	 *  provided revision.
 	 *  @param ids the ids and revisions of the patients to restore
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entities.
 	 */
-	undeletePatientsByIds(ids: Array<StoredDocumentIdentifier>): Promise<Array<E>>;
+	undeletePatientsByIds(ids: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
@@ -192,8 +219,11 @@ export interface PatientFlavouredApi<E extends Patient> {
 	 *  Bulk version of [modifyPatient], returns all the successfully updated patients.
 	 *  If a patient couldn't be updated (for example because of a revision mismatch) it will be excluded from the
 	 *  result.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	modifyPatients(patients: Array<E>): Promise<Array<E>>;
+	modifyPatients(patients: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *

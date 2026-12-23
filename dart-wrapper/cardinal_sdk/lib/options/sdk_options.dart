@@ -1,5 +1,6 @@
 import 'package:cardinal_sdk/crypto/crypto_strategies.dart';
 import 'package:cardinal_sdk/model/user_group.dart';
+import 'package:cardinal_sdk/subscription/anonymous_data_owner_notification_mode.dart';
 import 'package:cardinal_sdk/utils/internal/callback_references.dart';
 import 'package:cardinal_sdk/utils/internal/crypto_strategies_callbacks.dart';
 
@@ -24,12 +25,22 @@ abstract interface class CommonSdkOptions {
   ///
   /// This option however could cause loss of data when connecting with incompatible versions of the backend, and should be disabled in production.
   bool get lenientJson;
+
+  /// The [AnonymousDataOwnerNotificationMode] used by the methods that write entities supporting subscriptions when
+  /// their `notificationMode` parameter is null.
+  ///
+  /// Defaults to [AnonymousDataOwnerNotificationMode.none]: anonymous data owners (usually patients) don't receive the
+  /// events of their subscriptions for changes made by other data owners. Set it to
+  /// [AnonymousDataOwnerNotificationMode.required] or [AnonymousDataOwnerNotificationMode.available] if your
+  /// application uses subscriptions for anonymous data owners.
+  AnonymousDataOwnerNotificationMode get defaultAnonymousDataOwnerNotificationMode;
 }
 
 class SdkOptions implements CommonSdkOptions {
   @override final EncryptedFieldsConfiguration encryptedFields;
   @override final bool lenientJson;
   @override final GroupSelector? groupSelector;
+  @override final AnonymousDataOwnerNotificationMode defaultAnonymousDataOwnerNotificationMode;
   /// Has only effect when logging in as an hcp user.
   ///
   /// If true the api will be initialized in a hierarchical mode, where each data owner is considered to have access
@@ -58,7 +69,8 @@ class SdkOptions implements CommonSdkOptions {
     this.useHierarchicalDataOwners = true,
     this.createTransferKeys = true,
     this.lenientJson = false,
-    this.cryptoStrategies
+    this.cryptoStrategies,
+    this.defaultAnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.none
   });
 
   static Map<String, dynamic> encode(SdkOptions value) {
@@ -68,7 +80,8 @@ class SdkOptions implements CommonSdkOptions {
       "createTransferKeys": value.createTransferKeys,
       "lenientJson": value.lenientJson,
       "groupSelector": _registerGroupSelectorCallback(value.groupSelector),
-      "cryptoStrategies": _registerCryptoStrategiesCallbacks(value.cryptoStrategies)
+      "cryptoStrategies": _registerCryptoStrategiesCallbacks(value.cryptoStrategies),
+      "defaultAnonymousDataOwnerNotificationMode": AnonymousDataOwnerNotificationMode.encode(value.defaultAnonymousDataOwnerNotificationMode)
     };
     return entityAsMap;
   }
@@ -78,11 +91,13 @@ class BasicSdkOptions implements CommonSdkOptions {
   @override final EncryptedFieldsConfiguration encryptedFields;
   @override final bool lenientJson;
   @override final GroupSelector? groupSelector;
+  @override final AnonymousDataOwnerNotificationMode defaultAnonymousDataOwnerNotificationMode;
 
   const BasicSdkOptions({
     this.encryptedFields = const EncryptedFieldsConfiguration(),
     this.lenientJson = false,
-    this.groupSelector
+    this.groupSelector,
+    this.defaultAnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.none
   });
 
   static Map<String, dynamic> encode(BasicSdkOptions value) {
@@ -90,6 +105,7 @@ class BasicSdkOptions implements CommonSdkOptions {
       "encryptedFields": EncryptedFieldsConfiguration.encode(value.encryptedFields),
       "lenientJson": value.lenientJson,
       "groupSelector": _registerGroupSelectorCallback(value.groupSelector),
+      "defaultAnonymousDataOwnerNotificationMode": AnonymousDataOwnerNotificationMode.encode(value.defaultAnonymousDataOwnerNotificationMode),
     };
     return entityAsMap;
   }

@@ -32,6 +32,7 @@ import com.icure.cardinal.sdk.model.EncryptedHealthElement
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.HealthElement
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Patient
@@ -42,6 +43,10 @@ import com.icure.cardinal.sdk.model.embed.DelegationTag
 import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
+import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
@@ -50,6 +55,7 @@ import com.icure.cardinal.sdk.options.EntitiesEncryptedFieldsManifests
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.serialization.HealthElementAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -134,60 +140,151 @@ private abstract class AbstractHealthElementBasicFlavouredApi<E : HealthElement>
 	protected val flavour: FlavouredApi<EncryptedHealthElement, E>
 ) : FlavouredApi<EncryptedHealthElement, E> by flavour {
 
-	protected suspend fun doCreateHealthElement(groupId: String?, entity: E): E {
+	protected suspend fun doCreateHealthElement(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForCreation(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.createHealthElement(c = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.createHealthElement(c = encrypted)
+			} else {
+				rawApi.createHealthElementInGroup(groupId = groupId, healthElementDto = encrypted)
+			}
 		} else {
-			rawApi.createHealthElementInGroup(groupId = groupId, healthElementDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.createHealthElementWithNotifications(healthElement = body)
+			} else {
+				rawApi.createHealthElementInGroupWithNotifications(groupId = groupId, healthElement = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
 	}
 
-	protected suspend fun doCreateHealthElements(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { healthElements ->
+	protected suspend fun doCreateHealthElements(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { healthElements ->
 		val encrypted = validateAndMaybeEncrypt(groupId, healthElements)
-		return if (groupId == null) {
-			rawApi.createHealthElements(healthElementDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.createHealthElements(healthElementDtos = encrypted)
+			} else {
+				rawApi.createHealthElementsInGroup(groupId = groupId, healthElementDtos = encrypted)
+			}
 		} else {
-			rawApi.createHealthElementsInGroup(groupId = groupId, healthElementDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.createHealthElementsWithNotifications(healthElements = body)
+			} else {
+				rawApi.createHealthElementsInGroupWithNotifications(groupId = groupId, healthElements = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
 	}
 
-	protected suspend fun doUndeleteHealthElement(groupId: String?, entityId: String, rev: String): E =
-		if (groupId == null) {
-			rawApi.undeleteHealthElement(healthElementId = entityId, rev = rev)
-		} else {
-			rawApi.undeleteHealthElementInGroup(groupId = groupId, healthElementId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode) { ids ->
+			if (groupId == null) {
+				rawApi.getHealthElements(healthElementIds = ListOfIds(ids))
+			} else {
+				rawApi.getHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIds(ids))
+			}.successBody()
+		}
 
-	protected suspend fun doUndeleteHealthElements(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
-		if (groupId == null) {
-			rawApi.undeleteHealthElements(healthElementIds = ListOfIdsAndRev(ids))
+	protected suspend fun doUndeleteHealthElement(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.undeleteHealthElement(healthElementId = entityId, rev = rev)
+			} else {
+				rawApi.undeleteHealthElementInGroup(groupId = groupId, healthElementId = entityId, rev = rev)
+			}
 		} else {
-			rawApi.undeleteHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIdsAndRev(ids))
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.undeleteHealthElementWithNotifications(healthElement = body)
+			} else {
+				rawApi.undeleteHealthElementInGroupWithNotifications(groupId = groupId, healthElement = body)
+			}
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	}
+
+	protected suspend fun doUndeleteHealthElements(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.undeleteHealthElements(healthElementIds = ListOfIdsAndRev(ids))
+			} else {
+				rawApi.undeleteHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIdsAndRev(ids))
+			}
+		} else {
+			val body = ids.idsWithNotifications(notify)
+			if (groupId == null) {
+				rawApi.undeleteHealthElementsWithNotifications(healthElements = body)
+			} else {
+				rawApi.undeleteHealthElementsInGroupWithNotifications(groupId = groupId, healthElements = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doModifyHealthElement(groupId: String?, entity: E): E {
+	protected suspend fun doModifyHealthElement(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForModification(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.modifyHealthElement(healthElementDto = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.modifyHealthElement(healthElementDto = encrypted)
+			} else {
+				rawApi.modifyHealthElementInGroup(groupId = groupId, healthElementDto = encrypted)
+			}
 		} else {
-			rawApi.modifyHealthElementInGroup(groupId = groupId, healthElementDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.modifyHealthElementWithNotifications(healthElement = body)
+			} else {
+				rawApi.modifyHealthElementInGroupWithNotifications(groupId = groupId, healthElement = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doModifyHealthElements(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { healthElements ->
+	protected suspend fun doModifyHealthElements(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { healthElements ->
 		val encrypted = validateAndMaybeEncrypt(groupId, healthElements)
-		return if (groupId == null) {
-			rawApi.modifyHealthElements(healthElementDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.modifyHealthElements(healthElementDtos = encrypted)
+			} else {
+				rawApi.modifyHealthElementsInGroup(groupId = groupId, healthElementDtos = encrypted)
+			}
 		} else {
-			rawApi.modifyHealthElementsInGroup(groupId = groupId, healthElementDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.modifyHealthElementsWithNotifications(healthElements = body)
+			} else {
+				rawApi.modifyHealthElementsInGroupWithNotifications(groupId = groupId, healthElements = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -216,23 +313,29 @@ private class HealthElementBasicFlavouredApiImpl<E: HealthElement>(
 	flavour: FlavouredApi<EncryptedHealthElement, E>
 ) : HealthElementBasicFlavouredApi<E>, AbstractHealthElementBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createHealthElement(entity: E): E = doCreateHealthElement(groupId = null, entity = entity)
+	override suspend fun createHealthElement(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doCreateHealthElement(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun createHealthElements(entities: List<E>): List<E> {
+	override suspend fun createHealthElements(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForCreation(entities)
-		return doCreateHealthElements(groupId = null, entities = entities)
+		return doCreateHealthElements(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
-	override suspend fun undeleteHealthElementById(id: String, rev: String): E = doUndeleteHealthElement(groupId = null, entityId = id, rev = rev)
+	override suspend fun undeleteHealthElementById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doUndeleteHealthElement(groupId = null, entityId = id, rev = rev, notificationMode = notificationMode)
 
-	override suspend fun undeleteHealthElementsByIds(entityIds: List<StoredDocumentIdentifier>): List<E> =
-		doUndeleteHealthElements(groupId = null, entityIds = entityIds)
+	override suspend fun undeleteHealthElementsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		doUndeleteHealthElements(groupId = null, entityIds = entityIds, notificationMode = notificationMode)
 
-	override suspend fun modifyHealthElement(entity: E): E = doModifyHealthElement(groupId = null, entity = entity)
+	override suspend fun modifyHealthElement(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doModifyHealthElement(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun modifyHealthElements(entities: List<E>): List<E> {
+	override suspend fun modifyHealthElements(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForModification(entities)
-		return doModifyHealthElements(groupId = null, entities = entities)
+		return doModifyHealthElements(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
 	override suspend fun getHealthElement(entityId: String): E? = doGetHealthElement(groupId = null, entityId = entityId)
@@ -247,35 +350,53 @@ private class HealthElementBasicFlavouredInGroupApiImpl<E: HealthElement>(
 	flavour: FlavouredApi<EncryptedHealthElement, E>
 ) : HealthElementBasicFlavouredInGroupApi<E>, AbstractHealthElementBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createHealthElement(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doCreateHealthElement(groupId = groupId, entity = it)
+	override suspend fun createHealthElement(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doCreateHealthElement(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun createHealthElements(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun createHealthElements(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForCreationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doCreateHealthElements(groupId = groupId, entities = chunk)
+			doCreateHealthElements(groupId = groupId, entities = chunk, notificationMode = notificationMode)
 		}
 	}
 
-	override suspend fun undeleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E> =
+	override suspend fun undeleteHealthElementById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> =
 		groupScopedWith(entityId) { groupId, it ->
-			doUndeleteHealthElement(groupId = groupId, entityId = it.id, rev = it.rev)
+			doUndeleteHealthElement(groupId = groupId, entityId = it.id, rev = it.rev, notificationMode = notificationMode)
 		}
 
-	override suspend fun undeleteHealthElementsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>> =
+	override suspend fun undeleteHealthElementsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doUndeleteHealthElements(groupId = groupId, entityIds = chunk)
+			doUndeleteHealthElements(groupId = groupId, entityIds = chunk, notificationMode = notificationMode)
 		}
 
-	override suspend fun modifyHealthElement(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doModifyHealthElement(groupId = groupId, entity = it)
+	override suspend fun modifyHealthElement(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doModifyHealthElement(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun modifyHealthElements(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun modifyHealthElements(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForModificationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doModifyHealthElements(groupId = groupId, entities = chunk)
+			doModifyHealthElements(groupId = groupId, entities = chunk, notificationMode = notificationMode)
 		}
 	}
 
@@ -298,25 +419,51 @@ private abstract class AbstractHealthElementFlavouredApi<E : HealthElement>(
 	protected suspend fun doShareWithMany(
 		entityGroupId: String?,
 		healthElement: E,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>
-	): E =
-		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
-			entityGroupId,
-			healthElement,
-			EntityWithEncryptionMetadataTypeName.HealthElement,
-			delegates,
-			true,
-			{ doGetHealthElement(entityGroupId, it) ?: throw NotFoundException("HealthElement $it not found") },
-			{
-				maybeDecrypt(
-					entityGroupId,
-					if (entityGroupId == null)
-						rawApi.bulkShare(request = it).successBody()
-					else
-						rawApi.bulkShare(request = it, groupId = entityGroupId).successBody()
-				)
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = entityGroupId,
+			entityType = EntityWithEncryptionMetadataTypeName.HealthElement,
+			mode = notificationMode,
+			entities = listOf(healthElement),
+			newDelegates = mapOf(healthElement.id to delegates.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+			entityGroupId = entityGroupId,
+			entity = healthElement,
+			entityType = EntityWithEncryptionMetadataTypeName.HealthElement,
+			delegates = delegates,
+			autoRetry = true,
+			getUpdatedEntity = {
+				notifications.updated(doGetHealthElement(entityGroupId, it) ?: throw NotFoundException("HealthElement $it not found"))
+			},
+			doRequestBulkShareOrUpdate = { request ->
+				maybeDecrypt(entityGroupId, doBulkShare(entityGroupId, request, notifications.dataOwnersToNotify(request)))
 			}
 		).updatedEntityOrThrow()
+	}
+
+	private suspend fun doBulkShare(
+		groupId: String?,
+		request: BulkShareOrUpdateMetadataParams,
+		notify: Map<String, Set<String>>,
+	): List<EntityBulkShareResult<EncryptedHealthElement>> =
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.bulkShare(request = request)
+			} else {
+				rawApi.bulkShare(request = request, groupId = groupId)
+			}
+		} else {
+			val body = BulkShareWithNotifications(request = request, notify = notify)
+			if (groupId == null) {
+				rawApi.bulkShareWithNotifications(bulkShare = body)
+			} else {
+				rawApi.bulkShareInGroupWithNotifications(groupId = groupId, bulkShare = body)
+			}
+		}.successBody()
 }
 
 @InternalIcureApi
@@ -332,11 +479,16 @@ private class HealthElementFlavouredApiImpl<E : HealthElement>(
 		delegateId: String,
 		healthElement: E,
 		options: HealthElementShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(healthElement, mapOf(delegateId to (options ?: HealthElementShareOptions())))
+		shareWithMany(healthElement, mapOf(delegateId to (options ?: HealthElementShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(healthElement: E, delegates: Map<String, HealthElementShareOptions>): E =
-		doShareWithMany(null, healthElement, delegates.keyAsLocalDataOwnerReferences())
+	override suspend fun shareWithMany(
+		healthElement: E,
+		delegates: Map<String, HealthElementShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
+		doShareWithMany(null, healthElement, delegates.keyAsLocalDataOwnerReferences(), notificationMode)
 
 	override suspend fun filterHealthElementsBy(filter: FilterOptions<HealthElement>): PaginatedListIterator<E> =
 		IdsPageIterator(
@@ -360,19 +512,22 @@ private class HealthElementFlavouredInGroupApiImpl<E : HealthElement>(
 	override suspend fun shareWith(
 		delegate: EntityReferenceInGroup,
 		healthElement: GroupScoped<E>,
-		options: HealthElementShareOptions?
+		options: HealthElementShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		shareWithMany(healthElement, mapOf(delegate to (options ?: HealthElementShareOptions())))
+		shareWithMany(healthElement, mapOf(delegate to (options ?: HealthElementShareOptions())), notificationMode)
 
 	override suspend fun shareWithMany(
 		healthElement: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
 		GroupScoped(
 			doShareWithMany(
 				healthElement.groupId,
 				healthElement.entity,
-				delegates
+				delegates,
+				notificationMode,
 			),
 			healthElement.groupId
 		)
@@ -396,19 +551,62 @@ private abstract class AbstractHealthElementBasicFlavourless(
 	protected val config: BasicApiConfiguration
 ) {
 
-	protected suspend fun doDeleteHealthElement(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
-		if (groupId == null) {
-			rawApi.deleteHealthElement(healthElementId = entityId, rev = rev)
-		} else {
-			rawApi.deleteHealthElementInGroup(groupId = groupId, healthElementId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
-
-	protected suspend fun doDeleteHealthElements(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.HealthElement, notificationMode) { ids ->
 			if (groupId == null) {
-				rawApi.deleteHealthElementsWithRev(healthElementIds = ListOfIdsAndRev(ids))
+				rawApi.getHealthElements(healthElementIds = ListOfIds(ids))
 			} else {
-				rawApi.deleteHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIdsAndRev(ids))
+				rawApi.getHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doDeleteHealthElement(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.deleteHealthElement(healthElementId = entityId, rev = rev)
+			} else {
+				rawApi.deleteHealthElementInGroup(groupId = groupId, healthElementId = entityId, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.deleteHealthElementWithNotifications(healthElement = body)
+			} else {
+				rawApi.deleteHealthElementInGroupWithNotifications(groupId = groupId, healthElement = body)
+			}
+		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	}
+
+	protected suspend fun doDeleteHealthElements(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.deleteHealthElementsWithRev(healthElementIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.deleteHealthElementsInGroup(groupId = groupId, healthElementIds = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.deleteHealthElementsWithNotifications(healthElements = body)
+				} else {
+					rawApi.deleteHealthElementsInGroupWithNotifications(groupId = groupId, healthElements = body)
+				}
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
@@ -443,11 +641,18 @@ private class HealthElementBasicFlavourlessApiImpl(
 	config: BasicApiConfiguration
 ) : AbstractHealthElementBasicFlavourless(rawApi, config), HealthElementBasicFlavourlessApi {
 
-	override suspend fun deleteHealthElementById(entityId: String, rev: String): StoredDocumentIdentifier =
-		doDeleteHealthElement(groupId = null, entityId, rev)
+	override suspend fun deleteHealthElementById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier =
+		doDeleteHealthElement(groupId = null, entityId, rev, notificationMode)
 
-	override suspend fun deleteHealthElementsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		doDeleteHealthElements(groupId = null, entityIds)
+	override suspend fun deleteHealthElementsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		doDeleteHealthElements(groupId = null, entityIds, notificationMode)
 
 	override suspend fun purgeHealthElementById(id: String, rev: String) {
 		doPurgeHealthElement(groupId = null, entityId = id, rev = rev)
@@ -465,14 +670,20 @@ private class HealthElementBasicFlavourlessInGroupApiImpl(
 	rawApi: RawHealthElementApi,
 	config: BasicApiConfiguration
 ) : AbstractHealthElementBasicFlavourless(rawApi, config), HealthElementBasicFlavourlessInGroupApi {
-	override suspend fun deleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
+	override suspend fun deleteHealthElementById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
-			doDeleteHealthElement(groupId, it.id, it.rev)
+			doDeleteHealthElement(groupId, it.id, it.rev, notificationMode)
 		}
 
-	override suspend fun deleteHealthElementsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>> =
+	override suspend fun deleteHealthElementsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doDeleteHealthElements(groupId, entities)
+			doDeleteHealthElements(groupId, entities, notificationMode)
 		}
 
 	override suspend fun purgeHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>) {

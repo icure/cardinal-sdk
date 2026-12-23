@@ -25,35 +25,39 @@ public external interface ContactFlavouredApiJs<E : ContactJs, S : ServiceJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(contact: E, delegates: Record<String, ContactShareOptionsJs>): Promise<E>
+	public fun shareWithMany(
+		contact: E,
+		delegates: Record<String, ContactShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
-	public fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterContactsBy(filter: FilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>):
-			Promise<PaginatedListIteratorJs<S>>
+	public fun filterServicesBy(filter: FilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<S>>
 
-	public fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterContactsBySorted(filter: SortableFilterOptionsJs<ContactJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
-			Promise<PaginatedListIteratorJs<S>>
+	public fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>): Promise<PaginatedListIteratorJs<S>>
 
-	public fun createContact(entity: E): Promise<E>
+	public fun createContact(entity: E, options: dynamic): Promise<E>
 
-	public fun createContacts(entities: Array<E>): Promise<Array<E>>
+	public fun createContacts(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
-	public fun undeleteContactById(id: String, rev: String): Promise<E>
+	public fun undeleteContactById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<E>>
+	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
 
-	public fun undeleteContact(contact: ContactJs): Promise<E>
+	public fun undeleteContact(contact: ContactJs, options: dynamic): Promise<E>
 
-	public fun undeleteContacts(contacts: Array<ContactJs>): Promise<Array<E>>
+	public fun undeleteContacts(contacts: Array<ContactJs>, options: dynamic): Promise<Array<E>>
 
-	public fun modifyContact(entity: E): Promise<E>
+	public fun modifyContact(entity: E, options: dynamic): Promise<E>
 
-	public fun modifyContacts(entities: Array<E>): Promise<Array<E>>
+	public fun modifyContacts(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
 	public fun getContact(entityId: String): Promise<E?>
 

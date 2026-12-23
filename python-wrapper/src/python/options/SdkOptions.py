@@ -3,6 +3,7 @@ from typing import List, Optional
 from cardinal_sdk.CryptoStrategies import CryptoStrategies
 from cardinal_sdk.storage.StorageFacadeOptions import StorageOptions
 from cardinal_sdk.options.JsonPatcher import JsonPatcher
+from cardinal_sdk.model import AnonymousDataOwnerNotificationMode
 
 
 @dataclass
@@ -111,6 +112,9 @@ class SdkOptions:
     json_patcher: Optional[JsonPatcher] = None
     ignoreUnknownFields: bool = False
     designDocSchemaVersion: Optional[int] = None
+    # Mode used by methods that write entities supporting subscriptions when their notification_mode is None.
+    # Refer to AnonymousDataOwnerNotificationMode.
+    default_anonymous_data_owner_notification_mode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
 
 
 def _serialize_encrypted_fields(fields: EncryptedFieldsConfiguration):

@@ -65,7 +65,8 @@ class CardinalSdk:
             'createTransferKeys': options.create_transfer_keys,
             'keyStorage': key_storage_info[0],
             'ignoreUnknownFields': options.ignoreUnknownFields,
-            'designDocSchemaVersion': options.designDocSchemaVersion
+            'designDocSchemaVersion': options.designDocSchemaVersion,
+            'defaultAnonymousDataOwnerNotificationMode': options.default_anonymous_data_owner_notification_mode.__serialize__()
         }
 
         # need to keep a reference to avoid GC

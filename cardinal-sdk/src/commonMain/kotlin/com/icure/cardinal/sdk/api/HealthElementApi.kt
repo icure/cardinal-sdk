@@ -20,6 +20,7 @@ import com.icure.cardinal.sdk.model.User
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -33,19 +34,32 @@ interface HealthElementBasicFlavourlessApi  {
 	 * Deletes a healthElement. If you don't have write access to the healthElement the method will fail.
 	 * @param entityId id of the healthElement.
 	 * @param rev the latest known rev of the healthElement to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElement.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteHealthElementById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deleteHealthElementById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many healthElements. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the healthElements to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElements. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteHealthElementsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deleteHealthElementsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a healthElement.
@@ -66,22 +80,41 @@ interface HealthElementBasicFlavourlessApi  {
 	/**
 	 * Deletes a healthElement. If you don't have write access to the healthElement the method will fail.
 	 * @param healthElement the healthElement to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElement.
 	 * @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
-	suspend fun deleteHealthElement(healthElement: HealthElement): StoredDocumentIdentifier =
-		deleteHealthElementById(healthElement.id, requireNotNull(healthElement.rev) { "Can't delete an healthElement that has no rev" })
+	suspend fun deleteHealthElement(
+		healthElement: HealthElement,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deleteHealthElementById(
+			healthElement.id,
+			requireNotNull(healthElement.rev) { "Can't delete an healthElement that has no rev" },
+			notificationMode,
+		)
 
 	/**
 	 * Deletes many healthElements. Ignores healthElement for which you don't have write access or that don't match the latest revision.
 	 * @param healthElements the healthElements to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElements. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteHealthElements(healthElements: List<HealthElement>): List<StoredDocumentIdentifier> =
-		deleteHealthElementsByIds(healthElements.map { healthElement ->
-			healthElement.toStoredDocumentIdentifier()
-		})
+	suspend fun deleteHealthElements(
+		healthElements: List<HealthElement>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deleteHealthElementsByIds(
+			healthElements.map { healthElement ->
+				healthElement.toStoredDocumentIdentifier()
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a healthElement.
@@ -116,12 +149,20 @@ interface HealthElementBasicFlavourlessInGroupApi  {
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElementById]
 	 */
-	suspend fun deleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deleteHealthElementById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElementsByIds]
 	 */
-	suspend fun deleteHealthElementsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deleteHealthElementsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.purgeHealthElementById]
@@ -136,14 +177,22 @@ interface HealthElementBasicFlavourlessInGroupApi  {
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElement]
 	 */
-	suspend fun deleteHealthElement(healthElement: GroupScoped<HealthElement>): GroupScoped<StoredDocumentIdentifier> =
-		deleteHealthElementById(healthElement.toStoredDocumentIdentifier())
+	suspend fun deleteHealthElement(
+		healthElement: GroupScoped<HealthElement>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deleteHealthElementById(healthElement.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElements]
 	 */
-	suspend fun deleteHealthElements(healthElements: List<GroupScoped<HealthElement>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deleteHealthElementsByIds(healthElements.toStoredDocumentIdentifier())
+	suspend fun deleteHealthElements(
+		healthElements: List<GroupScoped<HealthElement>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deleteHealthElementsByIds(healthElements.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [HealthElementBasicFlavourlessApi.purgeHealthElement]
@@ -169,70 +218,123 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	/**
 	 * Create a new health element. The provided health element must have the encryption metadata initialized.
 	 * @param entity a health element with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created health element with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createHealthElement(entity: E): E
+	suspend fun createHealthElement(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Create multiple health elements. All the provided health elements must have the encryption metadata initialized, otherwise
 	 * this method fails without doing anything.
 	 * @param entities health elements with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created health elements with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of any health element in the input was not initialized.
 	 */
-	suspend fun createHealthElements(entities: List<E>): List<E>
+	suspend fun createHealthElements(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a healthElement that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteHealthElementById(id: String, rev: String): E
+	suspend fun undeleteHealthElementById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a batch of healthElementIds that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the healthElementIds to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElementIds. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteHealthElementsByIds(entityIds: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeleteHealthElementsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a healthElement that was marked as deleted.
 	 * @param healthElement the healthElement to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElement.
 	 * @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
-	suspend fun undeleteHealthElement(healthElement: HealthElement): E =
-		undeleteHealthElementById(healthElement.id, requireNotNull(healthElement.rev) { "Can't delete an healthElement that has no rev" })
+	suspend fun undeleteHealthElement(
+		healthElement: HealthElement,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E =
+		undeleteHealthElementById(
+			healthElement.id,
+			requireNotNull(healthElement.rev) { "Can't delete an healthElement that has no rev" },
+			notificationMode,
+		)
 
 	/**
 	 * Restores a batch of healthElements that were marked as deleted.
 	 * @param healthElements the healthElements to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElements. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteHealthElements(healthElements: List<HealthElement>): List<E> =
-		undeleteHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteHealthElements(
+		healthElements: List<HealthElement>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeleteHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a health element. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a health element with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the health element updated with the provided content and a new revision.
 	 */
-	suspend fun modifyHealthElement(entity: E): E
+	suspend fun modifyHealthElement(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies multiple health elements. Ignores all health elements for which you don't have write access.
 	 * Flavoured method.
 	 * @param entities health elements with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health elements with a new revision.
 	 */
-	suspend fun modifyHealthElements(entities: List<E>): List<E>
+	suspend fun modifyHealthElements(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a health element by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -258,44 +360,76 @@ interface HealthElementBasicFlavouredInGroupApi<E : HealthElement> {
 	/**
 	 * In-group version of [HealthElementApi.createHealthElement]
 	 */
-	suspend fun createHealthElement(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun createHealthElement(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [HealthElementApi.createHealthElements]
 	 */
-	suspend fun createHealthElements(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createHealthElements(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElementById]
 	 */
-	suspend fun undeleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeleteHealthElementById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElementsByIds]
 	 */
-	suspend fun undeleteHealthElementsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeleteHealthElementsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElement]
 	 */
-	suspend fun undeleteHealthElement(healthElement: GroupScoped<HealthElement>): GroupScoped<E> =
-		undeleteHealthElementById(healthElement.toStoredDocumentIdentifier())
+	suspend fun undeleteHealthElement(
+		healthElement: GroupScoped<HealthElement>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeleteHealthElementById(healthElement.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElements]
 	 */
-	suspend fun undeleteHealthElements(healthElements: List<GroupScoped<E>>): List<GroupScoped<E>> =
-		undeleteHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteHealthElements(
+		healthElements: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeleteHealthElementsByIds(healthElements.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.modifyHealthElement]
 	 */
-	suspend fun modifyHealthElement(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyHealthElement(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.modifyHealthElements]
 	 */
-	suspend fun modifyHealthElements(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyHealthElements(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [HealthElementBasicFlavouredApi.getHealthElement]
@@ -320,13 +454,17 @@ interface HealthElementFlavouredApi<E : HealthElement> : HealthElementBasicFlavo
 	 * @param options specifies how the health element will be shared. By default, all data available to the current user
 	 * will be shared, and the delegate will have the same permissions as the current user on the health element. Refer
 	 * to the documentation of [HealthElementShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health element if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		healthElement: E,
 		@DefaultValue("null")
-		options: HealthElementShareOptions? = null
+		options: HealthElementShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -338,11 +476,15 @@ interface HealthElementFlavouredApi<E : HealthElement> : HealthElementBasicFlavo
 	 * @param healthElement the health element to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health element.
 	 */
 	suspend fun shareWithMany(
 		healthElement: E,
-		delegates: Map<String, HealthElementShareOptions>
+		delegates: Map<String, HealthElementShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -384,7 +526,9 @@ interface HealthElementFlavouredInGroupApi<E : HealthElement> : HealthElementBas
 		delegate: EntityReferenceInGroup,
 		healthElement: GroupScoped<E>,
 		@DefaultValue("null")
-		options: HealthElementShareOptions? = null
+		options: HealthElementShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -392,7 +536,9 @@ interface HealthElementFlavouredInGroupApi<E : HealthElement> : HealthElementBas
 	 */
 	suspend fun shareWithMany(
 		healthElement: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, HealthElementShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**

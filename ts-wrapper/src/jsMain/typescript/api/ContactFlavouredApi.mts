@@ -4,6 +4,7 @@ import {ContactShareOptions} from '../crypto/entities/ContactShareOptions.mjs';
 import {Contact} from '../model/Contact.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {Service} from '../model/embed/Service.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface ContactFlavouredApi<E extends Contact, S extends Service> {
@@ -19,10 +20,12 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  @param options specifies how the contact will be shared. By default, all data available to the current user
 	 *  will be shared, and the delegate will have the same permissions as the current user on the contact. Refer
 	 *  to the documentation of [ContactShareOptions] for more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contact if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, contact: E,
-			options?: { options?: ContactShareOptions | undefined }): Promise<E>;
+			options?: { options?: ContactShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -34,9 +37,12 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  @param contact the contact to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contact.
 	 */
-	shareWithMany(contact: E, delegates: { [ key: string ]: ContactShareOptions }): Promise<E>;
+	shareWithMany(contact: E, delegates: { [ key: string ]: ContactShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -98,75 +104,99 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *
 	 *  Create a new contact. The provided contact must have the encryption metadata initialized.
 	 *  @param entity a contact with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contact with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createContact(entity: E): Promise<E>;
+	createContact(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Create multiple contacts. All the provided contacts must have the encryption metadata initialized, otherwise
 	 *  this method fails without doing anything.
 	 *  @param entities contacts with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contacts with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any contact in the input was not initialized.
 	 */
-	createContacts(entities: Array<E>): Promise<Array<E>>;
+	createContacts(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a contact that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeleteContactById(id: string, rev: string): Promise<E>;
+	undeleteContactById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the contacts to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<E>>;
+	undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a contact that was marked as deleted.
 	 *  @param contact the contact to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contact.
 	 *  @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
-	undeleteContact(contact: Contact): Promise<E>;
+	undeleteContact(contact: Contact,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param contacts the contacts to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteContacts(contacts: Array<Contact>): Promise<Array<E>>;
+	undeleteContacts(contacts: Array<Contact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Modifies a contact. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a contact with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the contact updated with the provided content and a new revision.
 	 */
-	modifyContact(entity: E): Promise<E>;
+	modifyContact(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Modifies multiple contacts. Ignores all contacts for which you don't have write access.
 	 *  Flavoured method.
 	 *  @param entities contacts with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contacts with a new revision.
 	 */
-	modifyContacts(entities: Array<E>): Promise<Array<E>>;
+	modifyContacts(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *

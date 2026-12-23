@@ -3,6 +3,7 @@ import {UserGroup} from "../model/UserGroup.mjs";
 import {KeyStorageFacade} from "../storage/StorageFacade.mjs";
 import {CryptoStrategies} from "../crypto/CryptoStrategies.mjs";
 import {CardinalKeyStorageOptions} from "../cardinal-sdk-ts.mjs";
+import {AnonymousDataOwnerNotificationMode} from "../subscription/AnonymousDataOwnerNotificationMode.mjs";
 
 export interface SdkOptions {
   /**
@@ -87,6 +88,16 @@ export interface SdkOptions {
    * Refer to {@link EntityListDecodingStrategy}. Defaults to {@link EntityListDecodingStrategy.Strict}.
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * The {@link AnonymousDataOwnerNotificationMode} used by the methods that write entities supporting subscriptions when
+   * their `notificationMode` parameter is undefined.
+   *
+   * Defaults to {@link AnonymousDataOwnerNotificationMode.None}: anonymous data owners (usually patients) don't receive
+   * the events of their subscriptions for changes made by other data owners. Set it to
+   * {@link AnonymousDataOwnerNotificationMode.Required} or {@link AnonymousDataOwnerNotificationMode.Available} if your
+   * application uses subscriptions for anonymous data owners.
+   */
+  readonly defaultAnonymousDataOwnerNotificationMode?: AnonymousDataOwnerNotificationMode
 }
 
 export interface BasicSdkOptions {
@@ -125,6 +136,10 @@ export interface BasicSdkOptions {
    * Refer to {@link SdkOptions.entityListDecodingStrategy }
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * Refer to {@link SdkOptions.defaultAnonymousDataOwnerNotificationMode }
+   */
+  readonly defaultAnonymousDataOwnerNotificationMode?: AnonymousDataOwnerNotificationMode
 }
 
 /**

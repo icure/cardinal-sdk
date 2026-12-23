@@ -11,6 +11,7 @@ import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {User} from '../model/User.mjs';
 import {AccessLevel} from '../model/embed/AccessLevel.mjs';
 import {HexString} from '../model/specializations/HexString.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {EntitySubscription} from '../subscription/EntitySubscription.mjs';
 import {EntitySubscriptionConfiguration} from '../subscription/EntitySubscriptionConfiguration.mjs';
 import {SubscriptionEventType} from '../subscription/SubscriptionEventType.mjs';
@@ -199,20 +200,26 @@ export interface HealthElementApi {
 	 *  Deletes a healthElement. If you don't have write access to the healthElement the method will fail.
 	 *  @param entityId id of the healthElement.
 	 *  @param rev the latest known rev of the healthElement to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted healthElement.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	deleteHealthElementById(entityId: string, rev: string): Promise<StoredDocumentIdentifier>;
+	deleteHealthElementById(entityId: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<StoredDocumentIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many healthElements. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the healthElements to delete.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted healthElements. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
-	deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<StoredDocumentIdentifier>>;
+	deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<StoredDocumentIdentifier>>;
 
 	/**
 	 *
@@ -236,19 +243,25 @@ export interface HealthElementApi {
 	 *
 	 *  Deletes a healthElement. If you don't have write access to the healthElement the method will fail.
 	 *  @param healthElement the healthElement to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted healthElement.
 	 *  @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
-	deleteHealthElement(healthElement: HealthElement): Promise<StoredDocumentIdentifier>;
+	deleteHealthElement(healthElement: HealthElement,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<StoredDocumentIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many healthElements. Ignores healthElement for which you don't have write access or that don't match the latest revision.
 	 *  @param healthElements the healthElements to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted healthElements. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
-	deleteHealthElements(healthElements: Array<HealthElement>): Promise<Array<StoredDocumentIdentifier>>;
+	deleteHealthElements(healthElements: Array<HealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<StoredDocumentIdentifier>>;
 
 	/**
 	 *
@@ -289,10 +302,12 @@ export interface HealthElementApi {
 	 *  @param options specifies how the health element will be shared. By default, all data available to the current user
 	 *  will be shared, and the delegate will have the same permissions as the current user on the health element. Refer
 	 *  to the documentation of [HealthElementShareOptions] for more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated health element if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, healthElement: DecryptedHealthElement,
-			options?: { options?: HealthElementShareOptions | undefined }): Promise<DecryptedHealthElement>;
+			options?: { options?: HealthElementShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
@@ -304,10 +319,13 @@ export interface HealthElementApi {
 	 *  @param healthElement the health element to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated health element.
 	 */
 	shareWithMany(healthElement: DecryptedHealthElement,
-			delegates: { [ key: string ]: HealthElementShareOptions }): Promise<DecryptedHealthElement>;
+			delegates: { [ key: string ]: HealthElementShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
@@ -341,75 +359,99 @@ export interface HealthElementApi {
 	 *
 	 *  Create a new health element. The provided health element must have the encryption metadata initialized.
 	 *  @param entity a health element with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created health element with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createHealthElement(entity: DecryptedHealthElement): Promise<DecryptedHealthElement>;
+	createHealthElement(entity: DecryptedHealthElement,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
 	 *  Create multiple health elements. All the provided health elements must have the encryption metadata initialized, otherwise
 	 *  this method fails without doing anything.
 	 *  @param entities health elements with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created health elements with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any health element in the input was not initialized.
 	 */
-	createHealthElements(entities: Array<DecryptedHealthElement>): Promise<Array<DecryptedHealthElement>>;
+	createHealthElements(entities: Array<DecryptedHealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  Restores a healthElement that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeleteHealthElementById(id: string, rev: string): Promise<DecryptedHealthElement>;
+	undeleteHealthElementById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
 	 *  Restores a batch of healthElementIds that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the healthElementIds to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored healthElementIds. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<DecryptedHealthElement>>;
+	undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  Restores a healthElement that was marked as deleted.
 	 *  @param healthElement the healthElement to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored healthElement.
 	 *  @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
-	undeleteHealthElement(healthElement: HealthElement): Promise<DecryptedHealthElement>;
+	undeleteHealthElement(healthElement: HealthElement,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
 	 *  Restores a batch of healthElements that were marked as deleted.
 	 *  @param healthElements the healthElements to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored healthElements. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteHealthElements(healthElements: Array<HealthElement>): Promise<Array<DecryptedHealthElement>>;
+	undeleteHealthElements(healthElements: Array<HealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  Modifies a health element. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a health element with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the health element updated with the provided content and a new revision.
 	 */
-	modifyHealthElement(entity: DecryptedHealthElement): Promise<DecryptedHealthElement>;
+	modifyHealthElement(entity: DecryptedHealthElement,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedHealthElement>;
 
 	/**
 	 *
 	 *  Modifies multiple health elements. Ignores all health elements for which you don't have write access.
 	 *  Flavoured method.
 	 *  @param entities health elements with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
+	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated health elements with a new revision.
 	 */
-	modifyHealthElements(entities: Array<DecryptedHealthElement>): Promise<Array<DecryptedHealthElement>>;
+	modifyHealthElements(entities: Array<DecryptedHealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DecryptedHealthElement>>;
 
 	/**
 	 *
@@ -435,6 +477,25 @@ export interface HealthElementApi {
 	/**
 	 *
 	 *  Subscribe to receive real-time notifications when an entity is updated.
+	 *
+	 *  The subscription receives the events of the entities that match [filter] and that the backend can verify the
+	 *  current data owner has access to. [SubscriptionEventType.Update] events don't include changes to the security
+	 *  metadata of entities, such as sharing an entity with a new data owner: subscribe to
+	 *  [SubscriptionEventType.SecurityMetadataUpdate] for those.
+	 *
+	 *  ## Anonymous data owners
+	 *
+	 *  The backend can't verify that an anonymous data owner (usually a patient) has access to an entity through an
+	 *  anonymous delegation. An anonymous data owner receives the event of a change only if:
+	 *  - it has an explicit link to the entity (for example its own patient), or
+	 *  - the writer of the change named it as a data owner to notify. This depends on the
+	 *    [AnonymousDataOwnerNotificationMode] used by the writer, and on whether the writer can identify the anonymous
+	 *    data owner: when the writer is not the creator of the delegation for the anonymous data owner, the creator must
+	 *    have shared delegation de-anonymization metadata with the writer (see `createDelegationDeAnonymizationMetadata`).
+	 *
+	 *  Decrypting an entity received through a subscription may need exchange data created after the sdk was initialized:
+	 *  the sdk retrieves it automatically when needed.
+	 *
 	 *  @param events the type of events that will be notified to the subscription
 	 *  @param filter the subscription will receive notifications only for entities matching this filter, you should
 	 *  make the filter as restrictive as possible.

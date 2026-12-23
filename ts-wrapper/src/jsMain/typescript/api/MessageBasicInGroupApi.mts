@@ -4,6 +4,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {EncryptedMessage, Message} from '../model/Message.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface MessageBasicInGroupApi {
@@ -39,13 +40,15 @@ export interface MessageBasicInGroupApi {
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessageById]
 	 */
-	deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessagesByIds]
 	 */
-	deleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -63,13 +66,15 @@ export interface MessageBasicInGroupApi {
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessage]
 	 */
-	deleteMessage(message: GroupScoped<Message>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteMessage(message: GroupScoped<Message>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessages]
 	 */
-	deleteMessages(messages: Array<GroupScoped<Message>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteMessages(messages: Array<GroupScoped<Message>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -93,49 +98,57 @@ export interface MessageBasicInGroupApi {
 	 *
 	 *  In-group version of [MessageApi.createMessage]
 	 */
-	createMessage(entity: GroupScoped<EncryptedMessage>): Promise<GroupScoped<EncryptedMessage>>;
+	createMessage(entity: GroupScoped<EncryptedMessage>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageApi.createMessages]
 	 */
-	createMessages(entities: Array<GroupScoped<EncryptedMessage>>): Promise<Array<GroupScoped<EncryptedMessage>>>;
+	createMessages(entities: Array<GroupScoped<EncryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessageById]
 	 */
-	undeleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<EncryptedMessage>>;
+	undeleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessagesByIds]
 	 */
-	undeleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<EncryptedMessage>>>;
+	undeleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessage]
 	 */
-	undeleteMessage(message: GroupScoped<Message>): Promise<GroupScoped<EncryptedMessage>>;
+	undeleteMessage(message: GroupScoped<Message>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessages]
 	 */
-	undeleteMessages(messages: Array<GroupScoped<EncryptedMessage>>): Promise<Array<GroupScoped<EncryptedMessage>>>;
+	undeleteMessages(messages: Array<GroupScoped<EncryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.modifyMessage]
 	 */
-	modifyMessage(entity: GroupScoped<EncryptedMessage>): Promise<GroupScoped<EncryptedMessage>>;
+	modifyMessage(entity: GroupScoped<EncryptedMessage>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.modifyMessages]
 	 */
-	modifyMessages(entities: Array<GroupScoped<EncryptedMessage>>): Promise<Array<GroupScoped<EncryptedMessage>>>;
+	modifyMessages(entities: Array<GroupScoped<EncryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedMessage>>>;
 
 	/**
 	 *

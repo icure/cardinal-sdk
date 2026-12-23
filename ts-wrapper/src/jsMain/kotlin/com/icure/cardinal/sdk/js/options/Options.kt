@@ -21,6 +21,7 @@ import com.icure.cardinal.sdk.options.EntityListDecodingStrategy
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.options.MalformedEntity
 import com.icure.cardinal.sdk.options.SdkOptions
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.kryptom.crypto.external.XCryptoService
 import com.icure.kryptom.crypto.external.adaptCryptoServiceForExternal
@@ -56,6 +57,9 @@ suspend fun SdkOptionsJs.toKt(): SdkOptions {
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultSdkOptions.entityListDecodingStrategy,
 		designDocSchemaVersion = this.designDocSchemaVersion,
+		defaultAnonymousDataOwnerNotificationMode = this.defaultAnonymousDataOwnerNotificationMode
+			?.let { AnonymousDataOwnerNotificationMode.valueOf(it) }
+			?: defaultSdkOptions.defaultAnonymousDataOwnerNotificationMode,
 	)
 }
 
@@ -74,6 +78,9 @@ suspend fun BasicSdkOptionsJs.toKt(): BasicSdkOptions {
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultApiOptions.entityListDecodingStrategy,
 		designDocSchemaVersion = this.designDocSchemaVersion,
+		defaultAnonymousDataOwnerNotificationMode = this.defaultAnonymousDataOwnerNotificationMode
+			?.let { AnonymousDataOwnerNotificationMode.valueOf(it) }
+			?: defaultApiOptions.defaultAnonymousDataOwnerNotificationMode,
 	)
 }
 

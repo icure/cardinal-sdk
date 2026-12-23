@@ -24,28 +24,35 @@ public external interface TopicFlavouredApiJs<E : TopicJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(topic: E, delegates: Record<String, TopicShareOptionsJs>): Promise<E>
+	public fun shareWithMany(
+		topic: E,
+		delegates: Record<String, TopicShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
 	public fun filterTopicsBy(filter: FilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun createTopic(entity: E): Promise<E>
+	public fun createTopic(entity: E, options: dynamic): Promise<E>
 
-	public fun createTopics(entities: Array<E>): Promise<Array<E>>
+	public fun createTopics(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
-	public fun undeleteTopicById(id: String, rev: String): Promise<E>
+	public fun undeleteTopicById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<E>>
+	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
 
-	public fun undeleteTopic(topic: TopicJs): Promise<E>
+	public fun undeleteTopic(topic: TopicJs, options: dynamic): Promise<E>
 
-	public fun undeleteTopics(topics: Array<TopicJs>): Promise<Array<E>>
+	public fun undeleteTopics(topics: Array<TopicJs>, options: dynamic): Promise<Array<E>>
 
-	public fun modifyTopic(entity: E): Promise<E>
+	public fun modifyTopic(entity: E, options: dynamic): Promise<E>
 
-	public fun modifyTopics(entities: Array<E>): Promise<Array<E>>
+	public fun modifyTopics(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
 	public fun getTopic(entityId: String): Promise<E?>
 
@@ -55,7 +62,12 @@ public external interface TopicFlavouredApiJs<E : TopicJs> {
 		entityId: String,
 		dataOwnerId: String,
 		topicRole: String,
+		options: dynamic,
 	): Promise<E>
 
-	public fun removeParticipant(entityId: String, dataOwnerId: String): Promise<E>
+	public fun removeParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		options: dynamic,
+	): Promise<E>
 }

@@ -6,6 +6,7 @@ import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {Service} from '../model/embed/Service.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 
 
@@ -16,14 +17,15 @@ export interface ContactFlavouredInGroupApi<E extends Contact, S extends Service
 	 *  In-group version of [ContactFlavouredApi.shareWith]
 	 */
 	shareWith(delegate: EntityReferenceInGroup, contact: GroupScoped<E>,
-			options?: { options?: ContactShareOptions | undefined }): Promise<GroupScoped<E>>;
+			options?: { options?: ContactShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactFlavouredApi.shareWithMany]
 	 */
 	shareWithMany(contact: GroupScoped<E>,
-			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: ContactShareOptions }, 'delegate'>): Promise<GroupScoped<E>>;
+			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: ContactShareOptions }, 'delegate'>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
@@ -43,49 +45,57 @@ export interface ContactFlavouredInGroupApi<E extends Contact, S extends Service
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.createContact].
 	 */
-	createContact(entity: GroupScoped<E>): Promise<GroupScoped<E>>;
+	createContact(entity: GroupScoped<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.createContacts].
 	 */
-	createContacts(entities: Array<GroupScoped<E>>): Promise<Array<GroupScoped<E>>>;
+	createContacts(entities: Array<GroupScoped<E>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContactById]
 	 */
-	undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<E>>;
+	undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContactsByIds]
 	 */
-	undeleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<E>>>;
+	undeleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContact]
 	 */
-	undeleteContact(contact: GroupScoped<Contact>): Promise<GroupScoped<E>>;
+	undeleteContact(contact: GroupScoped<Contact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContacts]
 	 */
-	undeleteContacts(contacts: Array<GroupScoped<E>>): Promise<Array<GroupScoped<E>>>;
+	undeleteContacts(contacts: Array<GroupScoped<E>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.modifyContact]
 	 */
-	modifyContact(entity: GroupScoped<E>): Promise<GroupScoped<E>>;
+	modifyContact(entity: GroupScoped<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.modifyContacts]
 	 */
-	modifyContacts(entities: Array<GroupScoped<E>>): Promise<Array<GroupScoped<E>>>;
+	modifyContacts(entities: Array<GroupScoped<E>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *

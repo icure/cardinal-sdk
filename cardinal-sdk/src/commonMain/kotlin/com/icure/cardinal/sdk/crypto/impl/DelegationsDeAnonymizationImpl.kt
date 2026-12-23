@@ -24,8 +24,10 @@ import com.icure.cardinal.sdk.model.base.HasEncryptionMetadata
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
 import com.icure.cardinal.sdk.model.requests.RequestedPermission
+import com.icure.cardinal.sdk.model.specializations.SecureDelegationKeyString
 import com.icure.cardinal.sdk.model.specializations.encodeAsAccessControlHeaders
 import com.icure.cardinal.sdk.utils.Serialization
+import com.icure.cardinal.sdk.utils.SynchronisedLruCache
 import com.icure.cardinal.sdk.utils.ensure
 import com.icure.cardinal.sdk.utils.getLogger
 import com.icure.kryptom.crypto.CryptoService
@@ -47,6 +49,29 @@ class DelegationsDeAnonymizationImpl(
 
 		private val delegationKeyMapFieldsToEncrypt =
 			JsonEncryptionService.parseEncryptedFields(setOf("delegate", "delegator"), "SecureDelegationKeyMap.")
+
+		private const val DELEGATION_MEMBERS_CACHE_SIZE = 10_000
+	}
+
+	/**
+	 * Members of a delegation as decrypted from a [SecureDelegationKeyMap], as references relative to the group of the
+	 * entity.
+	 */
+	private data class DelegationKeyMembers(
+		val delegator: String?,
+		val delegate: String?,
+	)
+
+	/**
+	 * Members of delegations resolved through secure delegation key maps, by group (resolved) and delegation key.
+	 * The members of a delegation never change, so the cache doesn't need to expire. It only contains fully resolved
+	 * members: de-anonymization info could be created or shared with the current data owner at any time, so a missing
+	 * or incomplete key map isn't cached.
+	 */
+	private val delegationMembersCache = SynchronisedLruCache<Pair<String?, String>, DelegationKeyMembers>(DELEGATION_MEMBERS_CACHE_SIZE)
+
+	override suspend fun clearCache() {
+		delegationMembersCache.clear()
 	}
 
 	override suspend fun createOrUpdateDeAnonymizationInfo(
@@ -88,21 +113,47 @@ class DelegationsDeAnonymizationImpl(
 		entity: HasEncryptionMetadata,
 		entityType: EntityWithEncryptionMetadataTypeName
 	): EntityAccessInformation =
-		getDataOwnersWithAccessToSecureDelegations(entityGroupId, entity, entityType).merge(
-			EntityAccessInformation(
-				permissionsByDataOwnerId = entity.delegations.keys.associate {
-					EntityReferenceInGroup(it, null) to AccessLevel.Write
-				},
-				hasUnknownAnonymousDataOwners = false
-			)
-		)
+		getDataOwnersWithAccessToMany(entityGroupId, listOf(entity), entityType).getValue(entity.id)
 
-	private suspend fun getDataOwnersWithAccessToSecureDelegations(
+	override suspend fun getDataOwnersWithAccessToMany(
 		entityGroupId: String?,
-		entity: HasEncryptionMetadata,
+		entities: Collection<HasEncryptionMetadata>,
 		entityType: EntityWithEncryptionMetadataTypeName
+	): Map<String, EntityAccessInformation> {
+		val secureDelegationDetailsByEntity = entities.associate { entity ->
+			entity.id to securityMetadataDecryptor.getSecureDelegationMemberDetails(entityGroupId, entity, entityType)
+		}
+		// Retrieve the members of the delegations with unknown members of all entities at once
+		val delegationKeyMembers = getDelegationKeyMembers(
+			entityGroupId,
+			secureDelegationDetailsByEntity.values.flatMapTo(mutableSetOf()) { details ->
+				details.mapNotNull { (canonicalKey, delegation) ->
+					canonicalKey.s.takeIf { delegation.delegate == null || delegation.delegator == null }
+				}
+			},
+			entityType
+		)
+		return entities.associate { entity ->
+			entity.id to getDataOwnersWithAccessToSecureDelegations(
+				entityGroupId,
+				secureDelegationDetailsByEntity.getValue(entity.id),
+				delegationKeyMembers
+			).merge(
+				EntityAccessInformation(
+					permissionsByDataOwnerId = entity.delegations.keys.associate {
+						EntityReferenceInGroup(it, null) to AccessLevel.Write
+					},
+					hasUnknownAnonymousDataOwners = false
+				)
+			)
+		}
+	}
+
+	private fun getDataOwnersWithAccessToSecureDelegations(
+		entityGroupId: String?,
+		secureDelegationDetails: Map<SecureDelegationKeyString, SecureDelegationMembersDetails>,
+		secureDelegationKeyMapsByDelegationKey: Map<String, DelegationKeyMembers>,
 	): EntityAccessInformation {
-		val secureDelegationDetails = securityMetadataDecryptor.getSecureDelegationMemberDetails(entityGroupId, entity, entityType)
 		val secureDelegationWithUnknownMembers =
 			secureDelegationDetails.entries.mapNotNull { (canonicalKey, delegation) ->
 				if (delegation.delegate == null || delegation.delegator == null)
@@ -110,11 +161,6 @@ class DelegationsDeAnonymizationImpl(
 				else
 					null
 			}.toMap()
-		val secureDelegationKeyMapsByDelegationKey = getDecryptedSecureDelegationKeyMaps(
-			entityGroupId,
-			secureDelegationWithUnknownMembers.keys.mapTo(mutableSetOf()) { it.s },
-			entityType
-		).associateBy { it.delegationKey }
 		val permissionsByDataOwnerId = EntityAccessInformation.buildPermissionsMap(
 			secureDelegationDetails.values.flatMap { d ->
 				listOfNotNull(
@@ -139,6 +185,26 @@ class DelegationsDeAnonymizationImpl(
 			} == null
 		}
 		return EntityAccessInformation(permissionsByDataOwnerId, hasUnknownAnonymousDataOwners)
+	}
+
+	private suspend fun getDelegationKeyMembers(
+		entityGroupId: String?,
+		delegationKeys: Set<String>,
+		entityType: EntityWithEncryptionMetadataTypeName
+	): Map<String, DelegationKeyMembers> {
+		if (delegationKeys.isEmpty()) return emptyMap()
+		val resolvedGroup = boundGroup.resolve(entityGroupId)
+		val cached = delegationMembersCache.getMany(delegationKeys.map { resolvedGroup to it }).mapKeys { it.key.second }
+		val missingKeys = delegationKeys - cached.keys
+		val retrieved = getDecryptedSecureDelegationKeyMaps(entityGroupId, missingKeys, entityType).associate {
+			it.delegationKey to DelegationKeyMembers(delegator = it.delegator, delegate = it.delegate)
+		}
+		delegationMembersCache.setMany(
+			retrieved.mapNotNull { (key, members) ->
+				if (members.delegator != null && members.delegate != null) Pair(resolvedGroup to key, members) else null
+			}
+		)
+		return cached + retrieved
 	}
 
 	private suspend fun getDecryptedSecureDelegationKeyMaps(
