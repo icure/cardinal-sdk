@@ -15,6 +15,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -42,6 +43,7 @@ private class ShareWithParams(
 	public val delegateId: String,
 	public val patient: Patient,
 	public val options: PatientShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -52,6 +54,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegateId,
 			decodedParams.patient,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -73,6 +76,7 @@ public fun shareWithAsync(
 				decodedParams.delegateId,
 				decodedParams.patient,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -82,6 +86,7 @@ public fun shareWithAsync(
 private class ShareWithManyParams(
 	public val patient: Patient,
 	public val delegates: Map<String, PatientShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -91,6 +96,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.patient.tryAndRecover.shareWithMany(
 			decodedParams.patient,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -111,6 +117,7 @@ public fun shareWithManyAsync(
 			sdk.patient.tryAndRecover.shareWithMany(
 				decodedParams.patient,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -231,6 +238,7 @@ public fun filterPatientsBySortedAsync(
 @Serializable
 private class CreatePatientParams(
 	public val patient: Patient,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -239,6 +247,7 @@ public fun createPatientBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.patient.tryAndRecover.createPatient(
 			decodedParams.patient,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -258,6 +267,7 @@ public fun createPatientAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.createPatient(
 				decodedParams.patient,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -266,6 +276,7 @@ public fun createPatientAsync(
 @Serializable
 private class CreatePatientsParams(
 	public val patients: List<Patient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -274,6 +285,7 @@ public fun createPatientsBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.patient.tryAndRecover.createPatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Patient::class)))
@@ -293,6 +305,7 @@ public fun createPatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.createPatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Patient::class)), resultCallback)
 	}
@@ -301,6 +314,7 @@ public fun createPatientsAsync(
 @Serializable
 private class UndeletePatientParams(
 	public val patient: Patient,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -309,6 +323,7 @@ public fun undeletePatientBlocking(sdk: CardinalApis, params: String): String = 
 	runBlocking {
 		sdk.patient.tryAndRecover.undeletePatient(
 			decodedParams.patient,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -328,6 +343,7 @@ public fun undeletePatientAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.undeletePatient(
 				decodedParams.patient,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -336,6 +352,7 @@ public fun undeletePatientAsync(
 @Serializable
 private class UndeletePatientsParams(
 	public val patients: List<Patient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -345,6 +362,7 @@ public fun undeletePatientsBlocking(sdk: CardinalApis, params: String): String =
 	runBlocking {
 		sdk.patient.tryAndRecover.undeletePatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Patient::class)))
@@ -364,6 +382,7 @@ public fun undeletePatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.undeletePatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Patient::class)), resultCallback)
 	}
@@ -372,6 +391,7 @@ public fun undeletePatientsAsync(
 @Serializable
 private class ModifyPatientParams(
 	public val entity: Patient,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -380,6 +400,7 @@ public fun modifyPatientBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.patient.tryAndRecover.modifyPatient(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -399,6 +420,7 @@ public fun modifyPatientAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.modifyPatient(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -408,6 +430,7 @@ public fun modifyPatientAsync(
 private class UndeletePatientByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -418,6 +441,7 @@ public fun undeletePatientByIdBlocking(sdk: CardinalApis, params: String): Strin
 		sdk.patient.tryAndRecover.undeletePatientById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Patient::class))
@@ -438,6 +462,7 @@ public fun undeletePatientByIdAsync(
 			sdk.patient.tryAndRecover.undeletePatientById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Patient::class), resultCallback)
 	}
@@ -446,6 +471,7 @@ public fun undeletePatientByIdAsync(
 @Serializable
 private class UndeletePatientsByIdsParams(
 	public val ids: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -455,6 +481,7 @@ public fun undeletePatientsByIdsBlocking(sdk: CardinalApis, params: String): Str
 	runBlocking {
 		sdk.patient.tryAndRecover.undeletePatientsByIds(
 			decodedParams.ids,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Patient::class)))
@@ -474,6 +501,7 @@ public fun undeletePatientsByIdsAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.undeletePatientsByIds(
 				decodedParams.ids,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Patient::class)), resultCallback)
 	}
@@ -593,6 +621,7 @@ public fun getPatientsAsync(
 @Serializable
 private class ModifyPatientsParams(
 	public val patients: List<Patient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -601,6 +630,7 @@ public fun modifyPatientsBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.patient.tryAndRecover.modifyPatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Patient::class)))
@@ -620,6 +650,7 @@ public fun modifyPatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.tryAndRecover.modifyPatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Patient::class)), resultCallback)
 	}

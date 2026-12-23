@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from typing import Optional
-from cardinal_sdk.model import DecryptedHealthElement, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, HealthElementDelegateOptions, HealthElement, serialize_health_element, EntityReferenceInGroup, EncryptedHealthElement, deserialize_health_element, StoredDocumentIdentifier, EntityAccessInformation, HealthElementShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
+from cardinal_sdk.model import DecryptedHealthElement, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, HealthElementDelegateOptions, HealthElement, serialize_health_element, EntityReferenceInGroup, EncryptedHealthElement, deserialize_health_element, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, EntityAccessInformation, HealthElementShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -380,12 +380,13 @@ class HealthElementApi:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_health_element_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_health_element_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -396,10 +397,11 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_element_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_health_element_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.deleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -413,11 +415,12 @@ class HealthElementApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -428,9 +431,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.deleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -505,11 +509,12 @@ class HealthElementApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_health_element_async(self, health_element: HealthElement) -> StoredDocumentIdentifier:
+	async def delete_health_element_async(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -520,9 +525,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_element_blocking(self, health_element: HealthElement) -> StoredDocumentIdentifier:
+	def delete_health_element_blocking(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.deleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -536,11 +542,12 @@ class HealthElementApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_health_elements_async(self, health_elements: list[HealthElement]) -> list[StoredDocumentIdentifier]:
+	async def delete_health_elements_async(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -551,9 +558,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_elements_blocking(self, health_elements: list[HealthElement]) -> list[StoredDocumentIdentifier]:
+	def delete_health_elements_blocking(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.deleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -657,13 +665,14 @@ class HealthElementApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate_id: str, health_element: DecryptedHealthElement, options: Optional[HealthElementShareOptions] = None) -> DecryptedHealthElement:
+	async def share_with_async(self, delegate_id: str, health_element: DecryptedHealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": health_element.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -674,11 +683,12 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, health_element: DecryptedHealthElement, options: Optional[HealthElementShareOptions] = None) -> DecryptedHealthElement:
+	def share_with_blocking(self, delegate_id: str, health_element: DecryptedHealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": health_element.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -692,12 +702,13 @@ class HealthElementApi:
 			return_value = DecryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, health_element: DecryptedHealthElement, delegates: dict[str, HealthElementShareOptions]) -> DecryptedHealthElement:
+	async def share_with_many_async(self, health_element: DecryptedHealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"healthElement": health_element.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -708,10 +719,11 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: DecryptedHealthElement, delegates: dict[str, HealthElementShareOptions]) -> DecryptedHealthElement:
+	def share_with_many_blocking(self, health_element: DecryptedHealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"healthElement": health_element.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -809,11 +821,12 @@ class HealthElementApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: DecryptedHealthElement) -> DecryptedHealthElement:
+	async def create_health_element_async(self, entity: DecryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -824,9 +837,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: DecryptedHealthElement) -> DecryptedHealthElement:
+	def create_health_element_blocking(self, entity: DecryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -840,11 +854,12 @@ class HealthElementApi:
 			return_value = DecryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[DecryptedHealthElement]) -> list[DecryptedHealthElement]:
+	async def create_health_elements_async(self, entities: list[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return [DecryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -855,9 +870,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[DecryptedHealthElement]) -> list[DecryptedHealthElement]:
+	def create_health_elements_blocking(self, entities: list[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -871,12 +887,13 @@ class HealthElementApi:
 			return_value = [DecryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, id: str, rev: str) -> DecryptedHealthElement:
+	async def undelete_health_element_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -887,10 +904,11 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, id: str, rev: str) -> DecryptedHealthElement:
+	def undelete_health_element_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -904,11 +922,12 @@ class HealthElementApi:
 			return_value = DecryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedHealthElement]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return [DecryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -919,9 +938,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedHealthElement]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -935,11 +955,12 @@ class HealthElementApi:
 			return_value = [DecryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: HealthElement) -> DecryptedHealthElement:
+	async def undelete_health_element_async(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -950,9 +971,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: HealthElement) -> DecryptedHealthElement:
+	def undelete_health_element_blocking(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -966,11 +988,12 @@ class HealthElementApi:
 			return_value = DecryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[HealthElement]) -> list[DecryptedHealthElement]:
+	async def undelete_health_elements_async(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return [DecryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -981,9 +1004,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[HealthElement]) -> list[DecryptedHealthElement]:
+	def undelete_health_elements_blocking(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -997,11 +1021,12 @@ class HealthElementApi:
 			return_value = [DecryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: DecryptedHealthElement) -> DecryptedHealthElement:
+	async def modify_health_element_async(self, entity: DecryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		def do_decode(raw_result):
 			return DecryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1012,9 +1037,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: DecryptedHealthElement) -> DecryptedHealthElement:
+	def modify_health_element_blocking(self, entity: DecryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedHealthElement:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1028,11 +1054,12 @@ class HealthElementApi:
 			return_value = DecryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[DecryptedHealthElement]) -> list[DecryptedHealthElement]:
+	async def modify_health_elements_async(self, entities: list[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return [DecryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1043,9 +1070,10 @@ class HealthElementApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[DecryptedHealthElement]) -> list[DecryptedHealthElement]:
+	def modify_health_elements_blocking(self, entities: list[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedHealthElement]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1173,13 +1201,14 @@ class HealthElementApiEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, health_element: EncryptedHealthElement, options: Optional[HealthElementShareOptions] = None) -> EncryptedHealthElement:
+	async def share_with_async(self, delegate_id: str, health_element: EncryptedHealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": health_element.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1190,11 +1219,12 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, health_element: EncryptedHealthElement, options: Optional[HealthElementShareOptions] = None) -> EncryptedHealthElement:
+	def share_with_blocking(self, delegate_id: str, health_element: EncryptedHealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": health_element.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1208,12 +1238,13 @@ class HealthElementApiEncrypted:
 			return_value = EncryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, health_element: EncryptedHealthElement, delegates: dict[str, HealthElementShareOptions]) -> EncryptedHealthElement:
+	async def share_with_many_async(self, health_element: EncryptedHealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"healthElement": health_element.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1224,10 +1255,11 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: EncryptedHealthElement, delegates: dict[str, HealthElementShareOptions]) -> EncryptedHealthElement:
+	def share_with_many_blocking(self, health_element: EncryptedHealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"healthElement": health_element.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1325,11 +1357,12 @@ class HealthElementApiEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: EncryptedHealthElement) -> EncryptedHealthElement:
+	async def create_health_element_async(self, entity: EncryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1340,9 +1373,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: EncryptedHealthElement) -> EncryptedHealthElement:
+	def create_health_element_blocking(self, entity: EncryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1356,11 +1390,12 @@ class HealthElementApiEncrypted:
 			return_value = EncryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[EncryptedHealthElement]) -> list[EncryptedHealthElement]:
+	async def create_health_elements_async(self, entities: list[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return [EncryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1371,9 +1406,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[EncryptedHealthElement]) -> list[EncryptedHealthElement]:
+	def create_health_elements_blocking(self, entities: list[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1387,12 +1423,13 @@ class HealthElementApiEncrypted:
 			return_value = [EncryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, id: str, rev: str) -> EncryptedHealthElement:
+	async def undelete_health_element_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1403,10 +1440,11 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, id: str, rev: str) -> EncryptedHealthElement:
+	def undelete_health_element_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1420,11 +1458,12 @@ class HealthElementApiEncrypted:
 			return_value = EncryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedHealthElement]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return [EncryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1435,9 +1474,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedHealthElement]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1451,11 +1491,12 @@ class HealthElementApiEncrypted:
 			return_value = [EncryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: HealthElement) -> EncryptedHealthElement:
+	async def undelete_health_element_async(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1466,9 +1507,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: HealthElement) -> EncryptedHealthElement:
+	def undelete_health_element_blocking(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1482,11 +1524,12 @@ class HealthElementApiEncrypted:
 			return_value = EncryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[HealthElement]) -> list[EncryptedHealthElement]:
+	async def undelete_health_elements_async(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return [EncryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1497,9 +1540,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[HealthElement]) -> list[EncryptedHealthElement]:
+	def undelete_health_elements_blocking(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1513,11 +1557,12 @@ class HealthElementApiEncrypted:
 			return_value = [EncryptedHealthElement._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: EncryptedHealthElement) -> EncryptedHealthElement:
+	async def modify_health_element_async(self, entity: EncryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		def do_decode(raw_result):
 			return EncryptedHealthElement._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1528,9 +1573,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: EncryptedHealthElement) -> EncryptedHealthElement:
+	def modify_health_element_blocking(self, entity: EncryptedHealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedHealthElement:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1544,11 +1590,12 @@ class HealthElementApiEncrypted:
 			return_value = EncryptedHealthElement._deserialize(result_info.success)
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[EncryptedHealthElement]) -> list[EncryptedHealthElement]:
+	async def modify_health_elements_async(self, entities: list[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return [EncryptedHealthElement._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1559,9 +1606,10 @@ class HealthElementApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[EncryptedHealthElement]) -> list[EncryptedHealthElement]:
+	def modify_health_elements_blocking(self, entities: list[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedHealthElement]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.encrypted.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1643,13 +1691,14 @@ class HealthElementApiTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, health_element: HealthElement, options: Optional[HealthElementShareOptions] = None) -> HealthElement:
+	async def share_with_async(self, delegate_id: str, health_element: HealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": serialize_health_element(health_element),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1660,11 +1709,12 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, health_element: HealthElement, options: Optional[HealthElementShareOptions] = None) -> HealthElement:
+	def share_with_blocking(self, delegate_id: str, health_element: HealthElement, options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"delegateId": delegate_id,
 			"healthElement": serialize_health_element(health_element),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1678,12 +1728,13 @@ class HealthElementApiTryAndRecover:
 			return_value = deserialize_health_element(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, health_element: HealthElement, delegates: dict[str, HealthElementShareOptions]) -> HealthElement:
+	async def share_with_many_async(self, health_element: HealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"healthElement": serialize_health_element(health_element),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1694,10 +1745,11 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: HealthElement, delegates: dict[str, HealthElementShareOptions]) -> HealthElement:
+	def share_with_many_blocking(self, health_element: HealthElement, delegates: dict[str, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"healthElement": serialize_health_element(health_element),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1795,11 +1847,12 @@ class HealthElementApiTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: HealthElement) -> HealthElement:
+	async def create_health_element_async(self, entity: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"entity": serialize_health_element(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1810,9 +1863,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: HealthElement) -> HealthElement:
+	def create_health_element_blocking(self, entity: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"entity": serialize_health_element(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1826,11 +1880,12 @@ class HealthElementApiTryAndRecover:
 			return_value = deserialize_health_element(result_info.success)
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[HealthElement]) -> list[HealthElement]:
+	async def create_health_elements_async(self, entities: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		def do_decode(raw_result):
 			return [deserialize_health_element(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_health_element(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1841,9 +1896,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[HealthElement]) -> list[HealthElement]:
+	def create_health_elements_blocking(self, entities: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		payload = {
 			"entities": [serialize_health_element(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1857,12 +1913,13 @@ class HealthElementApiTryAndRecover:
 			return_value = [deserialize_health_element(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, id: str, rev: str) -> HealthElement:
+	async def undelete_health_element_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1873,10 +1930,11 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, id: str, rev: str) -> HealthElement:
+	def undelete_health_element_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1890,11 +1948,12 @@ class HealthElementApiTryAndRecover:
 			return_value = deserialize_health_element(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[HealthElement]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		def do_decode(raw_result):
 			return [deserialize_health_element(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1905,9 +1964,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[HealthElement]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1921,11 +1981,12 @@ class HealthElementApiTryAndRecover:
 			return_value = [deserialize_health_element(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: HealthElement) -> HealthElement:
+	async def undelete_health_element_async(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1936,9 +1997,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: HealthElement) -> HealthElement:
+	def undelete_health_element_blocking(self, health_element: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"healthElement": serialize_health_element(health_element),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -1952,11 +2014,12 @@ class HealthElementApiTryAndRecover:
 			return_value = deserialize_health_element(result_info.success)
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[HealthElement]) -> list[HealthElement]:
+	async def undelete_health_elements_async(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		def do_decode(raw_result):
 			return [deserialize_health_element(x1) for x1 in raw_result]
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1967,9 +2030,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[HealthElement]) -> list[HealthElement]:
+	def undelete_health_elements_blocking(self, health_elements: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		payload = {
 			"healthElements": [serialize_health_element(x0) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -1983,11 +2047,12 @@ class HealthElementApiTryAndRecover:
 			return_value = [deserialize_health_element(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: HealthElement) -> HealthElement:
+	async def modify_health_element_async(self, entity: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		def do_decode(raw_result):
 			return deserialize_health_element(raw_result)
 		payload = {
 			"entity": serialize_health_element(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1998,9 +2063,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: HealthElement) -> HealthElement:
+	def modify_health_element_blocking(self, entity: HealthElement, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> HealthElement:
 		payload = {
 			"entity": serialize_health_element(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -2014,11 +2080,12 @@ class HealthElementApiTryAndRecover:
 			return_value = deserialize_health_element(result_info.success)
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[HealthElement]) -> list[HealthElement]:
+	async def modify_health_elements_async(self, entities: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		def do_decode(raw_result):
 			return [deserialize_health_element(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_health_element(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2029,9 +2096,10 @@ class HealthElementApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[HealthElement]) -> list[HealthElement]:
+	def modify_health_elements_blocking(self, entities: list[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[HealthElement]:
 		payload = {
 			"entities": [serialize_health_element(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.tryAndRecover.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -2483,11 +2551,12 @@ class HealthElementApiInGroup:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2498,9 +2567,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.deleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2514,11 +2584,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2529,9 +2600,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.deleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2604,11 +2676,12 @@ class HealthElementApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_health_element_async(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_health_element_async(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2619,9 +2692,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_element_blocking(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_health_element_blocking(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.deleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -2635,11 +2709,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_health_elements_async(self, health_elements: list[GroupScoped[HealthElement]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_health_elements_async(self, health_elements: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2650,9 +2725,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_health_elements_blocking(self, health_elements: list[GroupScoped[HealthElement]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_health_elements_blocking(self, health_elements: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.deleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -2756,13 +2832,14 @@ class HealthElementApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[DecryptedHealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[DecryptedHealthElement]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[DecryptedHealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2773,11 +2850,12 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[DecryptedHealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[DecryptedHealthElement]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[DecryptedHealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -2791,12 +2869,13 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, health_element: GroupScoped[DecryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[DecryptedHealthElement]:
+	async def share_with_many_async(self, health_element: GroupScoped[DecryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2807,10 +2886,11 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: GroupScoped[DecryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[DecryptedHealthElement]:
+	def share_with_many_blocking(self, health_element: GroupScoped[DecryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -2912,11 +2992,12 @@ class HealthElementApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: GroupScoped[DecryptedHealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	async def create_health_element_async(self, entity: GroupScoped[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2927,9 +3008,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: GroupScoped[DecryptedHealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	def create_health_element_blocking(self, entity: GroupScoped[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -2943,11 +3025,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	async def create_health_elements_async(self, entities: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2958,9 +3041,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	def create_health_elements_blocking(self, entities: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -2974,11 +3058,12 @@ class HealthElementApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedHealthElement]:
+	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2989,9 +3074,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedHealthElement]:
+	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3005,11 +3091,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3020,9 +3107,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3036,11 +3124,12 @@ class HealthElementApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3051,9 +3140,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3067,11 +3157,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3082,9 +3173,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3098,11 +3190,12 @@ class HealthElementApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: GroupScoped[DecryptedHealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	async def modify_health_element_async(self, entity: GroupScoped[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedHealthElement._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3113,9 +3206,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: GroupScoped[DecryptedHealthElement]) -> GroupScoped[DecryptedHealthElement]:
+	def modify_health_element_blocking(self, entity: GroupScoped[DecryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedHealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3129,11 +3223,12 @@ class HealthElementApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	async def modify_health_elements_async(self, entities: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3144,9 +3239,10 @@ class HealthElementApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[GroupScoped[DecryptedHealthElement]]) -> list[GroupScoped[DecryptedHealthElement]]:
+	def modify_health_elements_blocking(self, entities: list[GroupScoped[DecryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedHealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3232,13 +3328,14 @@ class HealthElementApiInGroupEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[EncryptedHealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[EncryptedHealthElement]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[EncryptedHealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3249,11 +3346,12 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[EncryptedHealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[EncryptedHealthElement]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[EncryptedHealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3267,12 +3365,13 @@ class HealthElementApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, health_element: GroupScoped[EncryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[EncryptedHealthElement]:
+	async def share_with_many_async(self, health_element: GroupScoped[EncryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3283,10 +3382,11 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: GroupScoped[EncryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[EncryptedHealthElement]:
+	def share_with_many_blocking(self, health_element: GroupScoped[EncryptedHealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3388,11 +3488,12 @@ class HealthElementApiInGroupEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: GroupScoped[EncryptedHealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	async def create_health_element_async(self, entity: GroupScoped[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3403,9 +3504,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: GroupScoped[EncryptedHealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	def create_health_element_blocking(self, entity: GroupScoped[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3419,11 +3521,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	async def create_health_elements_async(self, entities: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3434,9 +3537,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	def create_health_elements_blocking(self, entities: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3450,11 +3554,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedHealthElement]:
+	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3465,9 +3570,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedHealthElement]:
+	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3481,11 +3587,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3496,9 +3603,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3512,11 +3620,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3527,9 +3636,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3543,11 +3653,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3558,9 +3669,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3574,11 +3686,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: GroupScoped[EncryptedHealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	async def modify_health_element_async(self, entity: GroupScoped[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedHealthElement._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3589,9 +3702,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: GroupScoped[EncryptedHealthElement]) -> GroupScoped[EncryptedHealthElement]:
+	def modify_health_element_blocking(self, entity: GroupScoped[EncryptedHealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedHealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3605,11 +3719,12 @@ class HealthElementApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedHealthElement._deserialize(x1))
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	async def modify_health_elements_async(self, entities: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedHealthElement._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3620,9 +3735,10 @@ class HealthElementApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[GroupScoped[EncryptedHealthElement]]) -> list[GroupScoped[EncryptedHealthElement]]:
+	def modify_health_elements_blocking(self, entities: list[GroupScoped[EncryptedHealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedHealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.encrypted.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3708,13 +3824,14 @@ class HealthElementApiInGroupTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[HealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[HealthElement]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[HealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3725,11 +3842,12 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[HealthElement], options: Optional[HealthElementShareOptions] = None) -> GroupScoped[HealthElement]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, health_element: GroupScoped[HealthElement], options: Optional[HealthElementShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3743,12 +3861,13 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_health_element(x1))
 			return return_value
 
-	async def share_with_many_async(self, health_element: GroupScoped[HealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[HealthElement]:
+	async def share_with_many_async(self, health_element: GroupScoped[HealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3759,10 +3878,11 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, health_element: GroupScoped[HealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions]) -> GroupScoped[HealthElement]:
+	def share_with_many_blocking(self, health_element: GroupScoped[HealthElement], delegates: dict[EntityReferenceInGroup, HealthElementShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3864,11 +3984,12 @@ class HealthElementApiInGroupTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_health_element_async(self, entity: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	async def create_health_element_async(self, entity: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3879,9 +4000,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_element_blocking(self, entity: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	def create_health_element_blocking(self, entity: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.createHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -3895,11 +4017,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_health_element(x1))
 			return return_value
 
-	async def create_health_elements_async(self, entities: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	async def create_health_elements_async(self, entities: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3910,9 +4033,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_health_elements_blocking(self, entities: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	def create_health_elements_blocking(self, entities: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.createHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -3926,11 +4050,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[HealthElement]:
+	async def undelete_health_element_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3941,9 +4066,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[HealthElement]:
+	def undelete_health_element_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.undeleteHealthElementByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3957,11 +4083,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_health_element(x1))
 			return return_value
 
-	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[HealthElement]]:
+	async def undelete_health_elements_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3972,9 +4099,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[HealthElement]]:
+	def undelete_health_elements_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.undeleteHealthElementsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3988,11 +4116,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	async def undelete_health_element_async(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4003,9 +4132,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	def undelete_health_element_blocking(self, health_element: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"healthElement": health_element.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.undeleteHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -4019,11 +4149,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_health_element(x1))
 			return return_value
 
-	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	async def undelete_health_elements_async(self, health_elements: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in raw_result]
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4034,9 +4165,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	def undelete_health_elements_blocking(self, health_elements: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		payload = {
 			"healthElements": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in health_elements],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.undeleteHealthElementsBlocking(
 			self.cardinal_sdk._native,
@@ -4050,11 +4182,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_health_element_async(self, entity: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	async def modify_health_element_async(self, entity: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_health_element(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4065,9 +4198,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_element_blocking(self, entity: GroupScoped[HealthElement]) -> GroupScoped[HealthElement]:
+	def modify_health_element_blocking(self, entity: GroupScoped[HealthElement], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[HealthElement]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_health_element(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.modifyHealthElementBlocking(
 			self.cardinal_sdk._native,
@@ -4081,11 +4215,12 @@ class HealthElementApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_health_element(x1))
 			return return_value
 
-	async def modify_health_elements_async(self, entities: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	async def modify_health_elements_async(self, entities: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_health_element(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4096,9 +4231,10 @@ class HealthElementApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_health_elements_blocking(self, entities: list[GroupScoped[HealthElement]]) -> list[GroupScoped[HealthElement]]:
+	def modify_health_elements_blocking(self, entities: list[GroupScoped[HealthElement]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[HealthElement]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_health_element(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.HealthElementApi.inGroup.tryAndRecover.modifyHealthElementsBlocking(
 			self.cardinal_sdk._native,

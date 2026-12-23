@@ -17,6 +17,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -199,6 +200,7 @@ public fun filterPatientsBySortedAsync(
 @Serializable
 private class DeletePatientByIdParams(
 	public val entityId: GroupScoped<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -208,6 +210,7 @@ public fun deletePatientByIdBlocking(sdk: CardinalBaseApis, params: String): Str
 	runBlocking {
 		sdk.patient.inGroup.deletePatientById(
 			decodedParams.entityId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(StoredDocumentIdentifier.serializer()))
@@ -227,6 +230,7 @@ public fun deletePatientByIdAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.deletePatientById(
 				decodedParams.entityId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(StoredDocumentIdentifier.serializer()),
 				resultCallback)
@@ -236,6 +240,7 @@ public fun deletePatientByIdAsync(
 @Serializable
 private class DeletePatientsByIdsParams(
 	public val entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -245,6 +250,7 @@ public fun deletePatientsByIdsBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.patient.inGroup.deletePatientsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())))
@@ -264,6 +270,7 @@ public fun deletePatientsByIdsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.deletePatientsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())),
 				resultCallback)
@@ -346,6 +353,7 @@ public fun purgePatientsByIdsAsync(
 @Serializable
 private class DeletePatientParams(
 	public val patient: GroupScoped<Patient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -355,6 +363,7 @@ public fun deletePatientBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.patient.inGroup.deletePatient(
 			decodedParams.patient,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(StoredDocumentIdentifier.serializer()))
@@ -374,6 +383,7 @@ public fun deletePatientAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.deletePatient(
 				decodedParams.patient,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(StoredDocumentIdentifier.serializer()),
 				resultCallback)
@@ -383,6 +393,7 @@ public fun deletePatientAsync(
 @Serializable
 private class DeletePatientsParams(
 	public val patients: List<GroupScoped<Patient>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -392,6 +403,7 @@ public fun deletePatientsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.patient.inGroup.deletePatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())))
@@ -411,6 +423,7 @@ public fun deletePatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.deletePatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())),
 				resultCallback)
@@ -494,6 +507,7 @@ public fun getDataOwnersWithAccessToAsync(
 @Serializable
 private class CreatePatientParams(
 	public val patient: GroupScoped<EncryptedPatient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -503,6 +517,7 @@ public fun createPatientBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.patient.inGroup.createPatient(
 			decodedParams.patient,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedPatient.serializer()))
@@ -522,6 +537,7 @@ public fun createPatientAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.createPatient(
 				decodedParams.patient,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedPatient.serializer()), resultCallback)
 	}
@@ -530,6 +546,7 @@ public fun createPatientAsync(
 @Serializable
 private class CreatePatientsParams(
 	public val patients: List<GroupScoped<EncryptedPatient>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -539,6 +556,7 @@ public fun createPatientsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.patient.inGroup.createPatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())))
@@ -558,6 +576,7 @@ public fun createPatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.createPatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())),
 				resultCallback)
@@ -567,6 +586,7 @@ public fun createPatientsAsync(
 @Serializable
 private class UndeletePatientParams(
 	public val patient: GroupScoped<Patient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -576,6 +596,7 @@ public fun undeletePatientBlocking(sdk: CardinalBaseApis, params: String): Strin
 	runBlocking {
 		sdk.patient.inGroup.undeletePatient(
 			decodedParams.patient,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedPatient.serializer()))
@@ -595,6 +616,7 @@ public fun undeletePatientAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.undeletePatient(
 				decodedParams.patient,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedPatient.serializer()), resultCallback)
 	}
@@ -603,6 +625,7 @@ public fun undeletePatientAsync(
 @Serializable
 private class UndeletePatientsParams(
 	public val patients: List<GroupScoped<Patient>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -612,6 +635,7 @@ public fun undeletePatientsBlocking(sdk: CardinalBaseApis, params: String): Stri
 	runBlocking {
 		sdk.patient.inGroup.undeletePatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())))
@@ -631,6 +655,7 @@ public fun undeletePatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.undeletePatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())),
 				resultCallback)
@@ -640,6 +665,7 @@ public fun undeletePatientsAsync(
 @Serializable
 private class ModifyPatientParams(
 	public val entity: GroupScoped<EncryptedPatient>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -649,6 +675,7 @@ public fun modifyPatientBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.patient.inGroup.modifyPatient(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedPatient.serializer()))
@@ -668,6 +695,7 @@ public fun modifyPatientAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.modifyPatient(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedPatient.serializer()), resultCallback)
 	}
@@ -676,6 +704,7 @@ public fun modifyPatientAsync(
 @Serializable
 private class UndeletePatientByIdParams(
 	public val patientId: GroupScoped<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -685,6 +714,7 @@ public fun undeletePatientByIdBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.patient.inGroup.undeletePatientById(
 			decodedParams.patientId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedPatient.serializer()))
@@ -704,6 +734,7 @@ public fun undeletePatientByIdAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.undeletePatientById(
 				decodedParams.patientId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedPatient.serializer()), resultCallback)
 	}
@@ -712,6 +743,7 @@ public fun undeletePatientByIdAsync(
 @Serializable
 private class UndeletePatientsByIdsParams(
 	public val patientIds: List<GroupScoped<StoredDocumentIdentifier>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -721,6 +753,7 @@ public fun undeletePatientsByIdsBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.patient.inGroup.undeletePatientsByIds(
 			decodedParams.patientIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())))
@@ -740,6 +773,7 @@ public fun undeletePatientsByIdsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.undeletePatientsByIds(
 				decodedParams.patientIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())),
 				resultCallback)
@@ -870,6 +904,7 @@ public fun getPatientsAsync(
 @Serializable
 private class ModifyPatientsParams(
 	public val patients: List<GroupScoped<EncryptedPatient>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -879,6 +914,7 @@ public fun modifyPatientsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.patient.inGroup.modifyPatients(
 			decodedParams.patients,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())))
@@ -898,6 +934,7 @@ public fun modifyPatientsAsync(
 		kotlin.runCatching {
 			sdk.patient.inGroup.modifyPatients(
 				decodedParams.patients,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedPatient.serializer())),
 				resultCallback)

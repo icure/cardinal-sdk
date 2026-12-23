@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from cardinal_sdk.filters.FilterOptions import BaseFilterOptions, BaseSortableFilterOptions
-from cardinal_sdk.model import MaintenanceTask, EncryptedMaintenanceTask, DocIdentifier, StoredDocumentIdentifier, serialize_maintenance_task, deserialize_maintenance_task, SubscriptionEventType, EntitySubscriptionConfiguration
+from cardinal_sdk.model import MaintenanceTask, EncryptedMaintenanceTask, AnonymousDataOwnerNotificationMode, DocIdentifier, StoredDocumentIdentifier, serialize_maintenance_task, deserialize_maintenance_task, SubscriptionEventType, EntitySubscriptionConfiguration
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -162,12 +162,13 @@ class MaintenanceTaskBasicApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def delete_maintenance_task_by_id_async(self, entity_id: str, rev: str) -> DocIdentifier:
+	async def delete_maintenance_task_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DocIdentifier:
 		def do_decode(raw_result):
 			return DocIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -178,10 +179,11 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_maintenance_task_by_id_blocking(self, entity_id: str, rev: str) -> DocIdentifier:
+	def delete_maintenance_task_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DocIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.deleteMaintenanceTaskByIdBlocking(
 			self.cardinal_sdk._native,
@@ -195,11 +197,12 @@ class MaintenanceTaskBasicApi:
 			return_value = DocIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_maintenance_tasks_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DocIdentifier]:
+	async def delete_maintenance_tasks_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DocIdentifier]:
 		def do_decode(raw_result):
 			return [DocIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -210,9 +213,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_maintenance_tasks_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DocIdentifier]:
+	def delete_maintenance_tasks_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DocIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.deleteMaintenanceTasksByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -256,11 +260,12 @@ class MaintenanceTaskBasicApi:
 		if result_info.failure is not None:
 			raise interpret_kt_error(result_info.failure)
 
-	async def delete_maintenance_task_async(self, maintenance_task: MaintenanceTask) -> DocIdentifier:
+	async def delete_maintenance_task_async(self, maintenance_task: MaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DocIdentifier:
 		def do_decode(raw_result):
 			return DocIdentifier._deserialize(raw_result)
 		payload = {
 			"maintenanceTask": serialize_maintenance_task(maintenance_task),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -271,9 +276,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_maintenance_task_blocking(self, maintenance_task: MaintenanceTask) -> DocIdentifier:
+	def delete_maintenance_task_blocking(self, maintenance_task: MaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DocIdentifier:
 		payload = {
 			"maintenanceTask": serialize_maintenance_task(maintenance_task),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.deleteMaintenanceTaskBlocking(
 			self.cardinal_sdk._native,
@@ -287,11 +293,12 @@ class MaintenanceTaskBasicApi:
 			return_value = DocIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_maintenance_tasks_async(self, maintenance_tasks: list[MaintenanceTask]) -> list[DocIdentifier]:
+	async def delete_maintenance_tasks_async(self, maintenance_tasks: list[MaintenanceTask], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DocIdentifier]:
 		def do_decode(raw_result):
 			return [DocIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"maintenanceTasks": [serialize_maintenance_task(x0) for x0 in maintenance_tasks],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -302,9 +309,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_maintenance_tasks_blocking(self, maintenance_tasks: list[MaintenanceTask]) -> list[DocIdentifier]:
+	def delete_maintenance_tasks_blocking(self, maintenance_tasks: list[MaintenanceTask], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DocIdentifier]:
 		payload = {
 			"maintenanceTasks": [serialize_maintenance_task(x0) for x0 in maintenance_tasks],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.deleteMaintenanceTasksBlocking(
 			self.cardinal_sdk._native,
@@ -346,11 +354,12 @@ class MaintenanceTaskBasicApi:
 		if result_info.failure is not None:
 			raise interpret_kt_error(result_info.failure)
 
-	async def create_maintenance_task_async(self, entity: EncryptedMaintenanceTask) -> EncryptedMaintenanceTask:
+	async def create_maintenance_task_async(self, entity: EncryptedMaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		def do_decode(raw_result):
 			return EncryptedMaintenanceTask._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -361,9 +370,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_maintenance_task_blocking(self, entity: EncryptedMaintenanceTask) -> EncryptedMaintenanceTask:
+	def create_maintenance_task_blocking(self, entity: EncryptedMaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.createMaintenanceTaskBlocking(
 			self.cardinal_sdk._native,
@@ -377,11 +387,12 @@ class MaintenanceTaskBasicApi:
 			return_value = EncryptedMaintenanceTask._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_maintenance_task_async(self, maintenance_task: MaintenanceTask) -> MaintenanceTask:
+	async def undelete_maintenance_task_async(self, maintenance_task: MaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> MaintenanceTask:
 		def do_decode(raw_result):
 			return deserialize_maintenance_task(raw_result)
 		payload = {
 			"maintenanceTask": serialize_maintenance_task(maintenance_task),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -392,9 +403,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_maintenance_task_blocking(self, maintenance_task: MaintenanceTask) -> MaintenanceTask:
+	def undelete_maintenance_task_blocking(self, maintenance_task: MaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> MaintenanceTask:
 		payload = {
 			"maintenanceTask": serialize_maintenance_task(maintenance_task),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.undeleteMaintenanceTaskBlocking(
 			self.cardinal_sdk._native,
@@ -408,12 +420,13 @@ class MaintenanceTaskBasicApi:
 			return_value = deserialize_maintenance_task(result_info.success)
 			return return_value
 
-	async def undelete_maintenance_task_by_id_async(self, id: str, rev: str) -> EncryptedMaintenanceTask:
+	async def undelete_maintenance_task_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		def do_decode(raw_result):
 			return EncryptedMaintenanceTask._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -424,10 +437,11 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_maintenance_task_by_id_blocking(self, id: str, rev: str) -> EncryptedMaintenanceTask:
+	def undelete_maintenance_task_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.undeleteMaintenanceTaskByIdBlocking(
 			self.cardinal_sdk._native,
@@ -441,11 +455,12 @@ class MaintenanceTaskBasicApi:
 			return_value = EncryptedMaintenanceTask._deserialize(result_info.success)
 			return return_value
 
-	async def modify_maintenance_task_async(self, entity: EncryptedMaintenanceTask) -> EncryptedMaintenanceTask:
+	async def modify_maintenance_task_async(self, entity: EncryptedMaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		def do_decode(raw_result):
 			return EncryptedMaintenanceTask._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -456,9 +471,10 @@ class MaintenanceTaskBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_maintenance_task_blocking(self, entity: EncryptedMaintenanceTask) -> EncryptedMaintenanceTask:
+	def modify_maintenance_task_blocking(self, entity: EncryptedMaintenanceTask, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMaintenanceTask:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MaintenanceTaskBasicApi.modifyMaintenanceTaskBlocking(
 			self.cardinal_sdk._native,

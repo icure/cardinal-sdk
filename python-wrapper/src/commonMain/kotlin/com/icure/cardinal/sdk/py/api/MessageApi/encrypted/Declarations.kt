@@ -16,6 +16,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Boolean
@@ -43,6 +44,7 @@ private class ShareWithParams(
 	public val delegateId: String,
 	public val message: EncryptedMessage,
 	public val options: MessageShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -53,6 +55,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegateId,
 			decodedParams.message,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -74,6 +77,7 @@ public fun shareWithAsync(
 				decodedParams.delegateId,
 				decodedParams.message,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -83,6 +87,7 @@ public fun shareWithAsync(
 private class ShareWithManyParams(
 	public val message: EncryptedMessage,
 	public val delegates: Map<String, MessageShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -92,6 +97,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.message.encrypted.shareWithMany(
 			decodedParams.message,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -112,6 +118,7 @@ public fun shareWithManyAsync(
 			sdk.message.encrypted.shareWithMany(
 				decodedParams.message,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -194,6 +201,7 @@ public fun filterMessagesBySortedAsync(
 @Serializable
 private class CreateMessageParams(
 	public val entity: EncryptedMessage,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -202,6 +210,7 @@ public fun createMessageBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.message.encrypted.createMessage(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -221,6 +230,7 @@ public fun createMessageAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.createMessage(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -229,6 +239,7 @@ public fun createMessageAsync(
 @Serializable
 private class CreateMessagesParams(
 	public val entities: List<EncryptedMessage>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -237,6 +248,7 @@ public fun createMessagesBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.message.encrypted.createMessages(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedMessage.serializer()))
@@ -256,6 +268,7 @@ public fun createMessagesAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.createMessages(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedMessage.serializer()), resultCallback)
 	}
@@ -264,6 +277,7 @@ public fun createMessagesAsync(
 @Serializable
 private class CreateMessageInTopicParams(
 	public val entity: EncryptedMessage,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -273,6 +287,7 @@ public fun createMessageInTopicBlocking(sdk: CardinalApis, params: String): Stri
 	runBlocking {
 		sdk.message.encrypted.createMessageInTopic(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -292,6 +307,7 @@ public fun createMessageInTopicAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.createMessageInTopic(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -301,6 +317,7 @@ public fun createMessageInTopicAsync(
 private class UndeleteMessageByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -311,6 +328,7 @@ public fun undeleteMessageByIdBlocking(sdk: CardinalApis, params: String): Strin
 		sdk.message.encrypted.undeleteMessageById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -331,6 +349,7 @@ public fun undeleteMessageByIdAsync(
 			sdk.message.encrypted.undeleteMessageById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -339,6 +358,7 @@ public fun undeleteMessageByIdAsync(
 @Serializable
 private class UndeleteMessagesByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -348,6 +368,7 @@ public fun undeleteMessagesByIdsBlocking(sdk: CardinalApis, params: String): Str
 	runBlocking {
 		sdk.message.encrypted.undeleteMessagesByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedMessage.serializer()))
@@ -367,6 +388,7 @@ public fun undeleteMessagesByIdsAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.undeleteMessagesByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedMessage.serializer()), resultCallback)
 	}
@@ -375,6 +397,7 @@ public fun undeleteMessagesByIdsAsync(
 @Serializable
 private class UndeleteMessageParams(
 	public val message: Message,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -383,6 +406,7 @@ public fun undeleteMessageBlocking(sdk: CardinalApis, params: String): String = 
 	runBlocking {
 		sdk.message.encrypted.undeleteMessage(
 			decodedParams.message,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -402,6 +426,7 @@ public fun undeleteMessageAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.undeleteMessage(
 				decodedParams.message,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -410,6 +435,7 @@ public fun undeleteMessageAsync(
 @Serializable
 private class UndeleteMessagesParams(
 	public val messages: List<Message>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -419,6 +445,7 @@ public fun undeleteMessagesBlocking(sdk: CardinalApis, params: String): String =
 	runBlocking {
 		sdk.message.encrypted.undeleteMessages(
 			decodedParams.messages,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedMessage.serializer()))
@@ -438,6 +465,7 @@ public fun undeleteMessagesAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.undeleteMessages(
 				decodedParams.messages,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedMessage.serializer()), resultCallback)
 	}
@@ -446,6 +474,7 @@ public fun undeleteMessagesAsync(
 @Serializable
 private class ModifyMessageParams(
 	public val entity: EncryptedMessage,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -454,6 +483,7 @@ public fun modifyMessageBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.message.encrypted.modifyMessage(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMessage.serializer())
@@ -473,6 +503,7 @@ public fun modifyMessageAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.modifyMessage(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMessage.serializer(), resultCallback)
 	}
@@ -481,6 +512,7 @@ public fun modifyMessageAsync(
 @Serializable
 private class ModifyMessagesParams(
 	public val entities: List<EncryptedMessage>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -489,6 +521,7 @@ public fun modifyMessagesBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.message.encrypted.modifyMessages(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedMessage.serializer()))
@@ -508,6 +541,7 @@ public fun modifyMessagesAsync(
 		kotlin.runCatching {
 			sdk.message.encrypted.modifyMessages(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedMessage.serializer()), resultCallback)
 	}
@@ -589,6 +623,7 @@ private class SetMessagesReadStatusParams(
 	public val time: Long?,
 	public val readStatus: Boolean,
 	public val userId: String?,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -601,6 +636,7 @@ public fun setMessagesReadStatusBlocking(sdk: CardinalApis, params: String): Str
 			decodedParams.time,
 			decodedParams.readStatus,
 			decodedParams.userId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedMessage.serializer()))
@@ -623,6 +659,7 @@ public fun setMessagesReadStatusAsync(
 				decodedParams.time,
 				decodedParams.readStatus,
 				decodedParams.userId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedMessage.serializer()), resultCallback)
 	}

@@ -18,6 +18,7 @@ import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.MapAsArraySerializer
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -44,6 +45,7 @@ private class ShareWithParams(
 	public val `delegate`: EntityReferenceInGroup,
 	public val topic: GroupScoped<Topic>,
 	public val options: TopicShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -54,6 +56,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegate,
 			decodedParams.topic,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -75,6 +78,7 @@ public fun shareWithAsync(
 				decodedParams.delegate,
 				decodedParams.topic,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -87,6 +91,7 @@ private class ShareWithManyParams(
 	@Serializable(MapAsArraySerializer::class)
 	@OptIn(InternalIcureApi::class)
 	public val delegates: Map<EntityReferenceInGroup, TopicShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -96,6 +101,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.topic.inGroup.tryAndRecover.shareWithMany(
 			decodedParams.topic,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -116,6 +122,7 @@ public fun shareWithManyAsync(
 			sdk.topic.inGroup.tryAndRecover.shareWithMany(
 				decodedParams.topic,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -209,6 +216,7 @@ public fun filterTopicsBySortedAsync(
 @Serializable
 private class CreateTopicParams(
 	public val entity: GroupScoped<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -217,6 +225,7 @@ public fun createTopicBlocking(sdk: CardinalApis, params: String): String = kotl
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.createTopic(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -236,6 +245,7 @@ public fun createTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.createTopic(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -245,6 +255,7 @@ public fun createTopicAsync(
 @Serializable
 private class CreateTopicsParams(
 	public val entities: List<GroupScoped<Topic>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -253,6 +264,7 @@ public fun createTopicsBlocking(sdk: CardinalApis, params: String): String = kot
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.createTopics(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))))
@@ -272,6 +284,7 @@ public fun createTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.createTopics(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))),
 				resultCallback)
@@ -281,6 +294,7 @@ public fun createTopicsAsync(
 @Serializable
 private class UndeleteTopicByIdParams(
 	public val entityId: GroupScoped<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -290,6 +304,7 @@ public fun undeleteTopicByIdBlocking(sdk: CardinalApis, params: String): String 
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.undeleteTopicById(
 			decodedParams.entityId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -309,6 +324,7 @@ public fun undeleteTopicByIdAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.undeleteTopicById(
 				decodedParams.entityId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -318,6 +334,7 @@ public fun undeleteTopicByIdAsync(
 @Serializable
 private class UndeleteTopicsByIdsParams(
 	public val entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -327,6 +344,7 @@ public fun undeleteTopicsByIdsBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.undeleteTopicsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))))
@@ -346,6 +364,7 @@ public fun undeleteTopicsByIdsAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.undeleteTopicsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))),
 				resultCallback)
@@ -355,6 +374,7 @@ public fun undeleteTopicsByIdsAsync(
 @Serializable
 private class UndeleteTopicParams(
 	public val topic: GroupScoped<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -363,6 +383,7 @@ public fun undeleteTopicBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.undeleteTopic(
 			decodedParams.topic,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -382,6 +403,7 @@ public fun undeleteTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.undeleteTopic(
 				decodedParams.topic,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -391,6 +413,7 @@ public fun undeleteTopicAsync(
 @Serializable
 private class UndeleteTopicsParams(
 	public val topics: List<GroupScoped<Topic>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -399,6 +422,7 @@ public fun undeleteTopicsBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.undeleteTopics(
 			decodedParams.topics,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))))
@@ -418,6 +442,7 @@ public fun undeleteTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.undeleteTopics(
 				decodedParams.topics,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))),
 				resultCallback)
@@ -427,6 +452,7 @@ public fun undeleteTopicsAsync(
 @Serializable
 private class ModifyTopicParams(
 	public val entity: GroupScoped<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -435,6 +461,7 @@ public fun modifyTopicBlocking(sdk: CardinalApis, params: String): String = kotl
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.modifyTopic(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(PolymorphicSerializer(Topic::class)))
@@ -454,6 +481,7 @@ public fun modifyTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.modifyTopic(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(PolymorphicSerializer(Topic::class)),
 				resultCallback)
@@ -463,6 +491,7 @@ public fun modifyTopicAsync(
 @Serializable
 private class ModifyTopicsParams(
 	public val entities: List<GroupScoped<Topic>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -471,6 +500,7 @@ public fun modifyTopicsBlocking(sdk: CardinalApis, params: String): String = kot
 	runBlocking {
 		sdk.topic.inGroup.tryAndRecover.modifyTopics(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))))
@@ -490,6 +520,7 @@ public fun modifyTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.inGroup.tryAndRecover.modifyTopics(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(PolymorphicSerializer(Topic::class))),
 				resultCallback)

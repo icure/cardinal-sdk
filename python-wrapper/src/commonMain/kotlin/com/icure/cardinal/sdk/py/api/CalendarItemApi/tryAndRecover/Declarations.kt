@@ -16,6 +16,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -43,6 +44,7 @@ private class ShareWithParams(
 	public val delegateId: String,
 	public val calendarItem: CalendarItem,
 	public val options: CalendarItemShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -53,6 +55,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegateId,
 			decodedParams.calendarItem,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -74,6 +77,7 @@ public fun shareWithAsync(
 				decodedParams.delegateId,
 				decodedParams.calendarItem,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -83,6 +87,7 @@ public fun shareWithAsync(
 private class ShareWithManyParams(
 	public val calendarItem: CalendarItem,
 	public val delegates: Map<String, CalendarItemShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -92,6 +97,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.calendarItem.tryAndRecover.shareWithMany(
 			decodedParams.calendarItem,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -112,6 +118,7 @@ public fun shareWithManyAsync(
 			sdk.calendarItem.tryAndRecover.shareWithMany(
 				decodedParams.calendarItem,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -122,6 +129,7 @@ private class LinkToPatientParams(
 	public val calendarItem: CalendarItem,
 	public val patient: Patient,
 	public val shareLinkWithDelegates: Set<String>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -132,6 +140,7 @@ public fun linkToPatientBlocking(sdk: CardinalApis, params: String): String = ko
 			decodedParams.calendarItem,
 			decodedParams.patient,
 			decodedParams.shareLinkWithDelegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -153,6 +162,7 @@ public fun linkToPatientAsync(
 				decodedParams.calendarItem,
 				decodedParams.patient,
 				decodedParams.shareLinkWithDelegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -237,6 +247,7 @@ public fun filterCalendarItemsBySortedAsync(
 @Serializable
 private class CreateCalendarItemParams(
 	public val entity: CalendarItem,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -246,6 +257,7 @@ public fun createCalendarItemBlocking(sdk: CardinalApis, params: String): String
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.createCalendarItem(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -265,6 +277,7 @@ public fun createCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.createCalendarItem(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -273,6 +286,7 @@ public fun createCalendarItemAsync(
 @Serializable
 private class CreateCalendarItemsParams(
 	public val entities: List<CalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -282,6 +296,7 @@ public fun createCalendarItemsBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.createCalendarItems(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(CalendarItem::class)))
@@ -301,6 +316,7 @@ public fun createCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.createCalendarItems(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(CalendarItem::class)),
 				resultCallback)
@@ -310,6 +326,7 @@ public fun createCalendarItemsAsync(
 @Serializable
 private class BookCalendarItemCheckingAvailabilityParams(
 	public val entity: CalendarItem,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -320,6 +337,7 @@ public fun bookCalendarItemCheckingAvailabilityBlocking(sdk: CardinalApis, param
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.bookCalendarItemCheckingAvailability(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -340,6 +358,7 @@ public fun bookCalendarItemCheckingAvailabilityAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.bookCalendarItemCheckingAvailability(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -349,6 +368,7 @@ public fun bookCalendarItemCheckingAvailabilityAsync(
 private class UndeleteCalendarItemByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -360,6 +380,7 @@ public fun undeleteCalendarItemByIdBlocking(sdk: CardinalApis, params: String): 
 		sdk.calendarItem.tryAndRecover.undeleteCalendarItemById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -381,6 +402,7 @@ public fun undeleteCalendarItemByIdAsync(
 			sdk.calendarItem.tryAndRecover.undeleteCalendarItemById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -389,6 +411,7 @@ public fun undeleteCalendarItemByIdAsync(
 @Serializable
 private class UndeleteCalendarItemsByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -399,6 +422,7 @@ public fun undeleteCalendarItemsByIdsBlocking(sdk: CardinalApis, params: String)
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.undeleteCalendarItemsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(CalendarItem::class)))
@@ -419,6 +443,7 @@ public fun undeleteCalendarItemsByIdsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.undeleteCalendarItemsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(CalendarItem::class)),
 				resultCallback)
@@ -428,6 +453,7 @@ public fun undeleteCalendarItemsByIdsAsync(
 @Serializable
 private class UndeleteCalendarItemParams(
 	public val calendarItem: CalendarItem,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -437,6 +463,7 @@ public fun undeleteCalendarItemBlocking(sdk: CardinalApis, params: String): Stri
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.undeleteCalendarItem(
 			decodedParams.calendarItem,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -456,6 +483,7 @@ public fun undeleteCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.undeleteCalendarItem(
 				decodedParams.calendarItem,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -464,6 +492,7 @@ public fun undeleteCalendarItemAsync(
 @Serializable
 private class UndeleteCalendarItemsParams(
 	public val calendarItems: List<CalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -473,6 +502,7 @@ public fun undeleteCalendarItemsBlocking(sdk: CardinalApis, params: String): Str
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.undeleteCalendarItems(
 			decodedParams.calendarItems,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(CalendarItem::class)))
@@ -492,6 +522,7 @@ public fun undeleteCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.undeleteCalendarItems(
 				decodedParams.calendarItems,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(CalendarItem::class)),
 				resultCallback)
@@ -501,6 +532,7 @@ public fun undeleteCalendarItemsAsync(
 @Serializable
 private class ModifyCalendarItemParams(
 	public val entity: CalendarItem,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -510,6 +542,7 @@ public fun modifyCalendarItemBlocking(sdk: CardinalApis, params: String): String
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.modifyCalendarItem(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(CalendarItem::class))
@@ -529,6 +562,7 @@ public fun modifyCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.modifyCalendarItem(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(CalendarItem::class), resultCallback)
 	}
@@ -537,6 +571,7 @@ public fun modifyCalendarItemAsync(
 @Serializable
 private class ModifyCalendarItemsParams(
 	public val entities: List<CalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -546,6 +581,7 @@ public fun modifyCalendarItemsBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.calendarItem.tryAndRecover.modifyCalendarItems(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(CalendarItem::class)))
@@ -565,6 +601,7 @@ public fun modifyCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.tryAndRecover.modifyCalendarItems(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(CalendarItem::class)),
 				resultCallback)

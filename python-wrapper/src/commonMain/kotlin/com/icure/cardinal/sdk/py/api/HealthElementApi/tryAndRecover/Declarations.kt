@@ -15,6 +15,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -41,6 +42,7 @@ private class ShareWithParams(
 	public val delegateId: String,
 	public val healthElement: HealthElement,
 	public val options: HealthElementShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -51,6 +53,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegateId,
 			decodedParams.healthElement,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -72,6 +75,7 @@ public fun shareWithAsync(
 				decodedParams.delegateId,
 				decodedParams.healthElement,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -81,6 +85,7 @@ public fun shareWithAsync(
 private class ShareWithManyParams(
 	public val healthElement: HealthElement,
 	public val delegates: Map<String, HealthElementShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -90,6 +95,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.healthElement.tryAndRecover.shareWithMany(
 			decodedParams.healthElement,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -110,6 +116,7 @@ public fun shareWithManyAsync(
 			sdk.healthElement.tryAndRecover.shareWithMany(
 				decodedParams.healthElement,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -194,6 +201,7 @@ public fun filterHealthElementsBySortedAsync(
 @Serializable
 private class CreateHealthElementParams(
 	public val entity: HealthElement,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -203,6 +211,7 @@ public fun createHealthElementBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.healthElement.tryAndRecover.createHealthElement(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -222,6 +231,7 @@ public fun createHealthElementAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.createHealthElement(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -230,6 +240,7 @@ public fun createHealthElementAsync(
 @Serializable
 private class CreateHealthElementsParams(
 	public val entities: List<HealthElement>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -239,6 +250,7 @@ public fun createHealthElementsBlocking(sdk: CardinalApis, params: String): Stri
 	runBlocking {
 		sdk.healthElement.tryAndRecover.createHealthElements(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(HealthElement::class)))
@@ -258,6 +270,7 @@ public fun createHealthElementsAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.createHealthElements(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(HealthElement::class)),
 				resultCallback)
@@ -268,6 +281,7 @@ public fun createHealthElementsAsync(
 private class UndeleteHealthElementByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -279,6 +293,7 @@ public fun undeleteHealthElementByIdBlocking(sdk: CardinalApis, params: String):
 		sdk.healthElement.tryAndRecover.undeleteHealthElementById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -300,6 +315,7 @@ public fun undeleteHealthElementByIdAsync(
 			sdk.healthElement.tryAndRecover.undeleteHealthElementById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -308,6 +324,7 @@ public fun undeleteHealthElementByIdAsync(
 @Serializable
 private class UndeleteHealthElementsByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -318,6 +335,7 @@ public fun undeleteHealthElementsByIdsBlocking(sdk: CardinalApis, params: String
 	runBlocking {
 		sdk.healthElement.tryAndRecover.undeleteHealthElementsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(HealthElement::class)))
@@ -338,6 +356,7 @@ public fun undeleteHealthElementsByIdsAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.undeleteHealthElementsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(HealthElement::class)),
 				resultCallback)
@@ -347,6 +366,7 @@ public fun undeleteHealthElementsByIdsAsync(
 @Serializable
 private class UndeleteHealthElementParams(
 	public val healthElement: HealthElement,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -356,6 +376,7 @@ public fun undeleteHealthElementBlocking(sdk: CardinalApis, params: String): Str
 	runBlocking {
 		sdk.healthElement.tryAndRecover.undeleteHealthElement(
 			decodedParams.healthElement,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -375,6 +396,7 @@ public fun undeleteHealthElementAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.undeleteHealthElement(
 				decodedParams.healthElement,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -383,6 +405,7 @@ public fun undeleteHealthElementAsync(
 @Serializable
 private class UndeleteHealthElementsParams(
 	public val healthElements: List<HealthElement>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -392,6 +415,7 @@ public fun undeleteHealthElementsBlocking(sdk: CardinalApis, params: String): St
 	runBlocking {
 		sdk.healthElement.tryAndRecover.undeleteHealthElements(
 			decodedParams.healthElements,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(HealthElement::class)))
@@ -411,6 +435,7 @@ public fun undeleteHealthElementsAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.undeleteHealthElements(
 				decodedParams.healthElements,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(HealthElement::class)),
 				resultCallback)
@@ -420,6 +445,7 @@ public fun undeleteHealthElementsAsync(
 @Serializable
 private class ModifyHealthElementParams(
 	public val entity: HealthElement,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -429,6 +455,7 @@ public fun modifyHealthElementBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.healthElement.tryAndRecover.modifyHealthElement(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(HealthElement::class))
@@ -448,6 +475,7 @@ public fun modifyHealthElementAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.modifyHealthElement(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(HealthElement::class), resultCallback)
 	}
@@ -456,6 +484,7 @@ public fun modifyHealthElementAsync(
 @Serializable
 private class ModifyHealthElementsParams(
 	public val entities: List<HealthElement>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -465,6 +494,7 @@ public fun modifyHealthElementsBlocking(sdk: CardinalApis, params: String): Stri
 	runBlocking {
 		sdk.healthElement.tryAndRecover.modifyHealthElements(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(HealthElement::class)))
@@ -484,6 +514,7 @@ public fun modifyHealthElementsAsync(
 		kotlin.runCatching {
 			sdk.healthElement.tryAndRecover.modifyHealthElements(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(HealthElement::class)),
 				resultCallback)
