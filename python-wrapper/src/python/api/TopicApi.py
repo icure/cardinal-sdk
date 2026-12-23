@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from typing import Optional
-from cardinal_sdk.model import DecryptedTopic, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, TopicDelegateOptions, Topic, serialize_topic, EntityReferenceInGroup, EncryptedTopic, deserialize_topic, StoredDocumentIdentifier, EntityAccessInformation, TopicShareOptions, TopicRole, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
+from cardinal_sdk.model import DecryptedTopic, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, TopicDelegateOptions, Topic, serialize_topic, EntityReferenceInGroup, EncryptedTopic, deserialize_topic, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, EntityAccessInformation, TopicShareOptions, TopicRole, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -349,12 +349,13 @@ class TopicApi:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_topic_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_topic_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -365,10 +366,11 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topic_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_topic_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.deleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -382,11 +384,12 @@ class TopicApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -397,9 +400,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.deleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -474,11 +478,12 @@ class TopicApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_topic_async(self, topic: Topic) -> StoredDocumentIdentifier:
+	async def delete_topic_async(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -489,9 +494,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topic_blocking(self, topic: Topic) -> StoredDocumentIdentifier:
+	def delete_topic_blocking(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.deleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -505,11 +511,12 @@ class TopicApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_topics_async(self, topics: list[Topic]) -> list[StoredDocumentIdentifier]:
+	async def delete_topics_async(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -520,9 +527,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topics_blocking(self, topics: list[Topic]) -> list[StoredDocumentIdentifier]:
+	def delete_topics_blocking(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.deleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -626,13 +634,14 @@ class TopicApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate_id: str, topic: DecryptedTopic, options: Optional[TopicShareOptions] = None) -> DecryptedTopic:
+	async def share_with_async(self, delegate_id: str, topic: DecryptedTopic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"topic": topic.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -643,11 +652,12 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, topic: DecryptedTopic, options: Optional[TopicShareOptions] = None) -> DecryptedTopic:
+	def share_with_blocking(self, delegate_id: str, topic: DecryptedTopic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"delegateId": delegate_id,
 			"topic": topic.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -661,12 +671,13 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, topic: DecryptedTopic, delegates: dict[str, TopicShareOptions]) -> DecryptedTopic:
+	async def share_with_many_async(self, topic: DecryptedTopic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"topic": topic.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -677,10 +688,11 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: DecryptedTopic, delegates: dict[str, TopicShareOptions]) -> DecryptedTopic:
+	def share_with_many_blocking(self, topic: DecryptedTopic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"topic": topic.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -778,11 +790,12 @@ class TopicApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: DecryptedTopic) -> DecryptedTopic:
+	async def create_topic_async(self, entity: DecryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -793,9 +806,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: DecryptedTopic) -> DecryptedTopic:
+	def create_topic_blocking(self, entity: DecryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -809,11 +823,12 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def create_topics_async(self, entities: list[DecryptedTopic]) -> list[DecryptedTopic]:
+	async def create_topics_async(self, entities: list[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		def do_decode(raw_result):
 			return [DecryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -824,9 +839,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[DecryptedTopic]) -> list[DecryptedTopic]:
+	def create_topics_blocking(self, entities: list[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -840,12 +856,13 @@ class TopicApi:
 			return_value = [DecryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, id: str, rev: str) -> DecryptedTopic:
+	async def undelete_topic_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -856,10 +873,11 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, id: str, rev: str) -> DecryptedTopic:
+	def undelete_topic_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -873,11 +891,12 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedTopic]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		def do_decode(raw_result):
 			return [DecryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -888,9 +907,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedTopic]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -904,11 +924,12 @@ class TopicApi:
 			return_value = [DecryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: Topic) -> DecryptedTopic:
+	async def undelete_topic_async(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -919,9 +940,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: Topic) -> DecryptedTopic:
+	def undelete_topic_blocking(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -935,11 +957,12 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[Topic]) -> list[DecryptedTopic]:
+	async def undelete_topics_async(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		def do_decode(raw_result):
 			return [DecryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -950,9 +973,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[Topic]) -> list[DecryptedTopic]:
+	def undelete_topics_blocking(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -966,11 +990,12 @@ class TopicApi:
 			return_value = [DecryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: DecryptedTopic) -> DecryptedTopic:
+	async def modify_topic_async(self, entity: DecryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -981,9 +1006,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: DecryptedTopic) -> DecryptedTopic:
+	def modify_topic_blocking(self, entity: DecryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -997,11 +1023,12 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def modify_topics_async(self, entities: list[DecryptedTopic]) -> list[DecryptedTopic]:
+	async def modify_topics_async(self, entities: list[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		def do_decode(raw_result):
 			return [DecryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1012,9 +1039,10 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[DecryptedTopic]) -> list[DecryptedTopic]:
+	def modify_topics_blocking(self, entities: list[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedTopic]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.modifyTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -1090,13 +1118,14 @@ class TopicApi:
 			return_value = [DecryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> DecryptedTopic:
+	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1107,11 +1136,12 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> DecryptedTopic:
+	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.addParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -1125,12 +1155,13 @@ class TopicApi:
 			return_value = DecryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def remove_participant_async(self, entity_id: str, data_owner_id: str) -> DecryptedTopic:
+	async def remove_participant_async(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		def do_decode(raw_result):
 			return DecryptedTopic._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1141,10 +1172,11 @@ class TopicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def remove_participant_blocking(self, entity_id: str, data_owner_id: str) -> DecryptedTopic:
+	def remove_participant_blocking(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedTopic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.removeParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -1210,13 +1242,14 @@ class TopicApiEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, topic: EncryptedTopic, options: Optional[TopicShareOptions] = None) -> EncryptedTopic:
+	async def share_with_async(self, delegate_id: str, topic: EncryptedTopic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"topic": topic.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1227,11 +1260,12 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, topic: EncryptedTopic, options: Optional[TopicShareOptions] = None) -> EncryptedTopic:
+	def share_with_blocking(self, delegate_id: str, topic: EncryptedTopic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"delegateId": delegate_id,
 			"topic": topic.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1245,12 +1279,13 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, topic: EncryptedTopic, delegates: dict[str, TopicShareOptions]) -> EncryptedTopic:
+	async def share_with_many_async(self, topic: EncryptedTopic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"topic": topic.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1261,10 +1296,11 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: EncryptedTopic, delegates: dict[str, TopicShareOptions]) -> EncryptedTopic:
+	def share_with_many_blocking(self, topic: EncryptedTopic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"topic": topic.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1362,11 +1398,12 @@ class TopicApiEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: EncryptedTopic) -> EncryptedTopic:
+	async def create_topic_async(self, entity: EncryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1377,9 +1414,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: EncryptedTopic) -> EncryptedTopic:
+	def create_topic_blocking(self, entity: EncryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -1393,11 +1431,12 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def create_topics_async(self, entities: list[EncryptedTopic]) -> list[EncryptedTopic]:
+	async def create_topics_async(self, entities: list[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		def do_decode(raw_result):
 			return [EncryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1408,9 +1447,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[EncryptedTopic]) -> list[EncryptedTopic]:
+	def create_topics_blocking(self, entities: list[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -1424,12 +1464,13 @@ class TopicApiEncrypted:
 			return_value = [EncryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, id: str, rev: str) -> EncryptedTopic:
+	async def undelete_topic_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1440,10 +1481,11 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, id: str, rev: str) -> EncryptedTopic:
+	def undelete_topic_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1457,11 +1499,12 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedTopic]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		def do_decode(raw_result):
 			return [EncryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1472,9 +1515,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedTopic]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1488,11 +1532,12 @@ class TopicApiEncrypted:
 			return_value = [EncryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: Topic) -> EncryptedTopic:
+	async def undelete_topic_async(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1503,9 +1548,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: Topic) -> EncryptedTopic:
+	def undelete_topic_blocking(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -1519,11 +1565,12 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[Topic]) -> list[EncryptedTopic]:
+	async def undelete_topics_async(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		def do_decode(raw_result):
 			return [EncryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1534,9 +1581,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[Topic]) -> list[EncryptedTopic]:
+	def undelete_topics_blocking(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -1550,11 +1598,12 @@ class TopicApiEncrypted:
 			return_value = [EncryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: EncryptedTopic) -> EncryptedTopic:
+	async def modify_topic_async(self, entity: EncryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1565,9 +1614,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: EncryptedTopic) -> EncryptedTopic:
+	def modify_topic_blocking(self, entity: EncryptedTopic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -1581,11 +1631,12 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def modify_topics_async(self, entities: list[EncryptedTopic]) -> list[EncryptedTopic]:
+	async def modify_topics_async(self, entities: list[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		def do_decode(raw_result):
 			return [EncryptedTopic._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1596,9 +1647,10 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[EncryptedTopic]) -> list[EncryptedTopic]:
+	def modify_topics_blocking(self, entities: list[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedTopic]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.modifyTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -1674,13 +1726,14 @@ class TopicApiEncrypted:
 			return_value = [EncryptedTopic._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> EncryptedTopic:
+	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1691,11 +1744,12 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> EncryptedTopic:
+	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.addParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -1709,12 +1763,13 @@ class TopicApiEncrypted:
 			return_value = EncryptedTopic._deserialize(result_info.success)
 			return return_value
 
-	async def remove_participant_async(self, entity_id: str, data_owner_id: str) -> EncryptedTopic:
+	async def remove_participant_async(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		def do_decode(raw_result):
 			return EncryptedTopic._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1725,10 +1780,11 @@ class TopicApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def remove_participant_blocking(self, entity_id: str, data_owner_id: str) -> EncryptedTopic:
+	def remove_participant_blocking(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedTopic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.encrypted.removeParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -1748,13 +1804,14 @@ class TopicApiTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, topic: Topic, options: Optional[TopicShareOptions] = None) -> Topic:
+	async def share_with_async(self, delegate_id: str, topic: Topic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"topic": serialize_topic(topic),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1765,11 +1822,12 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, topic: Topic, options: Optional[TopicShareOptions] = None) -> Topic:
+	def share_with_blocking(self, delegate_id: str, topic: Topic, options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"delegateId": delegate_id,
 			"topic": serialize_topic(topic),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1783,12 +1841,13 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, topic: Topic, delegates: dict[str, TopicShareOptions]) -> Topic:
+	async def share_with_many_async(self, topic: Topic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"topic": serialize_topic(topic),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1799,10 +1858,11 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: Topic, delegates: dict[str, TopicShareOptions]) -> Topic:
+	def share_with_many_blocking(self, topic: Topic, delegates: dict[str, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"topic": serialize_topic(topic),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1900,11 +1960,12 @@ class TopicApiTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: Topic) -> Topic:
+	async def create_topic_async(self, entity: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"entity": serialize_topic(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1915,9 +1976,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: Topic) -> Topic:
+	def create_topic_blocking(self, entity: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"entity": serialize_topic(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -1931,11 +1993,12 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def create_topics_async(self, entities: list[Topic]) -> list[Topic]:
+	async def create_topics_async(self, entities: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		def do_decode(raw_result):
 			return [deserialize_topic(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_topic(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1946,9 +2009,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[Topic]) -> list[Topic]:
+	def create_topics_blocking(self, entities: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		payload = {
 			"entities": [serialize_topic(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -1962,12 +2026,13 @@ class TopicApiTryAndRecover:
 			return_value = [deserialize_topic(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, id: str, rev: str) -> Topic:
+	async def undelete_topic_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1978,10 +2043,11 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, id: str, rev: str) -> Topic:
+	def undelete_topic_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1995,11 +2061,12 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[Topic]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		def do_decode(raw_result):
 			return [deserialize_topic(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2010,9 +2077,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[Topic]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2026,11 +2094,12 @@ class TopicApiTryAndRecover:
 			return_value = [deserialize_topic(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: Topic) -> Topic:
+	async def undelete_topic_async(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2041,9 +2110,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: Topic) -> Topic:
+	def undelete_topic_blocking(self, topic: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"topic": serialize_topic(topic),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -2057,11 +2127,12 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[Topic]) -> list[Topic]:
+	async def undelete_topics_async(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		def do_decode(raw_result):
 			return [deserialize_topic(x1) for x1 in raw_result]
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2072,9 +2143,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[Topic]) -> list[Topic]:
+	def undelete_topics_blocking(self, topics: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		payload = {
 			"topics": [serialize_topic(x0) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -2088,11 +2160,12 @@ class TopicApiTryAndRecover:
 			return_value = [deserialize_topic(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: Topic) -> Topic:
+	async def modify_topic_async(self, entity: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"entity": serialize_topic(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2103,9 +2176,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: Topic) -> Topic:
+	def modify_topic_blocking(self, entity: Topic, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"entity": serialize_topic(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -2119,11 +2193,12 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def modify_topics_async(self, entities: list[Topic]) -> list[Topic]:
+	async def modify_topics_async(self, entities: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		def do_decode(raw_result):
 			return [deserialize_topic(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_topic(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2134,9 +2209,10 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[Topic]) -> list[Topic]:
+	def modify_topics_blocking(self, entities: list[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Topic]:
 		payload = {
 			"entities": [serialize_topic(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.modifyTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -2212,13 +2288,14 @@ class TopicApiTryAndRecover:
 			return_value = [deserialize_topic(x1) for x1 in result_info.success]
 			return return_value
 
-	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> Topic:
+	async def add_participant_async(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2229,11 +2306,12 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole) -> Topic:
+	def add_participant_blocking(self, entity_id: str, data_owner_id: str, topic_role: TopicRole, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
 			"topicRole": topic_role.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.addParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -2247,12 +2325,13 @@ class TopicApiTryAndRecover:
 			return_value = deserialize_topic(result_info.success)
 			return return_value
 
-	async def remove_participant_async(self, entity_id: str, data_owner_id: str) -> Topic:
+	async def remove_participant_async(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		def do_decode(raw_result):
 			return deserialize_topic(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2263,10 +2342,11 @@ class TopicApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def remove_participant_blocking(self, entity_id: str, data_owner_id: str) -> Topic:
+	def remove_participant_blocking(self, entity_id: str, data_owner_id: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Topic:
 		payload = {
 			"entityId": entity_id,
 			"dataOwnerId": data_owner_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.tryAndRecover.removeParticipantBlocking(
 			self.cardinal_sdk._native,
@@ -2625,11 +2705,12 @@ class TopicApiInGroup:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2640,9 +2721,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.deleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2656,11 +2738,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2671,9 +2754,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.deleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2746,11 +2830,12 @@ class TopicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_topic_async(self, topic: GroupScoped[Topic]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_topic_async(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2761,9 +2846,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topic_blocking(self, topic: GroupScoped[Topic]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_topic_blocking(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.deleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -2777,11 +2863,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_topics_async(self, topics: list[GroupScoped[Topic]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_topics_async(self, topics: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2792,9 +2879,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_topics_blocking(self, topics: list[GroupScoped[Topic]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_topics_blocking(self, topics: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.deleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -2898,13 +2986,14 @@ class TopicApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[DecryptedTopic], options: Optional[TopicShareOptions] = None) -> GroupScoped[DecryptedTopic]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[DecryptedTopic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2915,11 +3004,12 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[DecryptedTopic], options: Optional[TopicShareOptions] = None) -> GroupScoped[DecryptedTopic]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[DecryptedTopic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -2933,12 +3023,13 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedTopic._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, topic: GroupScoped[DecryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[DecryptedTopic]:
+	async def share_with_many_async(self, topic: GroupScoped[DecryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2949,10 +3040,11 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: GroupScoped[DecryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[DecryptedTopic]:
+	def share_with_many_blocking(self, topic: GroupScoped[DecryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3054,11 +3146,12 @@ class TopicApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: GroupScoped[DecryptedTopic]) -> GroupScoped[DecryptedTopic]:
+	async def create_topic_async(self, entity: GroupScoped[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3069,9 +3162,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: GroupScoped[DecryptedTopic]) -> GroupScoped[DecryptedTopic]:
+	def create_topic_blocking(self, entity: GroupScoped[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3085,11 +3179,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedTopic._deserialize(x1))
 			return return_value
 
-	async def create_topics_async(self, entities: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	async def create_topics_async(self, entities: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3100,9 +3195,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	def create_topics_blocking(self, entities: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3116,11 +3212,12 @@ class TopicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedTopic]:
+	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3131,9 +3228,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedTopic]:
+	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3147,11 +3245,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedTopic._deserialize(x1))
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedTopic]]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3162,9 +3261,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedTopic]]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3178,11 +3278,12 @@ class TopicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: GroupScoped[Topic]) -> GroupScoped[DecryptedTopic]:
+	async def undelete_topic_async(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3193,9 +3294,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: GroupScoped[Topic]) -> GroupScoped[DecryptedTopic]:
+	def undelete_topic_blocking(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3209,11 +3311,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedTopic._deserialize(x1))
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	async def undelete_topics_async(self, topics: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3224,9 +3327,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	def undelete_topics_blocking(self, topics: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3240,11 +3344,12 @@ class TopicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: GroupScoped[DecryptedTopic]) -> GroupScoped[DecryptedTopic]:
+	async def modify_topic_async(self, entity: GroupScoped[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedTopic._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3255,9 +3360,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: GroupScoped[DecryptedTopic]) -> GroupScoped[DecryptedTopic]:
+	def modify_topic_blocking(self, entity: GroupScoped[DecryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedTopic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3271,11 +3377,12 @@ class TopicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedTopic._deserialize(x1))
 			return return_value
 
-	async def modify_topics_async(self, entities: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	async def modify_topics_async(self, entities: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3286,9 +3393,10 @@ class TopicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[GroupScoped[DecryptedTopic]]) -> list[GroupScoped[DecryptedTopic]]:
+	def modify_topics_blocking(self, entities: list[GroupScoped[DecryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedTopic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.modifyTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3374,13 +3482,14 @@ class TopicApiInGroupEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[EncryptedTopic], options: Optional[TopicShareOptions] = None) -> GroupScoped[EncryptedTopic]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[EncryptedTopic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3391,11 +3500,12 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[EncryptedTopic], options: Optional[TopicShareOptions] = None) -> GroupScoped[EncryptedTopic]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[EncryptedTopic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3409,12 +3519,13 @@ class TopicApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedTopic._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, topic: GroupScoped[EncryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[EncryptedTopic]:
+	async def share_with_many_async(self, topic: GroupScoped[EncryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3425,10 +3536,11 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: GroupScoped[EncryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[EncryptedTopic]:
+	def share_with_many_blocking(self, topic: GroupScoped[EncryptedTopic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3530,11 +3642,12 @@ class TopicApiInGroupEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: GroupScoped[EncryptedTopic]) -> GroupScoped[EncryptedTopic]:
+	async def create_topic_async(self, entity: GroupScoped[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3545,9 +3658,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: GroupScoped[EncryptedTopic]) -> GroupScoped[EncryptedTopic]:
+	def create_topic_blocking(self, entity: GroupScoped[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3561,11 +3675,12 @@ class TopicApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedTopic._deserialize(x1))
 			return return_value
 
-	async def create_topics_async(self, entities: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	async def create_topics_async(self, entities: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3576,9 +3691,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	def create_topics_blocking(self, entities: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3592,11 +3708,12 @@ class TopicApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedTopic]:
+	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3607,9 +3724,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedTopic]:
+	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3623,11 +3741,12 @@ class TopicApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedTopic._deserialize(x1))
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedTopic]]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3638,9 +3757,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedTopic]]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3654,11 +3774,12 @@ class TopicApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: GroupScoped[Topic]) -> GroupScoped[EncryptedTopic]:
+	async def undelete_topic_async(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3669,9 +3790,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: GroupScoped[Topic]) -> GroupScoped[EncryptedTopic]:
+	def undelete_topic_blocking(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3685,11 +3807,12 @@ class TopicApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedTopic._deserialize(x1))
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	async def undelete_topics_async(self, topics: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3700,9 +3823,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	def undelete_topics_blocking(self, topics: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3716,11 +3840,12 @@ class TopicApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: GroupScoped[EncryptedTopic]) -> GroupScoped[EncryptedTopic]:
+	async def modify_topic_async(self, entity: GroupScoped[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedTopic._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3731,9 +3856,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: GroupScoped[EncryptedTopic]) -> GroupScoped[EncryptedTopic]:
+	def modify_topic_blocking(self, entity: GroupScoped[EncryptedTopic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedTopic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -3747,11 +3873,12 @@ class TopicApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedTopic._deserialize(x1))
 			return return_value
 
-	async def modify_topics_async(self, entities: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	async def modify_topics_async(self, entities: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedTopic._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3762,9 +3889,10 @@ class TopicApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[GroupScoped[EncryptedTopic]]) -> list[GroupScoped[EncryptedTopic]]:
+	def modify_topics_blocking(self, entities: list[GroupScoped[EncryptedTopic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedTopic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.encrypted.modifyTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -3850,13 +3978,14 @@ class TopicApiInGroupTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[Topic], options: Optional[TopicShareOptions] = None) -> GroupScoped[Topic]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, topic: GroupScoped[Topic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3867,11 +3996,12 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[Topic], options: Optional[TopicShareOptions] = None) -> GroupScoped[Topic]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, topic: GroupScoped[Topic], options: Optional[TopicShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3885,12 +4015,13 @@ class TopicApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_topic(x1))
 			return return_value
 
-	async def share_with_many_async(self, topic: GroupScoped[Topic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[Topic]:
+	async def share_with_many_async(self, topic: GroupScoped[Topic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3901,10 +4032,11 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, topic: GroupScoped[Topic], delegates: dict[EntityReferenceInGroup, TopicShareOptions]) -> GroupScoped[Topic]:
+	def share_with_many_blocking(self, topic: GroupScoped[Topic], delegates: dict[EntityReferenceInGroup, TopicShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -4006,11 +4138,12 @@ class TopicApiInGroupTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_topic_async(self, entity: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	async def create_topic_async(self, entity: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4021,9 +4154,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topic_blocking(self, entity: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	def create_topic_blocking(self, entity: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.createTopicBlocking(
 			self.cardinal_sdk._native,
@@ -4037,11 +4171,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_topic(x1))
 			return return_value
 
-	async def create_topics_async(self, entities: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	async def create_topics_async(self, entities: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4052,9 +4187,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_topics_blocking(self, entities: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	def create_topics_blocking(self, entities: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.createTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -4068,11 +4204,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Topic]:
+	async def undelete_topic_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4083,9 +4220,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Topic]:
+	def undelete_topic_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.undeleteTopicByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4099,11 +4237,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_topic(x1))
 			return return_value
 
-	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Topic]]:
+	async def undelete_topics_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4114,9 +4253,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Topic]]:
+	def undelete_topics_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.undeleteTopicsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4130,11 +4270,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_topic_async(self, topic: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	async def undelete_topic_async(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4145,9 +4286,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topic_blocking(self, topic: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	def undelete_topic_blocking(self, topic: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"topic": topic.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.undeleteTopicBlocking(
 			self.cardinal_sdk._native,
@@ -4161,11 +4303,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_topic(x1))
 			return return_value
 
-	async def undelete_topics_async(self, topics: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	async def undelete_topics_async(self, topics: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in raw_result]
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4176,9 +4319,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_topics_blocking(self, topics: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	def undelete_topics_blocking(self, topics: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		payload = {
 			"topics": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in topics],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.undeleteTopicsBlocking(
 			self.cardinal_sdk._native,
@@ -4192,11 +4336,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_topic_async(self, entity: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	async def modify_topic_async(self, entity: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_topic(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4207,9 +4352,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topic_blocking(self, entity: GroupScoped[Topic]) -> GroupScoped[Topic]:
+	def modify_topic_blocking(self, entity: GroupScoped[Topic], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Topic]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_topic(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.modifyTopicBlocking(
 			self.cardinal_sdk._native,
@@ -4223,11 +4369,12 @@ class TopicApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_topic(x1))
 			return return_value
 
-	async def modify_topics_async(self, entities: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	async def modify_topics_async(self, entities: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_topic(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4238,9 +4385,10 @@ class TopicApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_topics_blocking(self, entities: list[GroupScoped[Topic]]) -> list[GroupScoped[Topic]]:
+	def modify_topics_blocking(self, entities: list[GroupScoped[Topic]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Topic]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_topic(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.TopicApi.inGroup.tryAndRecover.modifyTopicsBlocking(
 			self.cardinal_sdk._native,

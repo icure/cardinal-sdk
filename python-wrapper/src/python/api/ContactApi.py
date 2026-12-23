@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from cardinal_sdk.filters.FilterOptions import FilterOptions, SortableFilterOptions
-from cardinal_sdk.model import Contact, Service, DecryptedContact, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, ContactDelegateOptions, serialize_contact, EntityReferenceInGroup, serialize_service, EncryptedContact, deserialize_contact, EncryptedService, DecryptedService, deserialize_service, EntitySubscriptionConfiguration, StoredDocumentIdentifier, LabelledOccurence, EntityAccessInformation, ContactShareOptions, SubscriptionEventType, GroupScoped
+from cardinal_sdk.model import Contact, Service, DecryptedContact, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, ContactDelegateOptions, serialize_contact, EntityReferenceInGroup, serialize_service, EncryptedContact, deserialize_contact, EncryptedService, DecryptedService, deserialize_service, EntitySubscriptionConfiguration, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, LabelledOccurence, EntityAccessInformation, ContactShareOptions, SubscriptionEventType, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -548,12 +548,13 @@ class ContactApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def delete_contact_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_contact_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -564,10 +565,11 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contact_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_contact_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.deleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -581,11 +583,12 @@ class ContactApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -596,9 +599,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.deleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -673,11 +677,12 @@ class ContactApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_contact_async(self, contact: Contact) -> StoredDocumentIdentifier:
+	async def delete_contact_async(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -688,9 +693,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contact_blocking(self, contact: Contact) -> StoredDocumentIdentifier:
+	def delete_contact_blocking(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.deleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -704,11 +710,12 @@ class ContactApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_contacts_async(self, contacts: list[Contact]) -> list[StoredDocumentIdentifier]:
+	async def delete_contacts_async(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -719,9 +726,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contacts_blocking(self, contacts: list[Contact]) -> list[StoredDocumentIdentifier]:
+	def delete_contacts_blocking(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.deleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -889,13 +897,14 @@ class ContactApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate_id: str, contact: DecryptedContact, options: Optional[ContactShareOptions] = None) -> DecryptedContact:
+	async def share_with_async(self, delegate_id: str, contact: DecryptedContact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"contact": contact.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -906,11 +915,12 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, contact: DecryptedContact, options: Optional[ContactShareOptions] = None) -> DecryptedContact:
+	def share_with_blocking(self, delegate_id: str, contact: DecryptedContact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"delegateId": delegate_id,
 			"contact": contact.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -924,12 +934,13 @@ class ContactApi:
 			return_value = DecryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, contact: DecryptedContact, delegates: dict[str, ContactShareOptions]) -> DecryptedContact:
+	async def share_with_many_async(self, contact: DecryptedContact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"contact": contact.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -940,10 +951,11 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: DecryptedContact, delegates: dict[str, ContactShareOptions]) -> DecryptedContact:
+	def share_with_many_blocking(self, contact: DecryptedContact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"contact": contact.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1125,11 +1137,12 @@ class ContactApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: DecryptedContact) -> DecryptedContact:
+	async def create_contact_async(self, entity: DecryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1140,9 +1153,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: DecryptedContact) -> DecryptedContact:
+	def create_contact_blocking(self, entity: DecryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -1156,11 +1170,12 @@ class ContactApi:
 			return_value = DecryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def create_contacts_async(self, entities: list[DecryptedContact]) -> list[DecryptedContact]:
+	async def create_contacts_async(self, entities: list[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		def do_decode(raw_result):
 			return [DecryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1171,9 +1186,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[DecryptedContact]) -> list[DecryptedContact]:
+	def create_contacts_blocking(self, entities: list[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -1187,12 +1203,13 @@ class ContactApi:
 			return_value = [DecryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, id: str, rev: str) -> DecryptedContact:
+	async def undelete_contact_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1203,10 +1220,11 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, id: str, rev: str) -> DecryptedContact:
+	def undelete_contact_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1220,11 +1238,12 @@ class ContactApi:
 			return_value = DecryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedContact]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		def do_decode(raw_result):
 			return [DecryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1235,9 +1254,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedContact]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1251,11 +1271,12 @@ class ContactApi:
 			return_value = [DecryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: Contact) -> DecryptedContact:
+	async def undelete_contact_async(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1266,9 +1287,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: Contact) -> DecryptedContact:
+	def undelete_contact_blocking(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -1282,11 +1304,12 @@ class ContactApi:
 			return_value = DecryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[Contact]) -> list[DecryptedContact]:
+	async def undelete_contacts_async(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		def do_decode(raw_result):
 			return [DecryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1297,9 +1320,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[Contact]) -> list[DecryptedContact]:
+	def undelete_contacts_blocking(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -1313,11 +1337,12 @@ class ContactApi:
 			return_value = [DecryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: DecryptedContact) -> DecryptedContact:
+	async def modify_contact_async(self, entity: DecryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		def do_decode(raw_result):
 			return DecryptedContact._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1328,9 +1353,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: DecryptedContact) -> DecryptedContact:
+	def modify_contact_blocking(self, entity: DecryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedContact:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -1344,11 +1370,12 @@ class ContactApi:
 			return_value = DecryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[DecryptedContact]) -> list[DecryptedContact]:
+	async def modify_contacts_async(self, entities: list[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		def do_decode(raw_result):
 			return [DecryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1359,9 +1386,10 @@ class ContactApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[DecryptedContact]) -> list[DecryptedContact]:
+	def modify_contacts_blocking(self, entities: list[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedContact]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.modifyContactsBlocking(
 			self.cardinal_sdk._native,
@@ -1551,13 +1579,14 @@ class ContactApiEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, contact: EncryptedContact, options: Optional[ContactShareOptions] = None) -> EncryptedContact:
+	async def share_with_async(self, delegate_id: str, contact: EncryptedContact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"contact": contact.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1568,11 +1597,12 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, contact: EncryptedContact, options: Optional[ContactShareOptions] = None) -> EncryptedContact:
+	def share_with_blocking(self, delegate_id: str, contact: EncryptedContact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"delegateId": delegate_id,
 			"contact": contact.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1586,12 +1616,13 @@ class ContactApiEncrypted:
 			return_value = EncryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, contact: EncryptedContact, delegates: dict[str, ContactShareOptions]) -> EncryptedContact:
+	async def share_with_many_async(self, contact: EncryptedContact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"contact": contact.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1602,10 +1633,11 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: EncryptedContact, delegates: dict[str, ContactShareOptions]) -> EncryptedContact:
+	def share_with_many_blocking(self, contact: EncryptedContact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"contact": contact.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1787,11 +1819,12 @@ class ContactApiEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: EncryptedContact) -> EncryptedContact:
+	async def create_contact_async(self, entity: EncryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1802,9 +1835,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: EncryptedContact) -> EncryptedContact:
+	def create_contact_blocking(self, entity: EncryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -1818,11 +1852,12 @@ class ContactApiEncrypted:
 			return_value = EncryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def create_contacts_async(self, entities: list[EncryptedContact]) -> list[EncryptedContact]:
+	async def create_contacts_async(self, entities: list[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		def do_decode(raw_result):
 			return [EncryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1833,9 +1868,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[EncryptedContact]) -> list[EncryptedContact]:
+	def create_contacts_blocking(self, entities: list[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -1849,12 +1885,13 @@ class ContactApiEncrypted:
 			return_value = [EncryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, id: str, rev: str) -> EncryptedContact:
+	async def undelete_contact_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1865,10 +1902,11 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, id: str, rev: str) -> EncryptedContact:
+	def undelete_contact_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1882,11 +1920,12 @@ class ContactApiEncrypted:
 			return_value = EncryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedContact]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		def do_decode(raw_result):
 			return [EncryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1897,9 +1936,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedContact]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1913,11 +1953,12 @@ class ContactApiEncrypted:
 			return_value = [EncryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: Contact) -> EncryptedContact:
+	async def undelete_contact_async(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1928,9 +1969,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: Contact) -> EncryptedContact:
+	def undelete_contact_blocking(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -1944,11 +1986,12 @@ class ContactApiEncrypted:
 			return_value = EncryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[Contact]) -> list[EncryptedContact]:
+	async def undelete_contacts_async(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		def do_decode(raw_result):
 			return [EncryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1959,9 +2002,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[Contact]) -> list[EncryptedContact]:
+	def undelete_contacts_blocking(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -1975,11 +2019,12 @@ class ContactApiEncrypted:
 			return_value = [EncryptedContact._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: EncryptedContact) -> EncryptedContact:
+	async def modify_contact_async(self, entity: EncryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		def do_decode(raw_result):
 			return EncryptedContact._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1990,9 +2035,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: EncryptedContact) -> EncryptedContact:
+	def modify_contact_blocking(self, entity: EncryptedContact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedContact:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -2006,11 +2052,12 @@ class ContactApiEncrypted:
 			return_value = EncryptedContact._deserialize(result_info.success)
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[EncryptedContact]) -> list[EncryptedContact]:
+	async def modify_contacts_async(self, entities: list[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		def do_decode(raw_result):
 			return [EncryptedContact._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2021,9 +2068,10 @@ class ContactApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[EncryptedContact]) -> list[EncryptedContact]:
+	def modify_contacts_blocking(self, entities: list[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedContact]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.encrypted.modifyContactsBlocking(
 			self.cardinal_sdk._native,
@@ -2167,13 +2215,14 @@ class ContactApiTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, contact: Contact, options: Optional[ContactShareOptions] = None) -> Contact:
+	async def share_with_async(self, delegate_id: str, contact: Contact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"contact": serialize_contact(contact),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2184,11 +2233,12 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, contact: Contact, options: Optional[ContactShareOptions] = None) -> Contact:
+	def share_with_blocking(self, delegate_id: str, contact: Contact, options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"delegateId": delegate_id,
 			"contact": serialize_contact(contact),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -2202,12 +2252,13 @@ class ContactApiTryAndRecover:
 			return_value = deserialize_contact(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, contact: Contact, delegates: dict[str, ContactShareOptions]) -> Contact:
+	async def share_with_many_async(self, contact: Contact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"contact": serialize_contact(contact),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2218,10 +2269,11 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: Contact, delegates: dict[str, ContactShareOptions]) -> Contact:
+	def share_with_many_blocking(self, contact: Contact, delegates: dict[str, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"contact": serialize_contact(contact),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -2403,11 +2455,12 @@ class ContactApiTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: Contact) -> Contact:
+	async def create_contact_async(self, entity: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"entity": serialize_contact(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2418,9 +2471,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: Contact) -> Contact:
+	def create_contact_blocking(self, entity: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"entity": serialize_contact(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -2434,11 +2488,12 @@ class ContactApiTryAndRecover:
 			return_value = deserialize_contact(result_info.success)
 			return return_value
 
-	async def create_contacts_async(self, entities: list[Contact]) -> list[Contact]:
+	async def create_contacts_async(self, entities: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		def do_decode(raw_result):
 			return [deserialize_contact(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_contact(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2449,9 +2504,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[Contact]) -> list[Contact]:
+	def create_contacts_blocking(self, entities: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		payload = {
 			"entities": [serialize_contact(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -2465,12 +2521,13 @@ class ContactApiTryAndRecover:
 			return_value = [deserialize_contact(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, id: str, rev: str) -> Contact:
+	async def undelete_contact_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2481,10 +2538,11 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, id: str, rev: str) -> Contact:
+	def undelete_contact_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2498,11 +2556,12 @@ class ContactApiTryAndRecover:
 			return_value = deserialize_contact(result_info.success)
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[Contact]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		def do_decode(raw_result):
 			return [deserialize_contact(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2513,9 +2572,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[Contact]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2529,11 +2589,12 @@ class ContactApiTryAndRecover:
 			return_value = [deserialize_contact(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: Contact) -> Contact:
+	async def undelete_contact_async(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2544,9 +2605,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: Contact) -> Contact:
+	def undelete_contact_blocking(self, contact: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"contact": serialize_contact(contact),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -2560,11 +2622,12 @@ class ContactApiTryAndRecover:
 			return_value = deserialize_contact(result_info.success)
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[Contact]) -> list[Contact]:
+	async def undelete_contacts_async(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		def do_decode(raw_result):
 			return [deserialize_contact(x1) for x1 in raw_result]
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2575,9 +2638,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[Contact]) -> list[Contact]:
+	def undelete_contacts_blocking(self, contacts: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		payload = {
 			"contacts": [serialize_contact(x0) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -2591,11 +2655,12 @@ class ContactApiTryAndRecover:
 			return_value = [deserialize_contact(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: Contact) -> Contact:
+	async def modify_contact_async(self, entity: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		def do_decode(raw_result):
 			return deserialize_contact(raw_result)
 		payload = {
 			"entity": serialize_contact(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2606,9 +2671,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: Contact) -> Contact:
+	def modify_contact_blocking(self, entity: Contact, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Contact:
 		payload = {
 			"entity": serialize_contact(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -2622,11 +2688,12 @@ class ContactApiTryAndRecover:
 			return_value = deserialize_contact(result_info.success)
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[Contact]) -> list[Contact]:
+	async def modify_contacts_async(self, entities: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		def do_decode(raw_result):
 			return [deserialize_contact(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_contact(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2637,9 +2704,10 @@ class ContactApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[Contact]) -> list[Contact]:
+	def modify_contacts_blocking(self, entities: list[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Contact]:
 		payload = {
 			"entities": [serialize_contact(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.tryAndRecover.modifyContactsBlocking(
 			self.cardinal_sdk._native,
@@ -3281,11 +3349,12 @@ class ContactApiInGroup:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3296,9 +3365,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.deleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3312,11 +3382,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3327,9 +3398,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.deleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3402,11 +3474,12 @@ class ContactApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_contact_async(self, contact: GroupScoped[Contact]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_contact_async(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3417,9 +3490,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contact_blocking(self, contact: GroupScoped[Contact]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_contact_blocking(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.deleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -3433,11 +3507,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_contacts_async(self, contacts: list[GroupScoped[Contact]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_contacts_async(self, contacts: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3448,9 +3523,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_contacts_blocking(self, contacts: list[GroupScoped[Contact]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_contacts_blocking(self, contacts: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.deleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -3585,13 +3661,14 @@ class ContactApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[DecryptedContact], options: Optional[ContactShareOptions] = None) -> GroupScoped[DecryptedContact]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[DecryptedContact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3602,11 +3679,12 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[DecryptedContact], options: Optional[ContactShareOptions] = None) -> GroupScoped[DecryptedContact]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[DecryptedContact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3620,12 +3698,13 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedContact._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, contact: GroupScoped[DecryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[DecryptedContact]:
+	async def share_with_many_async(self, contact: GroupScoped[DecryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3636,10 +3715,11 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: GroupScoped[DecryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[DecryptedContact]:
+	def share_with_many_blocking(self, contact: GroupScoped[DecryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3741,11 +3821,12 @@ class ContactApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: GroupScoped[DecryptedContact]) -> GroupScoped[DecryptedContact]:
+	async def create_contact_async(self, entity: GroupScoped[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3756,9 +3837,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: GroupScoped[DecryptedContact]) -> GroupScoped[DecryptedContact]:
+	def create_contact_blocking(self, entity: GroupScoped[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -3772,11 +3854,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedContact._deserialize(x1))
 			return return_value
 
-	async def create_contacts_async(self, entities: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	async def create_contacts_async(self, entities: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3787,9 +3870,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	def create_contacts_blocking(self, entities: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -3803,11 +3887,12 @@ class ContactApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedContact]:
+	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3818,9 +3903,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedContact]:
+	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3834,11 +3920,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedContact._deserialize(x1))
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedContact]]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3849,9 +3936,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedContact]]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3865,11 +3953,12 @@ class ContactApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: GroupScoped[Contact]) -> GroupScoped[DecryptedContact]:
+	async def undelete_contact_async(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3880,9 +3969,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: GroupScoped[Contact]) -> GroupScoped[DecryptedContact]:
+	def undelete_contact_blocking(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -3896,11 +3986,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedContact._deserialize(x1))
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	async def undelete_contacts_async(self, contacts: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3911,9 +4002,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	def undelete_contacts_blocking(self, contacts: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -3927,11 +4019,12 @@ class ContactApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: GroupScoped[DecryptedContact]) -> GroupScoped[DecryptedContact]:
+	async def modify_contact_async(self, entity: GroupScoped[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedContact._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3942,9 +4035,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: GroupScoped[DecryptedContact]) -> GroupScoped[DecryptedContact]:
+	def modify_contact_blocking(self, entity: GroupScoped[DecryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedContact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -3958,11 +4052,12 @@ class ContactApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedContact._deserialize(x1))
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	async def modify_contacts_async(self, entities: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3973,9 +4068,10 @@ class ContactApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[GroupScoped[DecryptedContact]]) -> list[GroupScoped[DecryptedContact]]:
+	def modify_contacts_blocking(self, entities: list[GroupScoped[DecryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedContact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.modifyContactsBlocking(
 			self.cardinal_sdk._native,
@@ -4127,13 +4223,14 @@ class ContactApiInGroupEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[EncryptedContact], options: Optional[ContactShareOptions] = None) -> GroupScoped[EncryptedContact]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[EncryptedContact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4144,11 +4241,12 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[EncryptedContact], options: Optional[ContactShareOptions] = None) -> GroupScoped[EncryptedContact]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[EncryptedContact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -4162,12 +4260,13 @@ class ContactApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedContact._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, contact: GroupScoped[EncryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[EncryptedContact]:
+	async def share_with_many_async(self, contact: GroupScoped[EncryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4178,10 +4277,11 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: GroupScoped[EncryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[EncryptedContact]:
+	def share_with_many_blocking(self, contact: GroupScoped[EncryptedContact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -4283,11 +4383,12 @@ class ContactApiInGroupEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: GroupScoped[EncryptedContact]) -> GroupScoped[EncryptedContact]:
+	async def create_contact_async(self, entity: GroupScoped[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4298,9 +4399,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: GroupScoped[EncryptedContact]) -> GroupScoped[EncryptedContact]:
+	def create_contact_blocking(self, entity: GroupScoped[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -4314,11 +4416,12 @@ class ContactApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedContact._deserialize(x1))
 			return return_value
 
-	async def create_contacts_async(self, entities: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	async def create_contacts_async(self, entities: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4329,9 +4432,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	def create_contacts_blocking(self, entities: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -4345,11 +4449,12 @@ class ContactApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedContact]:
+	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4360,9 +4465,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedContact]:
+	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4376,11 +4482,12 @@ class ContactApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedContact._deserialize(x1))
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedContact]]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4391,9 +4498,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedContact]]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4407,11 +4515,12 @@ class ContactApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: GroupScoped[Contact]) -> GroupScoped[EncryptedContact]:
+	async def undelete_contact_async(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4422,9 +4531,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: GroupScoped[Contact]) -> GroupScoped[EncryptedContact]:
+	def undelete_contact_blocking(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -4438,11 +4548,12 @@ class ContactApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedContact._deserialize(x1))
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	async def undelete_contacts_async(self, contacts: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4453,9 +4564,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	def undelete_contacts_blocking(self, contacts: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -4469,11 +4581,12 @@ class ContactApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: GroupScoped[EncryptedContact]) -> GroupScoped[EncryptedContact]:
+	async def modify_contact_async(self, entity: GroupScoped[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedContact._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4484,9 +4597,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: GroupScoped[EncryptedContact]) -> GroupScoped[EncryptedContact]:
+	def modify_contact_blocking(self, entity: GroupScoped[EncryptedContact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedContact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -4500,11 +4614,12 @@ class ContactApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedContact._deserialize(x1))
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	async def modify_contacts_async(self, entities: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedContact._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4515,9 +4630,10 @@ class ContactApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[GroupScoped[EncryptedContact]]) -> list[GroupScoped[EncryptedContact]]:
+	def modify_contacts_blocking(self, entities: list[GroupScoped[EncryptedContact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedContact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.encrypted.modifyContactsBlocking(
 			self.cardinal_sdk._native,
@@ -4669,13 +4785,14 @@ class ContactApiInGroupTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[Contact], options: Optional[ContactShareOptions] = None) -> GroupScoped[Contact]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, contact: GroupScoped[Contact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4686,11 +4803,12 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[Contact], options: Optional[ContactShareOptions] = None) -> GroupScoped[Contact]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, contact: GroupScoped[Contact], options: Optional[ContactShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -4704,12 +4822,13 @@ class ContactApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_contact(x1))
 			return return_value
 
-	async def share_with_many_async(self, contact: GroupScoped[Contact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[Contact]:
+	async def share_with_many_async(self, contact: GroupScoped[Contact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4720,10 +4839,11 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, contact: GroupScoped[Contact], delegates: dict[EntityReferenceInGroup, ContactShareOptions]) -> GroupScoped[Contact]:
+	def share_with_many_blocking(self, contact: GroupScoped[Contact], delegates: dict[EntityReferenceInGroup, ContactShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -4825,11 +4945,12 @@ class ContactApiInGroupTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_contact_async(self, entity: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	async def create_contact_async(self, entity: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4840,9 +4961,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contact_blocking(self, entity: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	def create_contact_blocking(self, entity: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.createContactBlocking(
 			self.cardinal_sdk._native,
@@ -4856,11 +4978,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_contact(x1))
 			return return_value
 
-	async def create_contacts_async(self, entities: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	async def create_contacts_async(self, entities: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4871,9 +4994,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_contacts_blocking(self, entities: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	def create_contacts_blocking(self, entities: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.createContactsBlocking(
 			self.cardinal_sdk._native,
@@ -4887,11 +5011,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Contact]:
+	async def undelete_contact_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4902,9 +5027,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Contact]:
+	def undelete_contact_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.undeleteContactByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4918,11 +5044,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_contact(x1))
 			return return_value
 
-	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Contact]]:
+	async def undelete_contacts_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4933,9 +5060,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Contact]]:
+	def undelete_contacts_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.undeleteContactsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4949,11 +5077,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_contact_async(self, contact: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	async def undelete_contact_async(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4964,9 +5093,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contact_blocking(self, contact: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	def undelete_contact_blocking(self, contact: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"contact": contact.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.undeleteContactBlocking(
 			self.cardinal_sdk._native,
@@ -4980,11 +5110,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_contact(x1))
 			return return_value
 
-	async def undelete_contacts_async(self, contacts: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	async def undelete_contacts_async(self, contacts: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in raw_result]
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4995,9 +5126,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_contacts_blocking(self, contacts: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	def undelete_contacts_blocking(self, contacts: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		payload = {
 			"contacts": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in contacts],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.undeleteContactsBlocking(
 			self.cardinal_sdk._native,
@@ -5011,11 +5143,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_contact_async(self, entity: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	async def modify_contact_async(self, entity: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_contact(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -5026,9 +5159,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contact_blocking(self, entity: GroupScoped[Contact]) -> GroupScoped[Contact]:
+	def modify_contact_blocking(self, entity: GroupScoped[Contact], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Contact]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_contact(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.modifyContactBlocking(
 			self.cardinal_sdk._native,
@@ -5042,11 +5176,12 @@ class ContactApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_contact(x1))
 			return return_value
 
-	async def modify_contacts_async(self, entities: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	async def modify_contacts_async(self, entities: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_contact(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -5057,9 +5192,10 @@ class ContactApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_contacts_blocking(self, entities: list[GroupScoped[Contact]]) -> list[GroupScoped[Contact]]:
+	def modify_contacts_blocking(self, entities: list[GroupScoped[Contact]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Contact]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_contact(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.ContactApi.inGroup.tryAndRecover.modifyContactsBlocking(
 			self.cardinal_sdk._native,

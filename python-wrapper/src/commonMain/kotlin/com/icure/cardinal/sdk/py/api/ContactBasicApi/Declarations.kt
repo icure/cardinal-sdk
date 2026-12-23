@@ -20,6 +20,7 @@ import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.EntitySubscriptionWithSerializer
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
@@ -382,6 +383,7 @@ public fun subscribeToServiceCreateOrUpdateEventsAsync(
 private class DeleteContactByIdParams(
 	public val entityId: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -392,6 +394,7 @@ public fun deleteContactByIdBlocking(sdk: CardinalBaseApis, params: String): Str
 		sdk.contact.deleteContactById(
 			decodedParams.entityId,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(StoredDocumentIdentifier.serializer())
@@ -412,6 +415,7 @@ public fun deleteContactByIdAsync(
 			sdk.contact.deleteContactById(
 				decodedParams.entityId,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(StoredDocumentIdentifier.serializer(), resultCallback)
 	}
@@ -420,6 +424,7 @@ public fun deleteContactByIdAsync(
 @Serializable
 private class DeleteContactsByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -429,6 +434,7 @@ public fun deleteContactsByIdsBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.contact.deleteContactsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(StoredDocumentIdentifier.serializer()))
@@ -448,6 +454,7 @@ public fun deleteContactsByIdsAsync(
 		kotlin.runCatching {
 			sdk.contact.deleteContactsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(StoredDocumentIdentifier.serializer()), resultCallback)
 	}
@@ -531,6 +538,7 @@ public fun purgeContactsByIdsAsync(
 @Serializable
 private class DeleteContactParams(
 	public val contact: Contact,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -540,6 +548,7 @@ public fun deleteContactBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.contact.deleteContact(
 			decodedParams.contact,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(StoredDocumentIdentifier.serializer())
@@ -559,6 +568,7 @@ public fun deleteContactAsync(
 		kotlin.runCatching {
 			sdk.contact.deleteContact(
 				decodedParams.contact,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(StoredDocumentIdentifier.serializer(), resultCallback)
 	}
@@ -567,6 +577,7 @@ public fun deleteContactAsync(
 @Serializable
 private class DeleteContactsParams(
 	public val contacts: List<Contact>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -576,6 +587,7 @@ public fun deleteContactsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.contact.deleteContacts(
 			decodedParams.contacts,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(StoredDocumentIdentifier.serializer()))
@@ -595,6 +607,7 @@ public fun deleteContactsAsync(
 		kotlin.runCatching {
 			sdk.contact.deleteContacts(
 				decodedParams.contacts,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(StoredDocumentIdentifier.serializer()), resultCallback)
 	}
@@ -792,6 +805,7 @@ public fun getDataOwnersWithAccessToServiceAsync(
 @Serializable
 private class CreateContactParams(
 	public val entity: EncryptedContact,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -801,6 +815,7 @@ public fun createContactBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.contact.createContact(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedContact.serializer())
@@ -820,6 +835,7 @@ public fun createContactAsync(
 		kotlin.runCatching {
 			sdk.contact.createContact(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedContact.serializer(), resultCallback)
 	}
@@ -828,6 +844,7 @@ public fun createContactAsync(
 @Serializable
 private class CreateContactsParams(
 	public val entities: List<EncryptedContact>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -837,6 +854,7 @@ public fun createContactsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.contact.createContacts(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedContact.serializer()))
@@ -856,6 +874,7 @@ public fun createContactsAsync(
 		kotlin.runCatching {
 			sdk.contact.createContacts(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedContact.serializer()), resultCallback)
 	}
@@ -865,6 +884,7 @@ public fun createContactsAsync(
 private class UndeleteContactByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -875,6 +895,7 @@ public fun undeleteContactByIdBlocking(sdk: CardinalBaseApis, params: String): S
 		sdk.contact.undeleteContactById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedContact.serializer())
@@ -895,6 +916,7 @@ public fun undeleteContactByIdAsync(
 			sdk.contact.undeleteContactById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedContact.serializer(), resultCallback)
 	}
@@ -903,6 +925,7 @@ public fun undeleteContactByIdAsync(
 @Serializable
 private class UndeleteContactsByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -912,6 +935,7 @@ public fun undeleteContactsByIdsBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.contact.undeleteContactsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedContact.serializer()))
@@ -931,6 +955,7 @@ public fun undeleteContactsByIdsAsync(
 		kotlin.runCatching {
 			sdk.contact.undeleteContactsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedContact.serializer()), resultCallback)
 	}
@@ -939,6 +964,7 @@ public fun undeleteContactsByIdsAsync(
 @Serializable
 private class UndeleteContactParams(
 	public val contact: Contact,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -948,6 +974,7 @@ public fun undeleteContactBlocking(sdk: CardinalBaseApis, params: String): Strin
 	runBlocking {
 		sdk.contact.undeleteContact(
 			decodedParams.contact,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedContact.serializer())
@@ -967,6 +994,7 @@ public fun undeleteContactAsync(
 		kotlin.runCatching {
 			sdk.contact.undeleteContact(
 				decodedParams.contact,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedContact.serializer(), resultCallback)
 	}
@@ -975,6 +1003,7 @@ public fun undeleteContactAsync(
 @Serializable
 private class UndeleteContactsParams(
 	public val contacts: List<Contact>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -984,6 +1013,7 @@ public fun undeleteContactsBlocking(sdk: CardinalBaseApis, params: String): Stri
 	runBlocking {
 		sdk.contact.undeleteContacts(
 			decodedParams.contacts,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedContact.serializer()))
@@ -1003,6 +1033,7 @@ public fun undeleteContactsAsync(
 		kotlin.runCatching {
 			sdk.contact.undeleteContacts(
 				decodedParams.contacts,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedContact.serializer()), resultCallback)
 	}
@@ -1011,6 +1042,7 @@ public fun undeleteContactsAsync(
 @Serializable
 private class ModifyContactParams(
 	public val entity: EncryptedContact,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -1020,6 +1052,7 @@ public fun modifyContactBlocking(sdk: CardinalBaseApis, params: String): String 
 	runBlocking {
 		sdk.contact.modifyContact(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedContact.serializer())
@@ -1039,6 +1072,7 @@ public fun modifyContactAsync(
 		kotlin.runCatching {
 			sdk.contact.modifyContact(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedContact.serializer(), resultCallback)
 	}
@@ -1047,6 +1081,7 @@ public fun modifyContactAsync(
 @Serializable
 private class ModifyContactsParams(
 	public val entities: List<EncryptedContact>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -1056,6 +1091,7 @@ public fun modifyContactsBlocking(sdk: CardinalBaseApis, params: String): String
 	runBlocking {
 		sdk.contact.modifyContacts(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(EncryptedContact.serializer()))
@@ -1075,6 +1111,7 @@ public fun modifyContactsAsync(
 		kotlin.runCatching {
 			sdk.contact.modifyContacts(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(EncryptedContact.serializer()), resultCallback)
 	}

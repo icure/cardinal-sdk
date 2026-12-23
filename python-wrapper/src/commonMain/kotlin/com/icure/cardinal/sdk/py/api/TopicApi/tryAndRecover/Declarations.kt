@@ -16,6 +16,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -42,6 +43,7 @@ private class ShareWithParams(
 	public val delegateId: String,
 	public val topic: Topic,
 	public val options: TopicShareOptions? = null,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -52,6 +54,7 @@ public fun shareWithBlocking(sdk: CardinalApis, params: String): String = kotlin
 			decodedParams.delegateId,
 			decodedParams.topic,
 			decodedParams.options,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -73,6 +76,7 @@ public fun shareWithAsync(
 				decodedParams.delegateId,
 				decodedParams.topic,
 				decodedParams.options,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -82,6 +86,7 @@ public fun shareWithAsync(
 private class ShareWithManyParams(
 	public val topic: Topic,
 	public val delegates: Map<String, TopicShareOptions>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -91,6 +96,7 @@ public fun shareWithManyBlocking(sdk: CardinalApis, params: String): String = ko
 		sdk.topic.tryAndRecover.shareWithMany(
 			decodedParams.topic,
 			decodedParams.delegates,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -111,6 +117,7 @@ public fun shareWithManyAsync(
 			sdk.topic.tryAndRecover.shareWithMany(
 				decodedParams.topic,
 				decodedParams.delegates,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -193,6 +200,7 @@ public fun filterTopicsBySortedAsync(
 @Serializable
 private class CreateTopicParams(
 	public val entity: Topic,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -201,6 +209,7 @@ public fun createTopicBlocking(sdk: CardinalApis, params: String): String = kotl
 	runBlocking {
 		sdk.topic.tryAndRecover.createTopic(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -220,6 +229,7 @@ public fun createTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.createTopic(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -228,6 +238,7 @@ public fun createTopicAsync(
 @Serializable
 private class CreateTopicsParams(
 	public val entities: List<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -236,6 +247,7 @@ public fun createTopicsBlocking(sdk: CardinalApis, params: String): String = kot
 	runBlocking {
 		sdk.topic.tryAndRecover.createTopics(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Topic::class)))
@@ -255,6 +267,7 @@ public fun createTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.createTopics(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Topic::class)), resultCallback)
 	}
@@ -264,6 +277,7 @@ public fun createTopicsAsync(
 private class UndeleteTopicByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -274,6 +288,7 @@ public fun undeleteTopicByIdBlocking(sdk: CardinalApis, params: String): String 
 		sdk.topic.tryAndRecover.undeleteTopicById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -294,6 +309,7 @@ public fun undeleteTopicByIdAsync(
 			sdk.topic.tryAndRecover.undeleteTopicById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -302,6 +318,7 @@ public fun undeleteTopicByIdAsync(
 @Serializable
 private class UndeleteTopicsByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -311,6 +328,7 @@ public fun undeleteTopicsByIdsBlocking(sdk: CardinalApis, params: String): Strin
 	runBlocking {
 		sdk.topic.tryAndRecover.undeleteTopicsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Topic::class)))
@@ -330,6 +348,7 @@ public fun undeleteTopicsByIdsAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.undeleteTopicsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Topic::class)), resultCallback)
 	}
@@ -338,6 +357,7 @@ public fun undeleteTopicsByIdsAsync(
 @Serializable
 private class UndeleteTopicParams(
 	public val topic: Topic,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -346,6 +366,7 @@ public fun undeleteTopicBlocking(sdk: CardinalApis, params: String): String = ko
 	runBlocking {
 		sdk.topic.tryAndRecover.undeleteTopic(
 			decodedParams.topic,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -365,6 +386,7 @@ public fun undeleteTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.undeleteTopic(
 				decodedParams.topic,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -373,6 +395,7 @@ public fun undeleteTopicAsync(
 @Serializable
 private class UndeleteTopicsParams(
 	public val topics: List<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -381,6 +404,7 @@ public fun undeleteTopicsBlocking(sdk: CardinalApis, params: String): String = k
 	runBlocking {
 		sdk.topic.tryAndRecover.undeleteTopics(
 			decodedParams.topics,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Topic::class)))
@@ -400,6 +424,7 @@ public fun undeleteTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.undeleteTopics(
 				decodedParams.topics,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Topic::class)), resultCallback)
 	}
@@ -408,6 +433,7 @@ public fun undeleteTopicsAsync(
 @Serializable
 private class ModifyTopicParams(
 	public val entity: Topic,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -416,6 +442,7 @@ public fun modifyTopicBlocking(sdk: CardinalApis, params: String): String = kotl
 	runBlocking {
 		sdk.topic.tryAndRecover.modifyTopic(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -435,6 +462,7 @@ public fun modifyTopicAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.modifyTopic(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -443,6 +471,7 @@ public fun modifyTopicAsync(
 @Serializable
 private class ModifyTopicsParams(
 	public val entities: List<Topic>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -451,6 +480,7 @@ public fun modifyTopicsBlocking(sdk: CardinalApis, params: String): String = kot
 	runBlocking {
 		sdk.topic.tryAndRecover.modifyTopics(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(PolymorphicSerializer(Topic::class)))
@@ -470,6 +500,7 @@ public fun modifyTopicsAsync(
 		kotlin.runCatching {
 			sdk.topic.tryAndRecover.modifyTopics(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(PolymorphicSerializer(Topic::class)), resultCallback)
 	}
@@ -550,6 +581,7 @@ private class AddParticipantParams(
 	public val entityId: String,
 	public val dataOwnerId: String,
 	public val topicRole: TopicRole,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -560,6 +592,7 @@ public fun addParticipantBlocking(sdk: CardinalApis, params: String): String = k
 			decodedParams.entityId,
 			decodedParams.dataOwnerId,
 			decodedParams.topicRole,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -581,6 +614,7 @@ public fun addParticipantAsync(
 				decodedParams.entityId,
 				decodedParams.dataOwnerId,
 				decodedParams.topicRole,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}
@@ -590,6 +624,7 @@ public fun addParticipantAsync(
 private class RemoveParticipantParams(
 	public val entityId: String,
 	public val dataOwnerId: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -600,6 +635,7 @@ public fun removeParticipantBlocking(sdk: CardinalApis, params: String): String 
 		sdk.topic.tryAndRecover.removeParticipant(
 			decodedParams.entityId,
 			decodedParams.dataOwnerId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(Topic::class))
@@ -620,6 +656,7 @@ public fun removeParticipantAsync(
 			sdk.topic.tryAndRecover.removeParticipant(
 				decodedParams.entityId,
 				decodedParams.dataOwnerId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(Topic::class), resultCallback)
 	}

@@ -17,6 +17,7 @@ import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.EntitySubscriptionWithSerializer
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
@@ -273,6 +274,7 @@ public fun deleteMaintenanceTasksUnsafeAsync(
 private class DeleteMaintenanceTaskByIdParams(
 	public val entityId: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -284,6 +286,7 @@ public fun deleteMaintenanceTaskByIdBlocking(sdk: CardinalBaseApis, params: Stri
 		sdk.maintenanceTask.deleteMaintenanceTaskById(
 			decodedParams.entityId,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(DocIdentifier.serializer())
@@ -305,6 +308,7 @@ public fun deleteMaintenanceTaskByIdAsync(
 			sdk.maintenanceTask.deleteMaintenanceTaskById(
 				decodedParams.entityId,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(DocIdentifier.serializer(), resultCallback)
 	}
@@ -313,6 +317,7 @@ public fun deleteMaintenanceTaskByIdAsync(
 @Serializable
 private class DeleteMaintenanceTasksByIdsParams(
 	public val entityIds: List<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -323,6 +328,7 @@ public fun deleteMaintenanceTasksByIdsBlocking(sdk: CardinalBaseApis, params: St
 	runBlocking {
 		sdk.maintenanceTask.deleteMaintenanceTasksByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(DocIdentifier.serializer()))
@@ -343,6 +349,7 @@ public fun deleteMaintenanceTasksByIdsAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.deleteMaintenanceTasksByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(DocIdentifier.serializer()), resultCallback)
 	}
@@ -392,6 +399,7 @@ public fun purgeMaintenanceTaskByIdAsync(
 @Serializable
 private class DeleteMaintenanceTaskParams(
 	public val maintenanceTask: MaintenanceTask,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -401,6 +409,7 @@ public fun deleteMaintenanceTaskBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.maintenanceTask.deleteMaintenanceTask(
 			decodedParams.maintenanceTask,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(DocIdentifier.serializer())
@@ -420,6 +429,7 @@ public fun deleteMaintenanceTaskAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.deleteMaintenanceTask(
 				decodedParams.maintenanceTask,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(DocIdentifier.serializer(), resultCallback)
 	}
@@ -428,6 +438,7 @@ public fun deleteMaintenanceTaskAsync(
 @Serializable
 private class DeleteMaintenanceTasksParams(
 	public val maintenanceTasks: List<MaintenanceTask>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -437,6 +448,7 @@ public fun deleteMaintenanceTasksBlocking(sdk: CardinalBaseApis, params: String)
 	runBlocking {
 		sdk.maintenanceTask.deleteMaintenanceTasks(
 			decodedParams.maintenanceTasks,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(DocIdentifier.serializer()))
@@ -456,6 +468,7 @@ public fun deleteMaintenanceTasksAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.deleteMaintenanceTasks(
 				decodedParams.maintenanceTasks,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(DocIdentifier.serializer()), resultCallback)
 	}
@@ -500,6 +513,7 @@ public fun purgeMaintenanceTaskAsync(
 @Serializable
 private class CreateMaintenanceTaskParams(
 	public val entity: EncryptedMaintenanceTask,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -509,6 +523,7 @@ public fun createMaintenanceTaskBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.maintenanceTask.createMaintenanceTask(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMaintenanceTask.serializer())
@@ -528,6 +543,7 @@ public fun createMaintenanceTaskAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.createMaintenanceTask(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMaintenanceTask.serializer(), resultCallback)
 	}
@@ -536,6 +552,7 @@ public fun createMaintenanceTaskAsync(
 @Serializable
 private class UndeleteMaintenanceTaskParams(
 	public val maintenanceTask: MaintenanceTask,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -545,6 +562,7 @@ public fun undeleteMaintenanceTaskBlocking(sdk: CardinalBaseApis, params: String
 	runBlocking {
 		sdk.maintenanceTask.undeleteMaintenanceTask(
 			decodedParams.maintenanceTask,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(PolymorphicSerializer(MaintenanceTask::class))
@@ -564,6 +582,7 @@ public fun undeleteMaintenanceTaskAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.undeleteMaintenanceTask(
 				decodedParams.maintenanceTask,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(PolymorphicSerializer(MaintenanceTask::class), resultCallback)
 	}
@@ -573,6 +592,7 @@ public fun undeleteMaintenanceTaskAsync(
 private class UndeleteMaintenanceTaskByIdParams(
 	public val id: String,
 	public val rev: String,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -584,6 +604,7 @@ public fun undeleteMaintenanceTaskByIdBlocking(sdk: CardinalBaseApis, params: St
 		sdk.maintenanceTask.undeleteMaintenanceTaskById(
 			decodedParams.id,
 			decodedParams.rev,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMaintenanceTask.serializer())
@@ -605,6 +626,7 @@ public fun undeleteMaintenanceTaskByIdAsync(
 			sdk.maintenanceTask.undeleteMaintenanceTaskById(
 				decodedParams.id,
 				decodedParams.rev,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMaintenanceTask.serializer(), resultCallback)
 	}
@@ -613,6 +635,7 @@ public fun undeleteMaintenanceTaskByIdAsync(
 @Serializable
 private class ModifyMaintenanceTaskParams(
 	public val entity: EncryptedMaintenanceTask,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -622,6 +645,7 @@ public fun modifyMaintenanceTaskBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.maintenanceTask.modifyMaintenanceTask(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(EncryptedMaintenanceTask.serializer())
@@ -641,6 +665,7 @@ public fun modifyMaintenanceTaskAsync(
 		kotlin.runCatching {
 			sdk.maintenanceTask.modifyMaintenanceTask(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(EncryptedMaintenanceTask.serializer(), resultCallback)
 	}

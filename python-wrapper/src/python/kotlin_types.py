@@ -1650,6 +1650,8 @@ class ContactBasicApi(Structure):
 
 class CryptoApi_inGroup(Structure):
 	_fields_ = [
+		("checkForNewExchangeDataAsync", CFUNCTYPE(None, AnyKtRef, c_char_p, DATA_RESULT_CALLBACK_FUNC)),
+		("checkForNewExchangeDataBlocking", CFUNCTYPE(c_void_p, AnyKtRef, c_char_p)),
 		("getAccessControlKeysAsync", CFUNCTYPE(None, AnyKtRef, c_char_p, DATA_RESULT_CALLBACK_FUNC)),
 		("getAccessControlKeysBlocking", CFUNCTYPE(c_void_p, AnyKtRef, c_char_p)),
 		("keylessCreateExchangeDataToAsync", CFUNCTYPE(None, AnyKtRef, c_char_p, DATA_RESULT_CALLBACK_FUNC)),
@@ -1669,6 +1671,8 @@ class CryptoApi(Structure):
 	_fields_ = [
 		("inGroup", CryptoApi_inGroup),
 		("shamirKeysManager", CryptoApi_shamirKeysManager),
+		("checkForNewExchangeDataAsync", CFUNCTYPE(None, AnyKtRef, DATA_RESULT_CALLBACK_FUNC)),
+		("checkForNewExchangeDataBlocking", CFUNCTYPE(c_void_p, AnyKtRef)),
 		("currentDataOwnerKeysAsync", CFUNCTYPE(None, AnyKtRef, c_char_p, DATA_RESULT_CALLBACK_FUNC)),
 		("currentDataOwnerKeysBlocking", CFUNCTYPE(c_void_p, AnyKtRef, c_char_p)),
 		("forceReloadAsync", CFUNCTYPE(None, AnyKtRef, DATA_RESULT_CALLBACK_FUNC)),
