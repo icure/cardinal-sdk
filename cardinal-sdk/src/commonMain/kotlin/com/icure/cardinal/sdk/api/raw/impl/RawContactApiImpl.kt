@@ -11,6 +11,7 @@ import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeNa
 import com.icure.cardinal.sdk.model.Contact
 import com.icure.cardinal.sdk.model.EncryptedContact
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -27,6 +28,8 @@ import com.icure.cardinal.sdk.model.embed.Service
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.serialization.ContactAbstractFilterSerializer
@@ -82,6 +85,17 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(c)
+		}.wrap()
+
+	override suspend fun createContactWithNotifications(contact: EntityWithNotifications<EncryptedContact>): HttpResponse<EncryptedContact> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
 		}.wrap()
 
 	override suspend fun getContact(contactId: String): HttpResponse<EncryptedContact> =
@@ -217,6 +231,19 @@ class RawContactApiImpl(
 			setBody(contactIds)
 		}.wrap()
 
+	override suspend fun deleteContactsWithNotifications(
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
+		}.wrap()
+
 	override suspend fun deleteContactsWithRev(contactIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -241,6 +268,17 @@ class RawContactApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteContactWithNotifications(contact: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
 	override suspend fun undeleteContact(
 		contactId: String,
 		rev: String,
@@ -255,6 +293,17 @@ class RawContactApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeleteContactWithNotifications(contact: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedContact> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
 	override suspend fun undeleteContacts(contactIds: ListOfIdsAndRev): HttpResponse<List<EncryptedContact>> =
 		post(authProvider) {
 			url {
@@ -264,6 +313,19 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(contactIds)
+		}.wrap()
+
+	override suspend fun undeleteContactsWithNotifications(
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedContact>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
 		}.wrap()
 
 	override suspend fun purgeContact(
@@ -301,6 +363,17 @@ class RawContactApiImpl(
 			setBody(contactDto)
 		}.wrap()
 
+	override suspend fun modifyContactWithNotifications(contact: EntityWithNotifications<EncryptedContact>): HttpResponse<EncryptedContact> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
 	override suspend fun modifyContacts(contactDtos: List<EncryptedContact>): HttpResponse<List<EncryptedContact>> =
 		put(authProvider) {
 			url {
@@ -312,6 +385,19 @@ class RawContactApiImpl(
 			setBody(contactDtos)
 		}.wrap()
 
+	override suspend fun modifyContactsWithNotifications(
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
+		}.wrap()
+
 	override suspend fun createContacts(contactDtos: List<EncryptedContact>): HttpResponse<List<EncryptedContact>> =
 		post(authProvider) {
 			url {
@@ -321,6 +407,19 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(contactDtos)
+		}.wrap()
+
+	override suspend fun createContactsWithNotifications(
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
 		}.wrap()
 
 	override suspend fun filterContactsBy(
@@ -474,6 +573,19 @@ class RawContactApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
 		put(authProvider) {
 			url {
@@ -483,6 +595,19 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>> =
@@ -574,6 +699,20 @@ class RawContactApiImpl(
 			setBody(contactDto)
 		}.wrap()
 
+	override suspend fun createContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<EncryptedContact>,
+	): HttpResponse<EncryptedContact> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
 	override suspend fun createContactsInGroup(
 		groupId: String,
 		contactDtos: List<EncryptedContact>,
@@ -586,6 +725,20 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(contactDtos)
+		}.wrap()
+
+	override suspend fun createContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
 		}.wrap()
 
 	override suspend fun modifyContactInGroup(
@@ -602,6 +755,20 @@ class RawContactApiImpl(
 			setBody(contactDto)
 		}.wrap()
 
+	override suspend fun modifyContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<EncryptedContact>,
+	): HttpResponse<EncryptedContact> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
 	override suspend fun modifyContactsInGroup(
 		groupId: String,
 		contactDtos: List<EncryptedContact>,
@@ -614,6 +781,20 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(contactDtos)
+		}.wrap()
+
+	override suspend fun modifyContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
 		}.wrap()
 
 	override suspend fun getContactInGroup(
@@ -671,6 +852,37 @@ class RawContactApiImpl(
 			setBody(contactIds)
 		}.wrap()
 
+	override suspend fun deleteContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
+	override suspend fun deleteContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
+		}.wrap()
+
 	override suspend fun undeleteContactInGroup(
 		groupId: String,
 		contactId: String,
@@ -698,6 +910,37 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(contactIds)
+		}.wrap()
+
+	override suspend fun undeleteContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedContact> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contact)
+		}.wrap()
+
+	override suspend fun undeleteContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedContact>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(contacts)
 		}.wrap()
 
 	override suspend fun purgeContactInGroup(
@@ -740,6 +983,20 @@ class RawContactApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "contact", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun matchContactsInGroupBy(

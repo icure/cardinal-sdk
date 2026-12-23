@@ -11,6 +11,7 @@ import com.icure.cardinal.sdk.crypto.entities.EntityWithEncryptionMetadataTypeNa
 import com.icure.cardinal.sdk.model.EncryptedHealthElement
 import com.icure.cardinal.sdk.model.HealthElement
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -23,6 +24,8 @@ import com.icure.cardinal.sdk.model.dao.IdWithValue
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.serialization.FilterChainSerializer
@@ -67,6 +70,19 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(c)
+		}.wrap()
+
+	override suspend fun createHealthElementWithNotifications(
+		healthElement: EntityWithNotifications<EncryptedHealthElement>,
+	): HttpResponse<EncryptedHealthElement> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
 		}.wrap()
 
 	override suspend fun getHealthElement(healthElementId: String): HttpResponse<EncryptedHealthElement> =
@@ -133,6 +149,19 @@ class RawHealthElementApiImpl(
 			setBody(healthElementIds)
 		}.wrap()
 
+	override suspend fun deleteHealthElementsWithNotifications(
+		healthElements: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
+		}.wrap()
+
 	override suspend fun deleteHealthElementsWithRev(healthElementIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>> =
 		post(authProvider) {
 			url {
@@ -157,6 +186,19 @@ class RawHealthElementApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteHealthElementWithNotifications(
+		healthElement: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
 	override suspend fun undeleteHealthElement(
 		healthElementId: String,
 		rev: String,
@@ -171,6 +213,19 @@ class RawHealthElementApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun undeleteHealthElementWithNotifications(
+		healthElement: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedHealthElement> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
 	override suspend fun undeleteHealthElements(healthElementIds: ListOfIdsAndRev): HttpResponse<List<EncryptedHealthElement>> =
 		post(authProvider) {
 			url {
@@ -180,6 +235,19 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(healthElementIds)
+		}.wrap()
+
+	override suspend fun undeleteHealthElementsWithNotifications(
+		healthElements: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
 		}.wrap()
 
 	override suspend fun purgeHealthElement(
@@ -217,6 +285,19 @@ class RawHealthElementApiImpl(
 			setBody(healthElementDto)
 		}.wrap()
 
+	override suspend fun modifyHealthElementWithNotifications(
+		healthElement: EntityWithNotifications<EncryptedHealthElement>,
+	): HttpResponse<EncryptedHealthElement> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
 	override suspend fun modifyHealthElements(healthElementDtos: List<EncryptedHealthElement>): HttpResponse<List<EncryptedHealthElement>> =
 		put(authProvider) {
 			url {
@@ -228,6 +309,19 @@ class RawHealthElementApiImpl(
 			setBody(healthElementDtos)
 		}.wrap()
 
+	override suspend fun modifyHealthElementsWithNotifications(
+		healthElements: List<EntityWithNotifications<EncryptedHealthElement>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
+		}.wrap()
+
 	override suspend fun createHealthElements(healthElementDtos: List<EncryptedHealthElement>): HttpResponse<List<EncryptedHealthElement>> =
 		post(authProvider) {
 			url {
@@ -237,6 +331,19 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(healthElementDtos)
+		}.wrap()
+
+	override suspend fun createHealthElementsWithNotifications(
+		healthElements: List<EntityWithNotifications<EncryptedHealthElement>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
 		}.wrap()
 
 	override suspend fun filterHealthElementsBy(
@@ -269,6 +376,19 @@ class RawHealthElementApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedHealthElement>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun matchHealthElementsBy(filter: AbstractFilter<HealthElement>): HttpResponse<List<String>> =
 		post(authProvider) {
 			url {
@@ -289,6 +409,19 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareMinimalWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<Nothing>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "bulkSharedMetadataUpdateMinimal")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>> =
@@ -383,6 +516,34 @@ class RawHealthElementApiImpl(
 			setBody(healthElementDtos)
 		}.wrap()
 
+	override suspend fun createHealthElementInGroupWithNotifications(
+		groupId: String,
+		healthElement: EntityWithNotifications<EncryptedHealthElement>,
+	): HttpResponse<EncryptedHealthElement> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
+	override suspend fun createHealthElementsInGroupWithNotifications(
+		groupId: String,
+		healthElements: List<EntityWithNotifications<EncryptedHealthElement>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
+		}.wrap()
+
 	override suspend fun modifyHealthElementInGroup(
 		groupId: String,
 		healthElementDto: EncryptedHealthElement,
@@ -409,6 +570,34 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(healthElementDtos)
+		}.wrap()
+
+	override suspend fun modifyHealthElementInGroupWithNotifications(
+		groupId: String,
+		healthElement: EntityWithNotifications<EncryptedHealthElement>,
+	): HttpResponse<EncryptedHealthElement> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
+	override suspend fun modifyHealthElementsInGroupWithNotifications(
+		groupId: String,
+		healthElements: List<EntityWithNotifications<EncryptedHealthElement>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
 		}.wrap()
 
 	override suspend fun getHealthElementInGroup(
@@ -466,6 +655,34 @@ class RawHealthElementApiImpl(
 			setBody(healthElementIds)
 		}.wrap()
 
+	override suspend fun deleteHealthElementInGroupWithNotifications(
+		groupId: String,
+		healthElement: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
+	override suspend fun deleteHealthElementsInGroupWithNotifications(
+		groupId: String,
+		healthElements: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
+		}.wrap()
+
 	override suspend fun undeleteHealthElementInGroup(
 		groupId: String,
 		healthElementId: String,
@@ -493,6 +710,34 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(healthElementIds)
+		}.wrap()
+
+	override suspend fun undeleteHealthElementInGroupWithNotifications(
+		groupId: String,
+		healthElement: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedHealthElement> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElement)
+		}.wrap()
+
+	override suspend fun undeleteHealthElementsInGroupWithNotifications(
+		groupId: String,
+		healthElements: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedHealthElement>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(healthElements)
 		}.wrap()
 
 	override suspend fun purgeHealthElementInGroup(
@@ -535,6 +780,23 @@ class RawHealthElementApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(request)
+		}.wrap()
+
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedHealthElement>>> =
+		put(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "helement", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
 		}.wrap()
 
 	override suspend fun matchHealthElementsInGroupBy(

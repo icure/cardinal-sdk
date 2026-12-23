@@ -10,12 +10,14 @@ import com.icure.cardinal.sdk.crypto.entities.ExchangeDataWithPotentiallyDecrypt
 import com.icure.cardinal.sdk.crypto.entities.ExchangeDataWithUnencryptedContent
 import com.icure.cardinal.sdk.crypto.entities.SdkBoundGroup
 import com.icure.cardinal.sdk.crypto.entities.UndecryptableExchangeData
+import com.icure.cardinal.sdk.model.ExchangeData
 import com.icure.cardinal.sdk.model.specializations.Base64String
 import com.icure.cardinal.sdk.model.specializations.SecureDelegationKeyString
 import com.icure.cardinal.sdk.model.specializations.encodeAsAccessControlHeaders
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.utils.InternalIcureApi
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +25,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.completeWith
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
@@ -83,11 +87,58 @@ private class FullyCachedExchangeDataManagerInGroup(
 	requestGroup = requestGroup,
 	knownEntityTypes = knownEntityTypes,
 ) {
+	private companion object {
+		/**
+		 * The server assigns the modified timestamp of exchange data before storing it, and the clocks of different
+		 * backend nodes may differ, so exchange data with timestamp T may become visible after exchange data with a
+		 * timestamp greater than T. Incremental refreshes look back this much from the latest known timestamp: this
+		 * gives back some exchange data that is already known, but it is ignored if it is not more up-to-date than the
+		 * cached version.
+		 */
+		const val INCREMENTAL_REFRESH_SAFETY_MARGIN_MS = 60_000L
+
+		/**
+		 * The server treats exchange data without timestamp (legacy data, created before the server started tracking
+		 * timestamps and never modified since) as having timestamp 0, and the `since` parameter is inclusive.
+		 * Incremental refreshes always start at least from 1 to skip legacy data: it is all already loaded by the initial
+		 * full load.
+		 */
+		const val INCREMENTAL_REFRESH_MIN_SINCE = 1L
+
+		fun ExchangeData.serverTimestamp(): Long? = modified ?: created
+
+		fun maxOfNullable(a: Long?, b: Long?): Long? = if (a == null) b else if (b == null) a else maxOf(a, b)
+
+		/**
+		 * True if [retrieved] is a more up-to-date version of the same exchange data than [cached] (or if there is no
+		 * cached version).
+		 *
+		 * Versions are ordered by the server-assigned timestamp, not by rev: in case of conflicts in the couchdb cluster
+		 * the current winning revision may have the same generation as a previous winning revision, or even a lower one
+		 * (when a conflict is resolved by deleting the branch with more edits).
+		 * With equal timestamps and different revs the retrieved version, which is the current one on the server, wins.
+		 */
+		fun isMoreUpToDateThanCached(retrieved: ExchangeData, cached: ExchangeData?): Boolean {
+			if (cached == null) return true
+			if (cached.rev == retrieved.rev) return false
+			val cachedTimestamp = cached.serverTimestamp() ?: return true
+			val retrievedTimestamp = retrieved.serverTimestamp() ?: return false
+			return retrievedTimestamp >= cachedTimestamp
+		}
+	}
+
 	private class Caches(
 		// TODO Currently this is exchange data only by real group id; we don't support yet anonymous data owners part of simple type groups, might change in future
 		val dataById: Map<String, CachedExchangeDataDetails>,
 		val dataByDelegationKey: Map<SecureDelegationKeyString, CachedExchangeDataDetails>,
 		val verifiedDataByDelegateId: Map<String, CachedExchangeDataDetails>,
+		/**
+		 * The latest server-assigned timestamp of all the exchange data received from the server, or null if none had a
+		 * timestamp. Only uses values provided by the server, never the local clock.
+		 * Kept separately from the cached exchange data because a refresh may receive versions of exchange data that it
+		 * doesn't put in the cache, but that still count as seen.
+		 */
+		val lastSeenTimestamp: Long?,
 	) {
 		private val accessControlKeysCacheLock = Mutex()
 		@Volatile
@@ -136,6 +187,13 @@ private class FullyCachedExchangeDataManagerInGroup(
 	// requests will start using a new instance of FullyCachedExchangeDataManagerInGroup so should be ok).
 	// If caches is failed or incomplete then we don't start any creation job until it completes successfully
 	private val creationAndCachesErrorReloadMutex = Mutex()
+
+	// Coalescing of incremental refreshes: at most one refresh is running, and at most one is waiting to start after it.
+	// A caller never reuses a refresh that started before its call (it could miss exchange data created just before
+	// the call), but shares the pending refresh with any other caller that arrived while the running one was in progress.
+	private val refreshMutex = Mutex()
+	private var runningRefresh: Deferred<Boolean>? = null
+	private var pendingRefresh: Deferred<Boolean>? = null
 
 	@OptIn(ExperimentalCoroutinesApi::class)
 	private suspend fun getCachesAndAwaited(): Pair<Deferred<Caches>, Caches> { // promise to contained value
@@ -269,6 +327,7 @@ private class FullyCachedExchangeDataManagerInGroup(
 					dataById = awaitedPrevCaches.dataById + (created.exchangeData.id to cachedDetails),
 					verifiedDataByDelegateId = awaitedPrevCaches.verifiedDataByDelegateId + (delegateReferenceString to cachedDetails),
 					dataByDelegationKey = awaitedPrevCaches.dataByDelegationKey + secureDelegationKeys.associateWith { cachedDetails },
+					lastSeenTimestamp = maxOfNullable(awaitedPrevCaches.lastSeenTimestamp, created.exchangeData.serverTimestamp()),
 				)
 			}
 			@Suppress("DeferredResultUnused")
@@ -342,55 +401,198 @@ private class FullyCachedExchangeDataManagerInGroup(
 							it.exchangeData.delegator == userEncryptionKeys.delegatorActorReferenceString()
 						}
 						.associateBy { it.exchangeData.delegate },
+					lastSeenTimestamp = exchangeDataDetailsMap.values.fold(awaited.lastSeenTimestamp) { acc, it ->
+						maxOfNullable(acc, it.exchangeData.serverTimestamp())
+					},
 				)
 			}.also { caches = it }
 		}.await()
+	}
+
+	// Every change to the cache replaces the caches deferred with a new instance, also across manager instances
+	// (forceReload creates new managers), so it can be used as token.
+	override fun getCacheStateToken(): Any = caches
+
+	override suspend fun checkForNewExchangeData(): Boolean = refreshMutex.withLock {
+		pendingRefresh ?: run {
+			val previous = runningRefresh
+			// Child of the scope: cancelled if the manager is disposed, so that waiting callers don't hang.
+			val refresh = CompletableDeferred<Boolean>(cacheUpdateAndNewDataCreationScope.coroutineContext.job)
+			pendingRefresh = refresh
+			cacheUpdateAndNewDataCreationScope.launch {
+				previous?.join()
+				refreshMutex.withLock {
+					// pendingRefresh is only replaced when null, so it is still this refresh
+					pendingRefresh = null
+					runningRefresh = refresh
+				}
+				refresh.completeWith(runCatching { doRefreshIncremental() })
+			}
+			refresh
+		}
+	}.await()
+
+	private suspend fun doRefreshIncremental(): Boolean {
+		val snapshot = getCachesAndAwaited().second
+		val since = snapshot.lastSeenTimestamp?.let {
+			maxOf(INCREMENTAL_REFRESH_MIN_SINCE, it - INCREMENTAL_REFRESH_SAFETY_MARGIN_MS)
+		} ?: INCREMENTAL_REFRESH_MIN_SINCE
+		val retrieved = base.getExchangeDataForDataOwnerModifiedAfter(
+			dataOwnerId = userEncryptionKeys.delegatorActorId(),
+			inGroup = requestGroup,
+			since = since,
+		)
+		val retrievedLastTimestamp = retrieved.maxOfOrNull { it.serverTimestamp() ?: Long.MIN_VALUE }?.takeIf { it != Long.MIN_VALUE }
+		// The same document should not appear twice in the response, but if it does keep the most up-to-date version.
+		val updates = retrieved.groupBy { it.id }.values.map { versions ->
+			versions.reduce { current, other -> if (isMoreUpToDateThanCached(other, current)) other else current }
+		}.mapNotNull { exchangeData ->
+			val cached = snapshot.dataById[exchangeData.id]
+			if (isMoreUpToDateThanCached(exchangeData, cached?.exchangeData)) {
+				val cachedDecrypted = cached?.decryptedDetails
+				if (cachedDecrypted != null) {
+					// The decrypted content of exchange data never changes: only verify the new version with it
+					CachedExchangeDataDetails(
+						exchangeData,
+						cachedDecrypted.copy(verified = verifyData(exchangeData, cachedDecrypted.decryptedContent)),
+					)
+				} else {
+					decryptAndBuildCachedDetails(exchangeData)
+				}
+			} else null
+		}
+		if (updates.isEmpty() && (retrievedLastTimestamp == null || retrievedLastTimestamp <= (snapshot.lastSeenTimestamp ?: Long.MIN_VALUE))) {
+			return false
+		}
+		return creationAndCachesErrorReloadMutex.withLock {
+			// Caches may have changed since the snapshot (e.g. new exchange data created or injected): merge in the latest
+			val prevCaches = caches
+			val mergeJob = cacheUpdateAndNewDataCreationScope.async {
+				mergeRefreshedData(prevCaches.await(), updates, retrievedLastTimestamp)
+			}
+			caches = cacheUpdateAndNewDataCreationScope.async { mergeJob.await().first }
+			mergeJob
+		}.await().second
+	}
+
+	/**
+	 * Merges updated exchange data in the caches.
+	 * - Versions that are not more up-to-date than the currently cached version are ignored (the cache may have changed
+	 * since the refresh retrieved them).
+	 * - Decrypted content is never replaced: if the cached version was decrypted, the new version keeps the cached
+	 * decrypted content, but its verified status is computed for the new version (it may change in both directions).
+	 * - Otherwise the new version replaces the cached one, decrypted if possible.
+	 * @param retrievedLastTimestamp the latest timestamp of all exchange data retrieved by the refresh, including
+	 * versions that are not used.
+	 * @return the new caches, and true if any of the updates is exchange data that could not be used before and now can.
+	 */
+	private suspend fun mergeRefreshedData(
+		prevCaches: Caches,
+		updates: List<CachedExchangeDataDetails>,
+		retrievedLastTimestamp: Long?,
+	): Pair<Caches, Boolean> {
+		val dataById = prevCaches.dataById.toMutableMap()
+		val dataByDelegationKey = prevCaches.dataByDelegationKey.toMutableMap()
+		val verifiedDataByDelegateId = prevCaches.verifiedDataByDelegateId.toMutableMap()
+		val selfReference = userEncryptionKeys.delegatorActorReferenceString()
+		var foundNewUsableData = false
+		updates.forEach { retrieved ->
+			val id = retrieved.exchangeData.id
+			val old = dataById[id]
+			if (!isMoreUpToDateThanCached(retrieved.exchangeData, old?.exchangeData)) return@forEach
+			val oldDecryptedDetails = old?.decryptedDetails
+			val updated = when {
+				oldDecryptedDetails == null -> retrieved
+				// Usual case: the refresh already reused the content decrypted from the cached version
+				retrieved.decryptedDetails != null -> retrieved
+				// The cached version became decrypted after the refresh retrieved the new version (e.g. injected)
+				else -> CachedExchangeDataDetails(
+					retrieved.exchangeData,
+					oldDecryptedDetails.copy(verified = verifyData(retrieved.exchangeData, oldDecryptedDetails.decryptedContent)),
+				)
+			}
+			dataById[id] = updated
+			val newDecryptedDetails = updated.decryptedDetails ?: return@forEach
+			if (oldDecryptedDetails == null) foundNewUsableData = true
+			// The content didn't change, so the keys are the same: only point them to the new version
+			newDecryptedDetails.secureDelegationKeys.forEach { key -> dataByDelegationKey[key] = updated }
+			val delegate = updated.exchangeData.delegate
+			val currentForDelegate = verifiedDataByDelegateId[delegate]
+			if (newDecryptedDetails.verified && updated.exchangeData.delegator == selfReference) {
+				// Keep using the same exchange data for encryption if we already had some
+				if (currentForDelegate == null || currentForDelegate.exchangeData.id == id) {
+					verifiedDataByDelegateId[delegate] = updated
+				}
+			} else if (currentForDelegate?.exchangeData?.id == id) {
+				verifiedDataByDelegateId.remove(delegate)
+			}
+		}
+		return Pair(
+			cachesFrom(
+				dataById,
+				dataByDelegationKey,
+				verifiedDataByDelegateId,
+				maxOfNullable(prevCaches.lastSeenTimestamp, retrievedLastTimestamp),
+			),
+			foundNewUsableData,
+		)
 	}
 
 	override fun dispose() {
 		cacheUpdateAndNewDataCreationScope.cancel()
 	}
 
+	private suspend fun decryptAndBuildCachedDetails(exchangeData: ExchangeData): CachedExchangeDataDetails {
+		val decryptedInfo = decryptData(exchangeData) ?: return CachedExchangeDataDetails(exchangeData, null)
+		val secureDelegationKeys = knownEntityTypes.mapTo(mutableSetOf()) {
+			decryptedInfo.first.accessControlSecret.toSecureDelegationKeyFor(it, cryptoService)
+		}
+		return CachedExchangeDataDetails(
+			exchangeData,
+			CachedDecryptedDetails(
+				decryptedInfo.first,
+				decryptedInfo.second,
+				secureDelegationKeys,
+			),
+		)
+	}
+
 	private suspend fun getAllKeysInfo(): Caches {
 		val cacheById = mutableMapOf<String, CachedExchangeDataDetails>()
 		val cacheByHash = mutableMapOf<SecureDelegationKeyString, CachedExchangeDataDetails>()
 		val cacheByDelegateId = mutableMapOf<String, CachedExchangeDataDetails>()
+		val selfReference = userEncryptionKeys.delegatorActorReferenceString()
 		base.getAllExchangeDataForDataOwner(userEncryptionKeys.delegatorActorId(), requestGroup).forEach { exchangeData ->
-			val decryptedInfo = decryptData(exchangeData)
-			if (decryptedInfo != null) {
-				val secureDelegationKeys = knownEntityTypes.mapTo(mutableSetOf()) {
-					decryptedInfo.first.accessControlSecret.toSecureDelegationKeyFor(it, cryptoService)
-				}
-				val cachedDetails = CachedExchangeDataDetails(
-					exchangeData,
-					CachedDecryptedDetails(
-						decryptedInfo.first,
-						decryptedInfo.second,
-						secureDelegationKeys,
-					),
-				)
-				cacheById[exchangeData.id] = cachedDetails
-				secureDelegationKeys.forEach {
+			val cachedDetails = decryptAndBuildCachedDetails(exchangeData)
+			cacheById[exchangeData.id] = cachedDetails
+			val decryptedDetails = cachedDetails.decryptedDetails
+			if (decryptedDetails != null) {
+				decryptedDetails.secureDelegationKeys.forEach {
 					cacheByHash[it] = cachedDetails
 				}
-				if (decryptedInfo.second && exchangeData.delegator == userEncryptionKeys.delegatorActorReferenceString()) {
+				if (decryptedDetails.verified && exchangeData.delegator == selfReference) {
 					cacheByDelegateId[exchangeData.delegate] = cachedDetails
 				}
-			} else {
-				cacheById[exchangeData.id] = CachedExchangeDataDetails(exchangeData, null)
 			}
 		}
-		return cachesFrom(cacheById, cacheByHash, cacheByDelegateId)
+		return cachesFrom(
+			cacheById,
+			cacheByHash,
+			cacheByDelegateId,
+			cacheById.values.mapNotNull { it.exchangeData.serverTimestamp() }.maxOrNull(),
+		)
 	}
 
 	private fun cachesFrom(
 		dataById: Map<String, CachedExchangeDataDetails>,
 		dataByDelegationKey: Map<SecureDelegationKeyString, CachedExchangeDataDetails>,
 		verifiedDataByDelegateId: Map<String, CachedExchangeDataDetails>,
+		lastSeenTimestamp: Long?,
 	) = Caches(
 		dataById,
 		dataByDelegationKey,
 		verifiedDataByDelegateId,
+		lastSeenTimestamp,
 	)
 
 	private fun UserEncryptionKeysManager.delegatorActorReferenceString() =

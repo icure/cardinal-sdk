@@ -2,6 +2,7 @@ package com.icure.cardinal.sdk.api.raw
 
 import com.icure.cardinal.sdk.model.EncryptedMaintenanceTask
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.MaintenanceTask
@@ -11,6 +12,8 @@ import com.icure.cardinal.sdk.model.dao.IdWithValue
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.utils.InternalIcureApi
@@ -27,7 +30,15 @@ public interface RawMaintenanceTaskApi {
 
 	suspend fun createMaintenanceTask(maintenanceTaskDto: EncryptedMaintenanceTask): HttpResponse<EncryptedMaintenanceTask>
 
+	public suspend fun createMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<EncryptedMaintenanceTask>,
+	): HttpResponse<EncryptedMaintenanceTask>
+
 	suspend fun deleteMaintenanceTasks(maintenanceTaskIds: ListOfIds): HttpResponse<List<DocIdentifier>>
+
+	public suspend fun deleteMaintenanceTasksWithNotifications(
+		maintenanceTasks: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteMaintenanceTasksWithRev(maintenanceTaskIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>>
 
@@ -36,9 +47,15 @@ public interface RawMaintenanceTaskApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	public suspend fun deleteMaintenanceTaskWithNotifications(maintenanceTask: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
 	suspend fun undeleteMaintenanceTask(
 		maintenanceTaskId: String,
 		rev: String,
+	): HttpResponse<EncryptedMaintenanceTask>
+
+	public suspend fun undeleteMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<IdWithRev>,
 	): HttpResponse<EncryptedMaintenanceTask>
 
 	suspend fun purgeMaintenanceTask(
@@ -54,6 +71,10 @@ public interface RawMaintenanceTaskApi {
 
 	suspend fun modifyMaintenanceTask(maintenanceTaskDto: EncryptedMaintenanceTask): HttpResponse<EncryptedMaintenanceTask>
 
+	public suspend fun modifyMaintenanceTaskWithNotifications(
+		maintenanceTask: EntityWithNotifications<EncryptedMaintenanceTask>,
+	): HttpResponse<EncryptedMaintenanceTask>
+
 	suspend fun filterMaintenanceTasksBy(
 		startDocumentId: String? = null,
 		limit: Int? = null,
@@ -64,8 +85,14 @@ public interface RawMaintenanceTaskApi {
 
 	suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedMaintenanceTask>>>
 
+	suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedMaintenanceTask>>>
+
 	suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 
 	suspend fun matchMaintenanceTasksByCustomFilter(filter: CustomFilter): HttpResponse<PaginatedList<IdWithValue>>
+
+	suspend fun bulkShareMinimalWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 	// endregion
 }

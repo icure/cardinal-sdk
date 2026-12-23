@@ -1,6 +1,7 @@
 package com.icure.cardinal.sdk.api.raw
 
 import com.icure.cardinal.sdk.model.EncryptedTopic
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -14,6 +15,9 @@ import com.icure.cardinal.sdk.model.dao.IdWithValue
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.notification.RequestWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.requests.topic.AddParticipant
@@ -28,6 +32,14 @@ import kotlin.collections.List
 @InternalIcureApi
 public interface RawTopicApi {
 	// region cloud endpoints
+
+	suspend fun createTopicWithNotifications(topic: EntityWithNotifications<EncryptedTopic>): HttpResponse<EncryptedTopic>
+
+	suspend fun modifyTopicWithNotifications(topic: EntityWithNotifications<EncryptedTopic>): HttpResponse<EncryptedTopic>
+
+	public suspend fun createTopicsWithNotifications(topics: List<EntityWithNotifications<EncryptedTopic>>): HttpResponse<List<EncryptedTopic>>
+
+	public suspend fun modifyTopicsWithNotifications(topics: List<EntityWithNotifications<EncryptedTopic>>): HttpResponse<List<EncryptedTopic>>
 
 	suspend fun getTopic(topicId: String): HttpResponse<EncryptedTopic>
 
@@ -52,9 +64,19 @@ public interface RawTopicApi {
 		topicDto: EncryptedTopic,
 	): HttpResponse<EncryptedTopic>
 
+	suspend fun createTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<EncryptedTopic>,
+	): HttpResponse<EncryptedTopic>
+
 	suspend fun createTopicsInGroup(
 		groupId: String,
 		topicDtos: List<EncryptedTopic>,
+	): HttpResponse<List<EncryptedTopic>>
+
+	suspend fun createTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
 	): HttpResponse<List<EncryptedTopic>>
 
 	suspend fun modifyTopic(topicDto: EncryptedTopic): HttpResponse<EncryptedTopic>
@@ -66,9 +88,19 @@ public interface RawTopicApi {
 		topicDto: EncryptedTopic,
 	): HttpResponse<EncryptedTopic>
 
+	suspend fun modifyTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<EncryptedTopic>,
+	): HttpResponse<EncryptedTopic>
+
 	suspend fun modifyTopicsInGroup(
 		groupId: String,
 		topicDtos: List<EncryptedTopic>,
+	): HttpResponse<List<EncryptedTopic>>
+
+	suspend fun modifyTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
 	): HttpResponse<List<EncryptedTopic>>
 
 	suspend fun deleteTopics(topicIds: ListOfIds): HttpResponse<List<DocIdentifier>>
@@ -79,6 +111,10 @@ public interface RawTopicApi {
 		topicId: String,
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
+
+	suspend fun deleteTopicWithNotifications(topic: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
+	suspend fun deleteTopicsWithNotifications(topics: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteTopicInGroup(
 		groupId: String,
@@ -91,12 +127,26 @@ public interface RawTopicApi {
 		topicIds: ListOfIdsAndRev,
 	): HttpResponse<List<DocIdentifier>>
 
+	suspend fun deleteTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier>
+
+	suspend fun deleteTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
+
 	suspend fun undeleteTopic(
 		topicId: String,
 		rev: String,
 	): HttpResponse<EncryptedTopic>
 
 	suspend fun undeleteTopics(topicIds: ListOfIdsAndRev): HttpResponse<List<EncryptedTopic>>
+
+	suspend fun undeleteTopicWithNotifications(topic: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedTopic>
+
+	public suspend fun undeleteTopicsWithNotifications(topics: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<EncryptedTopic>>
 
 	suspend fun undeleteTopicInGroup(
 		groupId: String,
@@ -107,6 +157,16 @@ public interface RawTopicApi {
 	suspend fun undeleteTopicsInGroup(
 		groupId: String,
 		topicIds: ListOfIdsAndRev,
+	): HttpResponse<List<EncryptedTopic>>
+
+	suspend fun undeleteTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedTopic>
+
+	suspend fun undeleteTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<IdWithRev>>,
 	): HttpResponse<List<EncryptedTopic>>
 
 	suspend fun purgeTopic(
@@ -134,6 +194,13 @@ public interface RawTopicApi {
 		groupId: String,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedTopic>>>
 
+	suspend fun bulkShareWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<EncryptedTopic>>>
+
+	suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedTopic>>>
+
 	suspend fun filterTopicsBy(
 		startDocumentId: String? = null,
 		limit: Int? = null,
@@ -155,6 +222,16 @@ public interface RawTopicApi {
 	suspend fun removeParticipant(
 		topicId: String,
 		request: RemoveParticipant,
+	): HttpResponse<EncryptedTopic>
+
+	suspend fun addParticipantWithNotifications(
+		topicId: String,
+		request: RequestWithNotifications<AddParticipant>,
+	): HttpResponse<EncryptedTopic>
+
+	suspend fun removeParticipantWithNotifications(
+		topicId: String,
+		request: RequestWithNotifications<RemoveParticipant>,
 	): HttpResponse<EncryptedTopic>
 
 	suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>>

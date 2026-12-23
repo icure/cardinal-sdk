@@ -48,7 +48,9 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.flow.toSet
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import com.icure.cardinal.sdk.utils.Serialization
 import kotlin.reflect.KProperty1
 
 @InternalIcureApi
@@ -106,6 +108,40 @@ class BaseExchangeDataManagerImpl(
 			startKey = nextKey,
 		).successBody()
 	}.toSet()
+
+	override suspend fun getExchangeDataForDataOwnerModifiedAfter(
+		dataOwnerId: String,
+		inGroup: String?,
+		since: Long,
+	): List<ExchangeData> {
+		val targetReferenceString = EntityReferenceInGroup(dataOwnerId, null)
+			.asReferenceStringInGroup(inGroup, sdkBoundGroup)
+		// Same recipients as getAllExchangeDataForDataOwner: both group and non-group exchange data for the data owner.
+		// The recipients (and since) must be the same for every page.
+		val recipients = JsonArray(listOf(JsonNull, JsonPrimitive(dataOwnerId))).toString()
+		val resolvedGroup = sdkBoundGroup.resolve(inGroup)
+		return exhaustPaginatedRequest { next ->
+			val startKey = next?.startKey?.let { Serialization.json.encodeToString(JsonElement.serializer(), it) }
+			if (resolvedGroup != null) {
+				raw.getExchangeDataByParticipantModifiedAfter(
+					dataOwnerId = targetReferenceString,
+					recipients = recipients,
+					since = since,
+					startKey = startKey,
+					startDocumentId = next?.startKeyDocId,
+					groupId = resolvedGroup,
+				).successBody()
+			} else {
+				raw.getExchangeDataByParticipantModifiedAfter(
+					dataOwnerId = targetReferenceString,
+					recipients = recipients,
+					since = since,
+					startKey = startKey,
+					startDocumentId = next?.startKeyDocId,
+				).successBody()
+			}
+		}.toList()
+	}
 
 	override suspend fun getExchangeDataByDelegatorDelegatePair(
 		inGroup: String?,

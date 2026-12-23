@@ -45,6 +45,10 @@ data class CodeStub(
 	 */
 	@Deprecated("label shouldn't be included in code stub but only in full codes")
 	public val label: Map<String, String>? = null,
+	/**
+	 * The id of the annotation this code is attached to, if any.
+	 */
+	public val annotationId: String? = null,
 ) : CodeIdentification<String?> {
 	// region CodeStub-CodeStub
 

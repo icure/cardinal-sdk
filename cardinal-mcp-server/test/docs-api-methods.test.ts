@@ -14,7 +14,11 @@ import { makeClient, readText } from "./helpers/harness.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const manifest = JSON.parse(
 	fs.readFileSync(path.resolve(here, "..", "generated", "docs-manifest.json"), "utf-8"),
-) as { apis: Record<string, { methods: Array<{ name: string; returnType: string; params: Array<{ type: string }> }> }> };
+) as {
+	apis: Record<string, {
+		methods: Array<{ name: string; description: string; returnType: string; params: Array<{ type: string; description: string }> }>;
+	}>;
+};
 
 let client: Client;
 let close: () => Promise<void>;
@@ -71,6 +75,23 @@ describe("generated/docs-manifest.json, api methods", () => {
 			}
 		}
 		expect(bad).toEqual([]);
+	});
+
+	it("takes method descriptions from the main API's KDoc, not from in-group variants or neighbouring comments", () => {
+		const bad: string[] = [];
+		for (const [api, doc] of Object.entries(manifest.apis)) {
+			for (const m of doc.methods) {
+				// "In-group version of [...]" / "In group equivalent of [...]" is the KDoc of the `*InGroupApi` twin;
+				// "interface X", "val x:" or "fun x(" means the KDoc regex ran over several comments.
+				if (/^In[- ]group (version|equivalent) of/.test(m.description) || /\binterface \w+Api\b|\bval \w+:|\bfun \w+\(/.test(m.description)) {
+					bad.push(`${api}.${m.name}: ${m.description.slice(0, 80)}`);
+				}
+			}
+		}
+		expect(bad).toEqual([]);
+		const linkToPatient = manifest.apis.CalendarItem.methods.find(m => m.name === "linkToPatient")!;
+		expect(linkToPatient.description).toMatch(/^Links a calendar item with a patient\./);
+		expect(linkToPatient.params.map(p => p.description).every(d => d.length > 0)).toBe(true);
 	});
 });
 

@@ -821,10 +821,10 @@ internal class CardinalSdkImpl(
 
 	override val calendarItem: CalendarItemApi by lazy {
 		initCalendarItemApi(
-			rawCalendarItemApi,
-			rawDataOwnerApi,
-			rawPatientApi,
-			config
+			rawApi = rawCalendarItemApi,
+			dataOwnerApi = dataOwner,
+			rawPatientApi = rawPatientApi,
+			config = config
 		)
 	}
 

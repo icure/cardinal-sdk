@@ -25,4 +25,6 @@ public external class CodeStubJs(
 	public val contextLabel: String?
 
 	public val label: Record<String, String>?
+
+	public val annotationId: String?
 }

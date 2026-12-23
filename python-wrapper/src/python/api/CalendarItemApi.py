@@ -3246,6 +3246,41 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[DecryptedCalendarItem]:
+		def do_decode(raw_result):
+			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		return await execute_async_method_job(
+			self.cardinal_sdk._executor,
+			True,
+			do_decode,
+			symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.linkToPatientAsync,
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[DecryptedCalendarItem]:
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.linkToPatientBlocking(
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+		result_info = create_result_from_json(cast(call_result, c_char_p).value.decode('utf-8'))
+		symbols.DisposeString(call_result)
+		if result_info.failure is not None:
+			raise interpret_kt_error(result_info.failure)
+		else:
+			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
+			return return_value
+
 	async def filter_calendar_items_by_async(self, group_id: str, filter: FilterOptions[CalendarItem]) -> PaginatedListIterator[GroupScoped[DecryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return PaginatedListIterator[GroupScoped[DecryptedCalendarItem]](
@@ -3722,6 +3757,41 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[EncryptedCalendarItem]:
+		def do_decode(raw_result):
+			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		return await execute_async_method_job(
+			self.cardinal_sdk._executor,
+			True,
+			do_decode,
+			symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.linkToPatientAsync,
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[EncryptedCalendarItem]:
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.linkToPatientBlocking(
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+		result_info = create_result_from_json(cast(call_result, c_char_p).value.decode('utf-8'))
+		symbols.DisposeString(call_result)
+		if result_info.failure is not None:
+			raise interpret_kt_error(result_info.failure)
+		else:
+			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
+			return return_value
+
 	async def filter_calendar_items_by_async(self, group_id: str, filter: FilterOptions[CalendarItem]) -> PaginatedListIterator[GroupScoped[EncryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return PaginatedListIterator[GroupScoped[EncryptedCalendarItem]](
@@ -4187,6 +4257,41 @@ class CalendarItemApiInGroupTryAndRecover:
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.shareWithManyBlocking(
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+		result_info = create_result_from_json(cast(call_result, c_char_p).value.decode('utf-8'))
+		symbols.DisposeString(call_result)
+		if result_info.failure is not None:
+			raise interpret_kt_error(result_info.failure)
+		else:
+			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
+			return return_value
+
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[CalendarItem]:
+		def do_decode(raw_result):
+			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		return await execute_async_method_job(
+			self.cardinal_sdk._executor,
+			True,
+			do_decode,
+			symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.linkToPatientAsync,
+			self.cardinal_sdk._native,
+			json.dumps(payload).encode('utf-8'),
+		)
+
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[CalendarItem]:
+		payload = {
+			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+		}
+		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.linkToPatientBlocking(
 			self.cardinal_sdk._native,
 			json.dumps(payload).encode('utf-8'),
 		)

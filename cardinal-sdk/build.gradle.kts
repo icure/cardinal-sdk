@@ -1,4 +1,3 @@
-import com.vanniktech.maven.publish.SonatypeHost
 import tasks.InitializeTestEnvironment
 
 plugins {
@@ -8,13 +7,8 @@ plugins {
 	kotlinSerialization()
 	androidLibrary()
 	id("maven-publish")
-	signing
 	id("com.vanniktech.maven.publish") apply true
 }
-
-val repoUsername: String by project
-val repoPassword: String by project
-val mavenReleasesRepository: String by project
 
 group = "com.icure"
 
@@ -206,16 +200,16 @@ dependencies {
 	add("kspJvm", "com.icure:ksp-json-processor")
 }
 
+// Published to iCure's public Maven repository on Google Artifact Registry, which anyone can read. Writing to it
+// needs the artifactRegistryUsername / artifactRegistryPassword Gradle properties: the-forge passes _json_key_base64
+// and the base64 service-account key; by hand, oauth2accesstoken and `gcloud auth print-access-token`.
 publishing {
 	repositories {
 		mavenLocal()
 		maven {
-			name = "Taktik"
-			url = uri(mavenReleasesRepository)
-			credentials {
-				username = repoUsername
-				password = repoPassword
-			}
+			name = "artifactRegistry"
+			url = uri("https://europe-west1-maven.pkg.dev/taktik-icure/maven-icure-public")
+			credentials(PasswordCredentials::class)
 		}
 	}
 }
@@ -251,19 +245,6 @@ tasks.named("jvmTest") {
 //tasks.named("jsNodeDevelopmentRun") { dependsOn("jsProductionExecutableCompileSync") }
 //tasks.named("jsNodeProductionRun") { dependsOn("jsProductionExecutableCompileSync") }
 
-fun projectHasSignatureProperties() =
-	project.hasProperty("signingInMemoryKeyId") && project.hasProperty("signingInMemoryKeyPassword") && project.hasProperty("signingInMemoryKey")
-//
-//if (projectHasSignatureProperties()) {
-//	signing {
-//		useInMemoryPgpKeys(
-//			file(project.property("signing.secretKeyRingFile") as String).readText(),
-//			project.property("signing.password") as String
-//		)
-//		sign(publishing.publications)
-//	}
-//}
-
 mavenPublishing {
 	val publishedArtifactId: String = (findProperty("artifactId") as String?)?.takeIf { it.isNotBlank() } ?: project.name
 	coordinates(group as String, publishedArtifactId, project.version as String)
@@ -296,20 +277,6 @@ mavenPublishing {
 		}
 	}
 
-	publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
-
-	if (projectHasSignatureProperties()) {
-		signAllPublications()
-	}
-}
-
-// Configure all publishing tasks
-if (!projectHasSignatureProperties()) {
-	tasks.withType<PublishToMavenRepository> {
-		doFirst {
-			throw IllegalStateException("Cannot publish to Maven Central without signing properties")
-		}
-	}
 }
 
 // A remote publication must carry the release version, never a snapshot derived from the tags.

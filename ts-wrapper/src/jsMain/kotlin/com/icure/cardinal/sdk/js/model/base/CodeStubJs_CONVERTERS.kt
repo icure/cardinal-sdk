@@ -40,6 +40,9 @@ public fun codeStub_toJs(obj: CodeStub): CodeStubJs {
 			},
 		)
 	)
+	val annotationId = nullToUndefined(
+		obj.annotationId
+	)
 	return CodeStubJs(js("{" +
 		"id:id," +
 		"context:context," +
@@ -47,7 +50,8 @@ public fun codeStub_toJs(obj: CodeStub): CodeStubJs {
 		"code:code," +
 		"version:version," +
 		"contextLabel:contextLabel," +
-		"label:label" +
+		"label:label," +
+		"annotationId:annotationId" +
 	"}"))
 }
 
@@ -68,6 +72,7 @@ public fun codeStub_fromJs(obj: CodeStubJs): CodeStub {
 			x1
 		},
 	)
+	val annotationId = undefinedToNull(obj.annotationId)
 	return CodeStub(
 		id = id,
 		context = context,
@@ -76,5 +81,6 @@ public fun codeStub_fromJs(obj: CodeStubJs): CodeStub {
 		version = version,
 		contextLabel = contextLabel,
 		label = label,
+		annotationId = annotationId,
 	)
 }

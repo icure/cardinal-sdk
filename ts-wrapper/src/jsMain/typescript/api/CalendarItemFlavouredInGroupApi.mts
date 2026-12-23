@@ -1,9 +1,11 @@
 // auto-generated file
 import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../cardinal-sdk-ts.mjs';
 import {CalendarItemShareOptions} from '../crypto/entities/CalendarItemShareOptions.mjs';
+import {SecretIdUseOption} from '../crypto/entities/SecretIdUseOption.mjs';
 import {CalendarItem} from '../model/CalendarItem.mjs';
 import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
+import {Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 
@@ -23,6 +25,14 @@ export interface CalendarItemFlavouredInGroupApi<E extends CalendarItem> {
 	 */
 	shareWithMany(calendarItem: GroupScoped<E>,
 			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: CalendarItemShareOptions }, 'delegate'>): Promise<GroupScoped<E>>;
+
+	/**
+	 *
+	 *  In-group version of [CalendarItemFlavouredApi.linkToPatient].
+	 */
+	linkToPatient(calendarItem: GroupScoped<E>, patient: GroupScoped<Patient>,
+			shareLinkWithDelegates: Array<EntityReferenceInGroup>,
+			secretIdUseOption: SecretIdUseOption): Promise<GroupScoped<E>>;
 
 	/**
 	 *

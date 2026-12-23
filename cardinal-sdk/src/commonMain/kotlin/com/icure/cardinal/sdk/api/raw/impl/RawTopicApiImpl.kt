@@ -8,6 +8,7 @@ import com.icure.cardinal.sdk.api.raw.wrap
 import com.icure.cardinal.sdk.auth.services.AuthProvider
 import com.icure.cardinal.sdk.crypto.AccessControlKeysHeadersProvider
 import com.icure.cardinal.sdk.model.EncryptedTopic
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -21,6 +22,9 @@ import com.icure.cardinal.sdk.model.dao.IdWithValue
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.notification.RequestWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.requests.topic.AddParticipant
@@ -51,6 +55,54 @@ class RawTopicApiImpl(
 ) : BaseRawApi(rawApiConfig),
 	RawTopicApi {
 	// region cloud endpoints
+
+	override suspend fun createTopicWithNotifications(topic: EntityWithNotifications<EncryptedTopic>): HttpResponse<EncryptedTopic> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun modifyTopicWithNotifications(topic: EntityWithNotifications<EncryptedTopic>): HttpResponse<EncryptedTopic> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun createTopicsWithNotifications(
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
+		}.wrap()
+
+	override suspend fun modifyTopicsWithNotifications(
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
+		}.wrap()
 
 	override suspend fun getTopic(topicId: String): HttpResponse<EncryptedTopic> =
 		get(authProvider) {
@@ -136,6 +188,20 @@ class RawTopicApiImpl(
 			setBody(topicDto)
 		}.wrap()
 
+	override suspend fun createTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<EncryptedTopic>,
+	): HttpResponse<EncryptedTopic> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
 	override suspend fun createTopicsInGroup(
 		groupId: String,
 		topicDtos: List<EncryptedTopic>,
@@ -148,6 +214,20 @@ class RawTopicApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(topicDtos)
+		}.wrap()
+
+	override suspend fun createTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
 		}.wrap()
 
 	override suspend fun modifyTopic(topicDto: EncryptedTopic): HttpResponse<EncryptedTopic> =
@@ -186,6 +266,23 @@ class RawTopicApiImpl(
 			setBody(topicDto)
 		}.wrap()
 
+	override suspend fun modifyTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<EncryptedTopic>,
+	): HttpResponse<EncryptedTopic> =
+		put(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
 	override suspend fun modifyTopicsInGroup(
 		groupId: String,
 		topicDtos: List<EncryptedTopic>,
@@ -198,6 +295,20 @@ class RawTopicApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(topicDtos)
+		}.wrap()
+
+	override suspend fun modifyTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<EncryptedTopic>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
 		}.wrap()
 
 	override suspend fun deleteTopics(topicIds: ListOfIds): HttpResponse<List<DocIdentifier>> =
@@ -235,6 +346,28 @@ class RawTopicApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
+	override suspend fun deleteTopicWithNotifications(topic: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun deleteTopicsWithNotifications(topics: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<DocIdentifier>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
+		}.wrap()
+
 	override suspend fun deleteTopicInGroup(
 		groupId: String,
 		topicId: String,
@@ -263,6 +396,37 @@ class RawTopicApiImpl(
 			setBody(topicIds)
 		}.wrap()
 
+	override suspend fun deleteTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "delete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun deleteTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "delete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
+		}.wrap()
+
 	override suspend fun undeleteTopic(
 		topicId: String,
 		rev: String,
@@ -286,6 +450,30 @@ class RawTopicApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(topicIds)
+		}.wrap()
+
+	override suspend fun undeleteTopicWithNotifications(topic: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedTopic> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun undeleteTopicsWithNotifications(
+		topics: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
 		}.wrap()
 
 	override suspend fun undeleteTopicInGroup(
@@ -315,6 +503,37 @@ class RawTopicApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			setBody(topicIds)
+		}.wrap()
+
+	override suspend fun undeleteTopicInGroupWithNotifications(
+		groupId: String,
+		topic: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedTopic> =
+		post(
+			authProvider,
+			groupId,
+		) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "undelete")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topic)
+		}.wrap()
+
+	override suspend fun undeleteTopicsInGroupWithNotifications(
+		groupId: String,
+		topics: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedTopic>> =
+		post(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "undelete", "batch")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(topics)
 		}.wrap()
 
 	override suspend fun purgeTopic(
@@ -394,6 +613,33 @@ class RawTopicApiImpl(
 			setBody(request)
 		}.wrap()
 
+	override suspend fun bulkShareWithNotifications(
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedTopic>>> =
+		put(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
+	override suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedTopic>>> =
+		put(authProvider, groupId) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", "inGroup", groupId, "bulkSharedMetadataUpdate")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(bulkShare)
+		}.wrap()
+
 	override suspend fun filterTopicsBy(
 		startDocumentId: String?,
 		limit: Int?,
@@ -458,6 +704,34 @@ class RawTopicApiImpl(
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "topic", topicId, "removeParticipant")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(request)
+		}.wrap()
+
+	override suspend fun addParticipantWithNotifications(
+		topicId: String,
+		request: RequestWithNotifications<AddParticipant>,
+	): HttpResponse<EncryptedTopic> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", topicId, "addParticipant")
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			setBody(request)
+		}.wrap()
+
+	override suspend fun removeParticipantWithNotifications(
+		topicId: String,
+		request: RequestWithNotifications<RemoveParticipant>,
+	): HttpResponse<EncryptedTopic> =
+		post(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "topic", "withNotifications", topicId, "removeParticipant")
 			}
 			contentType(Application.Json)
 			accept(Application.Json)

@@ -22,6 +22,7 @@ import io.ktor.http.contentType
 import io.ktor.http.takeFrom
 import io.ktor.util.date.GMTDate
 import kotlin.Int
+import kotlin.Long
 import kotlin.String
 import kotlin.collections.List
 import kotlin.collections.Map
@@ -179,6 +180,29 @@ class RawExchangeDataApiImpl(
 				parameter("dataOwnerId", dataOwnerId)
 				parameter("recipients", recipients)
 				parameter("startDocumentId", startDocumentId)
+				parameter("ts", GMTDate().timestamp)
+			}
+			accept(Application.Json)
+		}.wrap()
+
+	override suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
+		startKey: String?,
+		startDocumentId: String?,
+		limit: Int?,
+	): HttpResponse<PaginatedList<ExchangeData>> =
+		get(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "exchangedata", "byParticipant", "modifiedAfter")
+				parameter("dataOwnerId", dataOwnerId)
+				parameter("recipients", recipients)
+				parameter("since", since)
+				parameter("startKey", startKey)
+				parameter("startDocumentId", startDocumentId)
+				parameter("limit", limit)
 				parameter("ts", GMTDate().timestamp)
 			}
 			accept(Application.Json)
@@ -358,6 +382,30 @@ class RawExchangeDataApiImpl(
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "exchangedata", "group", exchangeDataGroupId, "inGroup", groupId)
+				parameter("startKey", startKey)
+				parameter("startDocumentId", startDocumentId)
+				parameter("limit", limit)
+				parameter("ts", GMTDate().timestamp)
+			}
+			accept(Application.Json)
+		}.wrap()
+
+	override suspend fun getExchangeDataByParticipantModifiedAfter(
+		dataOwnerId: String,
+		recipients: String,
+		since: Long,
+		startKey: String?,
+		startDocumentId: String?,
+		limit: Int?,
+		groupId: String,
+	): HttpResponse<PaginatedList<ExchangeData>> =
+		get(authProvider) {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "exchangedata", "byParticipant", "modifiedAfter", "inGroup", groupId)
+				parameter("dataOwnerId", dataOwnerId)
+				parameter("recipients", recipients)
+				parameter("since", since)
 				parameter("startKey", startKey)
 				parameter("startDocumentId", startDocumentId)
 				parameter("limit", limit)

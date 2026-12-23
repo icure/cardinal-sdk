@@ -82,6 +82,30 @@ interface ExchangeDataManager {
 	suspend fun clearOrRepopulateCache()
 
 	/**
+	 * If the exchange data manager keeps a full cache of the exchange data of the current data owner (anonymous data
+	 * owners), retrieves from the server the exchange data created or modified since the last time the cache was
+	 * updated, and adds it to the cache.
+	 * Concurrent calls are coalesced: a call never reuses a refresh that started before the call, but may share a refresh
+	 * with other calls that started after it.
+	 * If the manager doesn't keep a full cache (explicit data owners) this method does nothing and returns false: the
+	 * exchange data is loaded on demand.
+	 * @param groupId the group of the exchange data to refresh.
+	 * @return true if at least one exchange data that the current data owner could not use before (new, or known but
+	 * previously undecryptable) can now be used.
+	 */
+	suspend fun checkForNewExchangeData(groupId: String?): Boolean
+
+	/**
+	 * Get an opaque token representing the current state of the cached exchange data of a group, to compare by
+	 * identity with a token obtained earlier: if the two tokens are not the same instance, the cache may have changed
+	 * between the two calls, and lookups done before may give different results if repeated.
+	 * If the tokens are the same instance [checkForNewExchangeData] (by this or any other caller) didn't change the cache.
+	 * Tokens of different groups must not be compared.
+	 * @param groupId the group of the exchange data.
+	 */
+	suspend fun getCacheStateToken(groupId: String?): Any
+
+	/**
 	 * If the current data owner requires anonymous delegations this returns the base64 representation of the
 	 * concatenation of all available access control keys for the current data owner.
 	 * If the current data owner is explicit returns null.

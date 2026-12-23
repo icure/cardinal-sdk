@@ -2,6 +2,7 @@ package com.icure.cardinal.sdk.api.raw
 
 import com.icure.cardinal.sdk.model.EncryptedMessage
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Message
@@ -16,6 +17,9 @@ import com.icure.cardinal.sdk.model.dao.IdWithValue
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkRequestWithNotifications
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.utils.InternalIcureApi
@@ -34,9 +38,17 @@ public interface RawMessageApi {
 
 	suspend fun createMessage(messageDto: EncryptedMessage): HttpResponse<EncryptedMessage>
 
+	public suspend fun createMessageWithNotifications(message: EntityWithNotifications<EncryptedMessage>): HttpResponse<EncryptedMessage>
+
 	suspend fun createMessages(messageDtos: List<EncryptedMessage>): HttpResponse<List<EncryptedMessage>>
 
+	public suspend fun createMessagesWithNotifications(
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>>
+
 	suspend fun deleteMessages(messageIds: ListOfIds): HttpResponse<List<DocIdentifier>>
+
+	public suspend fun deleteMessagesWithNotifications(messages: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteMessagesWithRev(messageIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>>
 
@@ -45,12 +57,20 @@ public interface RawMessageApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deleteMessageWithNotifications(message: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
 	suspend fun undeleteMessage(
 		messageId: String,
 		rev: String,
 	): HttpResponse<EncryptedMessage>
 
+	suspend fun undeleteMessageWithNotifications(message: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedMessage>
+
 	suspend fun undeleteMessages(messageIds: ListOfIdsAndRev): HttpResponse<List<EncryptedMessage>>
+
+	public suspend fun undeleteMessagesWithNotifications(
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedMessage>>
 
 	suspend fun purgeMessage(
 		messageId: String,
@@ -128,7 +148,13 @@ public interface RawMessageApi {
 
 	suspend fun modifyMessage(messageDto: EncryptedMessage): HttpResponse<EncryptedMessage>
 
+	public suspend fun modifyMessageWithNotifications(message: EntityWithNotifications<EncryptedMessage>): HttpResponse<EncryptedMessage>
+
 	suspend fun modifyMessages(messageDtos: List<EncryptedMessage>): HttpResponse<List<EncryptedMessage>>
+
+	public suspend fun modifyMessagesWithNotifications(
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>>
 
 	suspend fun setMessagesStatusBits(
 		status: Int,
@@ -137,9 +163,22 @@ public interface RawMessageApi {
 
 	suspend fun setMessagesReadStatus(`data`: MessagesReadStatusUpdate): HttpResponse<List<EncryptedMessage>>
 
+	suspend fun setMessagesStatusBitsWithNotifications(
+		status: Int,
+		request: BulkRequestWithNotifications<ListOfIds>,
+	): HttpResponse<List<EncryptedMessage>>
+
+	public suspend fun setMessagesReadStatusWithNotifications(
+		request: BulkRequestWithNotifications<MessagesReadStatusUpdate>,
+	): HttpResponse<List<EncryptedMessage>>
+
 	suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>>
 
+	suspend fun bulkShareWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>>
+
 	suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>>
+
+	suspend fun bulkShareMinimalWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 
 	suspend fun filterMessagesBy(
 		startDocumentId: String? = null,
@@ -179,9 +218,18 @@ public interface RawMessageApi {
 
 	suspend fun createMessageInTopic(messageDto: EncryptedMessage): HttpResponse<EncryptedMessage>
 
+	public suspend fun createMessageInTopicWithNotifications(
+		message: EntityWithNotifications<EncryptedMessage>,
+	): HttpResponse<EncryptedMessage>
+
 	suspend fun createMessageInGroup(
 		groupId: String,
 		messageDto: EncryptedMessage,
+	): HttpResponse<EncryptedMessage>
+
+	suspend fun createMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<EncryptedMessage>,
 	): HttpResponse<EncryptedMessage>
 
 	suspend fun createMessagesInGroup(
@@ -189,9 +237,19 @@ public interface RawMessageApi {
 		messageDtos: List<EncryptedMessage>,
 	): HttpResponse<List<EncryptedMessage>>
 
+	suspend fun createMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>>
+
 	suspend fun modifyMessageInGroup(
 		groupId: String,
 		messageDto: EncryptedMessage,
+	): HttpResponse<EncryptedMessage>
+
+	suspend fun modifyMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<EncryptedMessage>,
 	): HttpResponse<EncryptedMessage>
 
 	suspend fun modifyMessagesInGroup(
@@ -199,9 +257,19 @@ public interface RawMessageApi {
 		messageDtos: List<EncryptedMessage>,
 	): HttpResponse<List<EncryptedMessage>>
 
+	suspend fun modifyMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<EncryptedMessage>>,
+	): HttpResponse<List<EncryptedMessage>>
+
 	suspend fun deleteMessagesInGroup(
 		groupId: String,
 		messageIds: ListOfIdsAndRev,
+	): HttpResponse<List<DocIdentifier>>
+
+	suspend fun deleteMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<IdWithRev>>,
 	): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteMessageInGroup(
@@ -210,11 +278,26 @@ public interface RawMessageApi {
 		rev: String,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deleteMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier>
+
 	suspend fun undeleteMessageInGroup(
 		groupId: String,
 		messageId: String,
 		rev: String,
 	): HttpResponse<EncryptedMessage>
+
+	suspend fun undeleteMessageInGroupWithNotifications(
+		groupId: String,
+		message: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedMessage>
+
+	suspend fun undeleteMessagesInGroupWithNotifications(
+		groupId: String,
+		messages: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedMessage>>
 
 	suspend fun undeleteMessagesInGroup(
 		groupId: String,
@@ -240,6 +323,11 @@ public interface RawMessageApi {
 	suspend fun bulkShare(
 		request: BulkShareOrUpdateMetadataParams,
 		groupId: String,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>>
+
+	suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedMessage>>>
 
 	suspend fun getConflictingEntitiesIdsInGroup(groupId: String): HttpResponse<List<String>>

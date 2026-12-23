@@ -19,6 +19,8 @@ import com.icure.cardinal.sdk.model.embed.EncryptedContent
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.CustomFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.specializations.AesExchangeKeyEncryptionKeypairIdentifier
@@ -129,7 +131,11 @@ public interface RawPatientApi {
 
 	suspend fun createPatient(p: EncryptedPatient): HttpResponse<EncryptedPatient>
 
+	public suspend fun createPatientWithNotifications(patient: EntityWithNotifications<EncryptedPatient>): HttpResponse<EncryptedPatient>
+
 	suspend fun deletePatients(patientIds: ListOfIds): HttpResponse<List<DocIdentifier>>
+
+	public suspend fun deletePatientsWithNotifications(patients: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deletePatientsWithRev(patientIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>>
 
@@ -138,6 +144,8 @@ public interface RawPatientApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deletePatientWithNotifications(patient: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
 	suspend fun undeletePatient(
 		patientId: String,
 		rev: String,
@@ -145,7 +153,13 @@ public interface RawPatientApi {
 
 	suspend fun undeletePatient(patientIds: String): HttpResponse<List<DocIdentifier>>
 
+	suspend fun undeletePatientWithNotifications(patient: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedPatient>
+
 	suspend fun undeletePatients(ids: ListOfIdsAndRev): HttpResponse<List<EncryptedPatient>>
+
+	public suspend fun undeletePatientsWithNotifications(
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedPatient>>
 
 	suspend fun purgePatient(
 		patientId: String,
@@ -182,13 +196,31 @@ public interface RawPatientApi {
 
 	suspend fun createPatientsMinimal(patientDtos: List<EncryptedPatient>): HttpResponse<List<IdWithRev>>
 
+	public suspend fun createPatientsWithNotificationsMinimal(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>>
+
 	suspend fun createPatientsFull(patientDtos: List<EncryptedPatient>): HttpResponse<List<EncryptedPatient>>
+
+	public suspend fun createPatientsWithNotificationsFull(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>>
 
 	suspend fun modifyPatientsMinimal(patientDtos: List<EncryptedPatient>): HttpResponse<List<IdWithRev>>
 
+	public suspend fun modifyPatientsWithNotificationsMinimal(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<IdWithRev>>
+
 	suspend fun modifyPatientsFull(patientDtos: List<EncryptedPatient>): HttpResponse<List<EncryptedPatient>>
 
+	public suspend fun modifyPatientsWithNotificationsFull(
+		patients: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>>
+
 	suspend fun modifyPatient(patientDto: EncryptedPatient): HttpResponse<EncryptedPatient>
+
+	public suspend fun modifyPatientWithNotifications(patient: EntityWithNotifications<EncryptedPatient>): HttpResponse<EncryptedPatient>
 
 	suspend fun modifyPatientReferral(
 		patientId: String,
@@ -213,7 +245,11 @@ public interface RawPatientApi {
 
 	suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>>
 
+	suspend fun bulkShareWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>>
+
 	suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>>
+
+	suspend fun bulkShareMinimalWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 
 	suspend fun mergePatients(
 		intoId: String,
@@ -260,9 +296,19 @@ public interface RawPatientApi {
 		patientDto: EncryptedPatient,
 	): HttpResponse<EncryptedPatient>
 
+	suspend fun createPatientInGroupWithNotifications(
+		groupId: String,
+		patientDto: EntityWithNotifications<EncryptedPatient>,
+	): HttpResponse<EncryptedPatient>
+
 	suspend fun modifyPatientInGroup(
 		groupId: String,
 		patientDto: EncryptedPatient,
+	): HttpResponse<EncryptedPatient>
+
+	suspend fun modifyPatientInGroupWithNotifications(
+		groupId: String,
+		patientDto: EntityWithNotifications<EncryptedPatient>,
 	): HttpResponse<EncryptedPatient>
 
 	suspend fun getPatientInGroup(
@@ -275,6 +321,11 @@ public interface RawPatientApi {
 		groupId: String,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>>
 
+	suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedPatient>>>
+
 	suspend fun getPatientsInGroup(
 		groupId: String,
 		patientIds: ListOfIds,
@@ -285,9 +336,19 @@ public interface RawPatientApi {
 		patientDtos: List<EncryptedPatient>,
 	): HttpResponse<List<EncryptedPatient>>
 
+	suspend fun createPatientsInGroupFullWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>>
+
 	suspend fun createPatientsInGroupMinimal(
 		groupId: String,
 		patientDtos: List<EncryptedPatient>,
+	): HttpResponse<List<IdWithRev>>
+
+	suspend fun createPatientsInGroupMinimalWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
 	): HttpResponse<List<IdWithRev>>
 
 	suspend fun modifyPatientsInGroupFull(
@@ -295,9 +356,19 @@ public interface RawPatientApi {
 		patientDtos: List<EncryptedPatient>,
 	): HttpResponse<List<EncryptedPatient>>
 
+	suspend fun modifyPatientsInGroupFullWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
+	): HttpResponse<List<EncryptedPatient>>
+
 	suspend fun modifyPatientsInGroupMinimal(
 		groupId: String,
 		patientDtos: List<EncryptedPatient>,
+	): HttpResponse<List<IdWithRev>>
+
+	suspend fun modifyPatientsInGroupMinimalWithNotifications(
+		groupId: String,
+		patientDtos: List<EntityWithNotifications<EncryptedPatient>>,
 	): HttpResponse<List<IdWithRev>>
 
 	suspend fun deletePatientsWithRevInGroup(
@@ -311,6 +382,16 @@ public interface RawPatientApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deletePatientInGroupWithNotifications(
+		groupId: String,
+		patient: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier>
+
+	suspend fun deletePatientsInGroupWithNotifications(
+		groupId: String,
+		patients: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
+
 	suspend fun undeletePatientInGroup(
 		groupId: String,
 		patientId: String,
@@ -320,6 +401,16 @@ public interface RawPatientApi {
 	suspend fun undeletePatientsInGroup(
 		groupId: String,
 		ids: ListOfIdsAndRev,
+	): HttpResponse<List<EncryptedPatient>>
+
+	suspend fun undeletePatientInGroupWithNotifications(
+		groupId: String,
+		patient: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedPatient>
+
+	suspend fun undeletePatientsInGroupWithNotifications(
+		groupId: String,
+		patients: List<EntityWithNotifications<IdWithRev>>,
 	): HttpResponse<List<EncryptedPatient>>
 
 	suspend fun purgePatientInGroup(

@@ -8,9 +8,9 @@ it tags the commit, creates the GitHub release and publishes through
 
 | Tag | Publishes |
 |---|---|
-| `2.14.10` (bare, patch ends in 0) | a **full release**: Kotlin (Maven Central + legacy), TypeScript (npm SDK + MCP server + legacy npm), Python (PyPI) |
+| `2.14.10` (bare, patch ends in 0) | a **full release**: Kotlin (Artifact Registry + legacy), TypeScript (npm SDK + MCP server + legacy npm), Python (PyPI) |
 | `ts-2.14.11` | **TypeScript only**: npm SDK, MCP server, legacy npm |
-| `kotlin-2.14.11` | **Kotlin only**: Maven Central, legacy Maven |
+| `kotlin-2.14.11` | **Kotlin only**: `cardinal-sdk` and `cardinal-sdk-legacy-support` on Artifact Registry |
 | `python-2.14.11` | **Python only**: PyPI wheels |
 | `…-PREVIEW.<n>` | a preview of any of the above (npm dist-tag `preview`, PyPI `rc<n>`, GitHub pre-release) |
 
@@ -32,6 +32,12 @@ it tags the commit, creates the GitHub release and publishes through
    `support/2.14.20`, and hands over to the-forge.
 
 ## Unit patch (or unit preview)
+
+> [!IMPORTANT]
+> A support branch cut before Kotlin publishing moved to Artifact Registry (its `cardinal-sdk/build.gradle.kts` still
+> publishes to Maven Central) cannot ship a `kotlin-` patch: the-forge stops it before publishing anything, and the
+> move cannot be cherry-picked there (R10 wants a full release for `build.gradle.kts`). Ship such a Kotlin fix in a
+> full release from `develop`. `ts-` and `python-` patches from those branches are not affected.
 
 1. Branch from the support branch of the decade: for `ts-2.14.11`, that is `support/2.14.10`.
 2. Commit the fix there, or cherry-pick it from `develop`. The fix should also land in `develop` so the next
