@@ -1,6 +1,5 @@
 package com.icure.cardinal.sdk
 
-import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.api.AccessLogApi
 import com.icure.cardinal.sdk.api.AgendaApi
 import com.icure.cardinal.sdk.api.AuthApi
@@ -154,6 +153,7 @@ import com.icure.cardinal.sdk.storage.KeyStorageFacade
 import com.icure.cardinal.sdk.storage.StorageFacade
 import com.icure.cardinal.sdk.storage.impl.DefaultStorageEntryKeysFactory
 import com.icure.cardinal.sdk.storage.impl.JsonAndBase64KeyStorage
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.newPlatformHttpClient
@@ -461,7 +461,7 @@ private fun SdkOptions.asInitialized(baseStorage: StorageFacade): InitializedSdk
 	baseStorage = baseStorage,
 	keyStorage = keyStorage,
 	entityListDecodingStrategy = entityListDecodingStrategy,
-	defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode,
+	defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes,
 )
 
 internal data class InitializedSdkOptions(
@@ -476,7 +476,7 @@ internal data class InitializedSdkOptions(
 	val keyStorage: KeyStorageFacade?,
 	val baseStorage: StorageFacade,
 	val entityListDecodingStrategy: EntityListDecodingStrategy,
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes,
 )
 
 private const val ANONYMITY_HEADER = "Icure-Request-Autofix-Anonymity"
@@ -689,7 +689,7 @@ internal suspend fun initializeApiCrypto(
 			rawApiConfig = rawApiConfig,
 			boundGroup = boundGroup,
 			entityEncodingJson = json,
-			defaultAnonymousDataOwnerNotificationMode = options.defaultAnonymousDataOwnerNotificationMode,
+			defaultAnonymousDataOwnerNotificationModes = options.defaultAnonymousDataOwnerNotificationModes,
 		),
 		userEncryptionKeysInitInfo.newKey?.key,
 		sdkScope

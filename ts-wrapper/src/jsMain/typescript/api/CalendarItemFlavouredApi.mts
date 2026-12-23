@@ -21,7 +21,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  will be shared, and the delegate will have the same permissions as the current user on the calendar item. Refer
 	 *  to the documentation of [CalendarItemShareOptions] for more information.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated calendar item
 	 */
 	shareWith(delegateId: string, calendarItem: E,
@@ -38,7 +38,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated calendar item.
 	 */
 	shareWithMany(calendarItem: E, delegates: { [ key: string ]: CalendarItemShareOptions },
@@ -53,7 +53,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  @param shareLinkWithDelegates data owners other than the current data owner which will also be able to decrypt the id of the newly linked
 	 *  patient. If any of these data owners do not already have access to the calendar item, they will be granted read access (no write).
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated calendar item.
 	 */
 	linkToPatient(calendarItem: CalendarItem, patient: Patient, shareLinkWithDelegates: Array<string>,
@@ -92,7 +92,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Create a new calendar item. The provided calendar item must have the encryption metadata initialized.
 	 *  @param entity a calendar item with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created calendar item with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -104,7 +104,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Create a batch of new calendarItems. All the provided calendarItems must have the encryption metadata initialized.
 	 *  @param entities the calendarItems with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created calendarItems with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata was not initialized in any of the entities.
 	 */
@@ -123,7 +123,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  This method can't be used with kraken-lite instances.
 	 *  @param entity a calendar item with initialized encryption metadata and booking details.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created calendar item with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata or booking details of the input was not initialized.
 	 *  @throws com.icure.cardinal.sdk.exceptions.MissingAvailabilityException if there is no availability for the calendar item.
@@ -137,7 +137,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -149,7 +149,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Restores a batch of calendarItems that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the calendarItems to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored calendarItems. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -161,7 +161,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Restores a calendarItem that was marked as deleted.
 	 *  @param calendarItem the calendarItem to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored calendarItem.
 	 *  @throws RevisionConflictException if the provided calendarItem doesn't match the latest known revision
 	 */
@@ -173,7 +173,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Restores a batch of calendarItems that were marked as deleted.
 	 *  @param calendarItems the calendarItems to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored calendarItems. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -186,7 +186,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Flavoured method.
 	 *  @param entity a calendar item with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the calendar item updated with the provided content and a new revision.
 	 */
 	modifyCalendarItem(entity: E,
@@ -198,7 +198,7 @@ export interface CalendarItemFlavouredApi<E extends CalendarItem> {
 	 *  Flavoured method-
 	 *  @param entities the updated calendarItems.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated calendarItems with their new revisions. If some entities couldn't be updated (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be updated and will not appear in this list.
 	 */

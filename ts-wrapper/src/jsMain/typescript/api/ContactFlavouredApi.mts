@@ -21,7 +21,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  will be shared, and the delegate will have the same permissions as the current user on the contact. Refer
 	 *  to the documentation of [ContactShareOptions] for more information.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contact if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, contact: E,
@@ -38,7 +38,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contact.
 	 */
 	shareWithMany(contact: E, delegates: { [ key: string ]: ContactShareOptions },
@@ -105,7 +105,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Create a new contact. The provided contact must have the encryption metadata initialized.
 	 *  @param entity a contact with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contact with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -118,7 +118,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  this method fails without doing anything.
 	 *  @param entities contacts with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contacts with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any contact in the input was not initialized.
 	 */
@@ -131,7 +131,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -143,7 +143,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the contacts to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -155,7 +155,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Restores a contact that was marked as deleted.
 	 *  @param contact the contact to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contact.
 	 *  @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
@@ -167,7 +167,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param contacts the contacts to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -180,7 +180,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Flavoured method.
 	 *  @param entity a contact with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the contact updated with the provided content and a new revision.
 	 */
 	modifyContact(entity: E,
@@ -192,7 +192,7 @@ export interface ContactFlavouredApi<E extends Contact, S extends Service> {
 	 *  Flavoured method.
 	 *  @param entities contacts with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contacts with a new revision.
 	 */
 	modifyContacts(entities: Array<E>,

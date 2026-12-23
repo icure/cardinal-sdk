@@ -5,7 +5,7 @@ import com.icure.cardinal.sdk.crypto.CryptoStrategies
 import com.icure.cardinal.sdk.model.UserGroup
 import com.icure.cardinal.sdk.storage.KeyStorageFacade
 import com.icure.cardinal.sdk.storage.StorageFacade
-import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.kryptom.crypto.defaultCryptoService
@@ -81,15 +81,13 @@ interface CommonSdkOptions : HttpSdkOptions, SerializationOptions {
 	 */
 	val cryptoService: CryptoService
 	/**
-	 * The [AnonymousDataOwnerNotificationMode] used by the methods that write entities supporting subscriptions when
-	 * their `notificationMode` parameter is null (the default).
+	 * The default [com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode] of each entity type, used by
+	 * the methods that write entities supporting subscriptions when their `notificationMode` parameter is null (the
+	 * default). Refer to [AnonymousDataOwnerNotificationModes].
 	 *
-	 * Defaults to [AnonymousDataOwnerNotificationMode.None]: anonymous data owners (usually patients) don't receive the
-	 * events of their subscriptions for changes made by other data owners. Set it to
-	 * [AnonymousDataOwnerNotificationMode.Required] or [AnonymousDataOwnerNotificationMode.Available] if your
-	 * application uses subscriptions for anonymous data owners.
+	 * Defaults to [com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode.None] for all entity types.
 	 */
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes
 }
 
 interface BoundSdkOptions : CommonSdkOptions {
@@ -239,7 +237,7 @@ data class SdkOptions(
 	override val dataOwnerScope: String? = null,
 	override val ignoreUnknownFields: Boolean? = null,
 	override val entityListDecodingStrategy: EntityListDecodingStrategy = EntityListDecodingStrategy.Strict,
-	override val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 ): BoundSdkOptions {
 	init {
 		validateHttpAndSerializationOptions()
@@ -294,7 +292,7 @@ data class BasicSdkOptions(
 	override val dataOwnerScope: String? = null,
 	override val ignoreUnknownFields: Boolean? = null,
 	override val entityListDecodingStrategy: EntityListDecodingStrategy = EntityListDecodingStrategy.Strict,
-	override val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 	override val designDocSchemaVersion: Int? = null,
 ): BoundSdkOptions {
 	init {
@@ -344,7 +342,7 @@ data class UnboundBasicSdkOptions(
 	override val requestRetryConfiguration: RequestRetryConfiguration = RequestRetryConfiguration(),
 	override val ignoreUnknownFields: Boolean? = null,
 	override val entityListDecodingStrategy: EntityListDecodingStrategy = EntityListDecodingStrategy.Strict,
-	override val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 ): CommonSdkOptions {
 	init {
 		validateHttpAndSerializationOptions()

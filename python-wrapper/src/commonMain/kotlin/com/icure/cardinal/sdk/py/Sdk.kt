@@ -14,7 +14,7 @@ import com.icure.cardinal.sdk.storage.KeyStorageFacade
 import com.icure.cardinal.sdk.storage.StorageFacade
 import com.icure.cardinal.sdk.storage.impl.FileStorageFacade
 import com.icure.cardinal.sdk.storage.impl.JsonAndBase64KeyStorage
-import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.utils.InternalIcureApi
@@ -39,7 +39,7 @@ private data class PySdkParams(
 	val keyStorage: StorageFacadeOptions? = null,
 	val ignoreUnknownFields: Boolean = true,
 	val designDocSchemaVersion: Int? = null,
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 ) {
 	@OptIn(ExperimentalForeignApi::class)
 	suspend fun getStorageAndApiOptions(
@@ -75,7 +75,7 @@ private data class PySdkParams(
 				jsonPatcher = customJsonPatcher?.asStableRef<JsonPatcher>()?.get(),
 				ignoreUnknownFields = ignoreUnknownFields,
 				designDocSchemaVersion = designDocSchemaVersion,
-				defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode,
+				defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes,
 			),
 			loadedStorageFacade,
 			authenticationMethod.toKt()

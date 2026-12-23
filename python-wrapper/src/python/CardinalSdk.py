@@ -5,7 +5,8 @@ from ctypes import c_char_p, cast
 from concurrent.futures import Executor
 from cardinal_sdk.authentication.AuthenticationMethod import AuthenticationMethod, _serialize_authentication_method
 from cardinal_sdk.storage.StorageFacadeOptions import StorageOptions, _serialize_storage_options, CustomStorageFacade, _CustomStorageFacadeBridge
-from cardinal_sdk.options.SdkOptions import SdkOptions, _serialize_encrypted_fields
+from cardinal_sdk.options.SdkOptions import SdkOptions, _serialize_encrypted_fields, \
+    _serialize_anonymous_data_owner_notification_modes
 from cardinal_sdk.options.JsonPatcher import _JsonPatcherBridge
 from cardinal_sdk.api import DataOwnerApi, AccessLogApi, CalendarItemApi, ContactApi, \
     DocumentApi, FormApi, HealthElementApi, InvoiceApi, MaintenanceTaskApi, MessageApi, PatientApi, ReceiptApi, \
@@ -66,7 +67,9 @@ class CardinalSdk:
             'keyStorage': key_storage_info[0],
             'ignoreUnknownFields': options.ignoreUnknownFields,
             'designDocSchemaVersion': options.designDocSchemaVersion,
-            'defaultAnonymousDataOwnerNotificationMode': options.default_anonymous_data_owner_notification_mode.__serialize__()
+            'defaultAnonymousDataOwnerNotificationModes': _serialize_anonymous_data_owner_notification_modes(
+                options.default_anonymous_data_owner_notification_modes
+            )
         }
 
         # need to keep a reference to avoid GC

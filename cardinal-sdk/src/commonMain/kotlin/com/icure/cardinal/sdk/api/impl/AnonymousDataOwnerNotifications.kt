@@ -23,8 +23,8 @@ import kotlinx.coroutines.currentCoroutineContext
  */
 
 /**
- * Get the anonymous data owners to notify of a change to [entities], according to [mode] (or the default mode of the
- * configuration if [mode] is null).
+ * Get the anonymous data owners to notify of a change to [entities], according to [mode] (or the default mode of
+ * [entityType] in the configuration if [mode] is null).
  *
  * The data owners are given as references relative to [entityGroupId], which is how the backend identifies the
  * subscribers to notify.
@@ -49,7 +49,7 @@ internal suspend fun BasicApiConfiguration.anonymousDataOwnersToNotify(
 	mode: AnonymousDataOwnerNotificationMode?,
 	newDelegates: (entityId: String) -> Collection<EntityReferenceInGroup> = { emptyList() },
 ): Map<String, Set<String>> {
-	val resolvedMode = mode ?: defaultAnonymousDataOwnerNotificationMode
+	val resolvedMode = mode ?: defaultAnonymousDataOwnerNotificationModes.forEntityType(entityType)
 	if (resolvedMode == AnonymousDataOwnerNotificationMode.None || entities.isEmpty()) return emptyMap()
 	val boundGroup = getBoundGroup(currentCoroutineContext())
 	val resolvedEntityGroup = boundGroup.resolve(entityGroupId)
@@ -102,8 +102,11 @@ internal suspend fun BasicApiConfiguration.anonymousDataOwnersToNotify(
  * retrieve the entity.
  */
 @InternalIcureApi
-internal fun BasicApiConfiguration.mayNotifyAnonymousDataOwners(mode: AnonymousDataOwnerNotificationMode?): Boolean =
-	(mode ?: defaultAnonymousDataOwnerNotificationMode) != AnonymousDataOwnerNotificationMode.None
+internal fun BasicApiConfiguration.mayNotifyAnonymousDataOwners(
+	entityType: EntityWithEncryptionMetadataTypeName,
+	mode: AnonymousDataOwnerNotificationMode?,
+): Boolean =
+	(mode ?: defaultAnonymousDataOwnerNotificationModes.forEntityType(entityType)) != AnonymousDataOwnerNotificationMode.None
 
 /**
  * Computes the data owners to notify for the requests of share methods.
@@ -156,7 +159,7 @@ internal suspend fun BasicApiConfiguration.anonymousDataOwnersToNotifyByIds(
 	mode: AnonymousDataOwnerNotificationMode?,
 	getEntities: suspend (ids: List<String>) -> List<HasEncryptionMetadata>,
 ): Map<String, Set<String>> =
-	if (entityIds.isEmpty() || !mayNotifyAnonymousDataOwners(mode)) {
+	if (entityIds.isEmpty() || !mayNotifyAnonymousDataOwners(entityType, mode)) {
 		emptyMap()
 	} else {
 		anonymousDataOwnersToNotify(entityGroupId, getEntities(entityIds.distinct()), entityType, mode)

@@ -75,7 +75,7 @@ export interface TopicBasicApi {
 	 *  @param entityId id of the topic.
 	 *  @param rev the latest known rev of the topic to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted topic.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -88,7 +88,7 @@ export interface TopicBasicApi {
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the topics to delete.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted topics. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
@@ -118,7 +118,7 @@ export interface TopicBasicApi {
 	 *  Deletes a topic. If you don't have write access to the topic the method will fail.
 	 *  @param topic the topic to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted topic.
 	 *  @throws RevisionConflictException if the provided topic doesn't match the latest known revision
 	 */
@@ -130,7 +130,7 @@ export interface TopicBasicApi {
 	 *  Deletes many topics. Ignores topic for which you don't have write access or that don't match the latest revision.
 	 *  @param topics the topics to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted topics. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
@@ -170,7 +170,7 @@ export interface TopicBasicApi {
 	 *  Create a new topic. The provided topic must have the encryption metadata initialized.
 	 *  @param entity a topic with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created topic with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -183,7 +183,7 @@ export interface TopicBasicApi {
 	 *  this method fails without doing anything.
 	 *  @param entities topics with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created topics with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any topic in the input was not initialized.
 	 */
@@ -196,7 +196,7 @@ export interface TopicBasicApi {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -208,7 +208,7 @@ export interface TopicBasicApi {
 	 *  Restores a batch of topics that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the topics to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -220,7 +220,7 @@ export interface TopicBasicApi {
 	 *  Restores a topic that was marked as deleted.
 	 *  @param topic the topic to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topic.
 	 *  @throws RevisionConflictException if the provided topic doesn't match the latest known revision
 	 */
@@ -232,7 +232,7 @@ export interface TopicBasicApi {
 	 *  Restores a batch of topics that were marked as deleted.
 	 *  @param topics the topics to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -245,7 +245,7 @@ export interface TopicBasicApi {
 	 *  Flavoured method.
 	 *  @param entity a topic with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the topic updated with the provided content and a new revision.
 	 */
 	modifyTopic(entity: EncryptedTopic,
@@ -257,7 +257,7 @@ export interface TopicBasicApi {
 	 *  Flavoured method.
 	 *  @param entities topics with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topics with a new revision.
 	 */
 	modifyTopics(entities: Array<EncryptedTopic>,
@@ -293,7 +293,7 @@ export interface TopicBasicApi {
 	 *  @param dataOwnerId id of the new participant
 	 *  @param topicRole the role that the participant will have in the topic
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic
 	 */
 	addParticipant(entityId: string, dataOwnerId: string, topicRole: TopicRole,
@@ -307,7 +307,7 @@ export interface TopicBasicApi {
 	 *  @param entityId id of the topic
 	 *  @param dataOwnerId id of the participant to remove
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic
 	 */
 	removeParticipant(entityId: string, dataOwnerId: string,

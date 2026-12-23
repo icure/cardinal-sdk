@@ -211,7 +211,7 @@ export interface MessageApi {
 	 *  @param entityId id of the message.
 	 *  @param rev the latest known rev of the message to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted message.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -224,7 +224,7 @@ export interface MessageApi {
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the messages to delete.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted messages. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
@@ -254,7 +254,7 @@ export interface MessageApi {
 	 *  Deletes a message. If you don't have write access to the message the method will fail.
 	 *  @param message the message to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted message.
 	 *  @throws RevisionConflictException if the provided message doesn't match the latest known revision
 	 */
@@ -266,7 +266,7 @@ export interface MessageApi {
 	 *  Deletes many messages. Ignores message for which you don't have write access or that don't match the latest revision.
 	 *  @param messages the messages to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted messages. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
@@ -312,7 +312,7 @@ export interface MessageApi {
 	 *  @param options specifies how the Message will be shared. Refer to the documentation of [MessageShareOptions] for
 	 *  more information.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated Message if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, message: DecryptedMessage,
@@ -329,7 +329,7 @@ export interface MessageApi {
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated Message.
 	 */
 	shareWithMany(message: DecryptedMessage, delegates: { [ key: string ]: MessageShareOptions },
@@ -370,7 +370,7 @@ export interface MessageApi {
 	 *  [createMessageInTopic] method instead.
 	 *  @param entity a message with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created Message with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -383,7 +383,7 @@ export interface MessageApi {
 	 *  this method fails without doing anything. This method requires the permission to create messages outside of topics.
 	 *  @param entities messages with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created messages with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any message in the input was not initialized.
 	 */
@@ -397,7 +397,7 @@ export interface MessageApi {
 	 *  to be a participant in that topic for this method to succeed.
 	 *  @param entity a message with initialized encryption metadata and with a transportGuid set to the topic
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created Message with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -410,7 +410,7 @@ export interface MessageApi {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -422,7 +422,7 @@ export interface MessageApi {
 	 *  Restores a batch of messages that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the messages to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -434,7 +434,7 @@ export interface MessageApi {
 	 *  Restores a message that was marked as deleted.
 	 *  @param message the message to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored message.
 	 *  @throws RevisionConflictException if the provided message doesn't match the latest known revision
 	 */
@@ -446,7 +446,7 @@ export interface MessageApi {
 	 *  Restores a batch of messages that were marked as deleted.
 	 *  @param messages the messages to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -459,7 +459,7 @@ export interface MessageApi {
 	 *  Flavoured method.
 	 *  @param entity a message with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the Message updated with the provided content and a new revision.
 	 */
 	modifyMessage(entity: DecryptedMessage,
@@ -471,7 +471,7 @@ export interface MessageApi {
 	 *  Flavoured method.
 	 *  @param entities messages with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated messages with a new revision.
 	 */
 	modifyMessages(entities: Array<DecryptedMessage>,
@@ -528,7 +528,7 @@ export interface MessageApi {
 	 *  @param userId the id of the user for which the status should be updated. Null will be considered as the current
 	 *  user id.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated messages.
 	 */
 	setMessagesReadStatus(

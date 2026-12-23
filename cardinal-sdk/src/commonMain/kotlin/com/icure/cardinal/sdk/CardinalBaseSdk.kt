@@ -1,6 +1,5 @@
 package com.icure.cardinal.sdk
 
-import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.api.AgendaApi
 import com.icure.cardinal.sdk.api.AuthApi
 import com.icure.cardinal.sdk.api.CalendarItemTypeApi
@@ -100,6 +99,7 @@ import com.icure.cardinal.sdk.options.configuredJsonOrDefault
 import com.icure.cardinal.sdk.options.getAuthProvider
 import com.icure.cardinal.sdk.options.getGroupAndAuthProvider
 import com.icure.cardinal.sdk.storage.StorageFacade
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.retryWithDelays
 import com.icure.utils.InternalIcureApi
@@ -170,7 +170,7 @@ interface CardinalUnboundBaseSdk : CardinalBaseApis {
 				encryption = manifests,
 				rawApiConfig = rawApiConfig,
 				boundGroupProvider = boundGroupProvider,
-				defaultAnonymousDataOwnerNotificationMode = options.defaultAnonymousDataOwnerNotificationMode,
+				defaultAnonymousDataOwnerNotificationModes = options.defaultAnonymousDataOwnerNotificationModes,
 			)
 			return object : CardinalUnboundBaseSdk, CardinalBaseApis by CardinalBaseApisImpl(authProvider, config) {}
 		}
@@ -285,7 +285,7 @@ interface CardinalBaseSdk : CardinalBaseApis {
 				encryption = manifests,
 				rawApiConfig = rawApiConfig,
 				boundGroup = boundGroup,
-				defaultAnonymousDataOwnerNotificationMode = options.defaultAnonymousDataOwnerNotificationMode,
+				defaultAnonymousDataOwnerNotificationModes = options.defaultAnonymousDataOwnerNotificationModes,
 			)
 			return CardinalBaseSdkImpl(
 				authProvider,
@@ -629,7 +629,7 @@ private fun BasicSdkOptions.asInitialized() =
 		requestTimeout = requestTimeout,
 		requestRetryConfiguration = requestRetryConfiguration,
 		entityListDecodingStrategy = entityListDecodingStrategy,
-		defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode,
+		defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes,
 	)
 
 private data class InitializedBaseSdkOptions(
@@ -637,7 +637,7 @@ private data class InitializedBaseSdkOptions(
 	val requestTimeout: Duration? = null,
 	val requestRetryConfiguration: RequestRetryConfiguration = RequestRetryConfiguration(),
 	val entityListDecodingStrategy: EntityListDecodingStrategy = EntityListDecodingStrategy.Strict,
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 )
 
 private fun makeInitializedSdkOptions(
@@ -656,7 +656,7 @@ private fun makeInitializedSdkOptions(
 	entityListDecodingStrategy = base.entityListDecodingStrategy,
 	keyStorage = full.keyStorage,
 	baseStorage = storage,
-	defaultAnonymousDataOwnerNotificationMode = base.defaultAnonymousDataOwnerNotificationMode,
+	defaultAnonymousDataOwnerNotificationModes = base.defaultAnonymousDataOwnerNotificationModes,
 )
 
 @InternalIcureApi

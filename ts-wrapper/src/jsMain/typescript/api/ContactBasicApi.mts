@@ -141,7 +141,7 @@ export interface ContactBasicApi {
 	 *  @param entityId id of the contact.
 	 *  @param rev the latest known rev of the contact to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted contact.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -154,7 +154,7 @@ export interface ContactBasicApi {
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the contacts to delete.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted contacts. If some entities couldn't be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
@@ -184,7 +184,7 @@ export interface ContactBasicApi {
 	 *  Deletes a contact. If you don't have write access to the contact the method will fail.
 	 *  @param contact the contact to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted contact.
 	 *  @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
@@ -196,7 +196,7 @@ export interface ContactBasicApi {
 	 *  Deletes many contacts. Ignores contact for which you don't have write access or that don't match the latest revision.
 	 *  @param contacts the contacts to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted contacts. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
@@ -261,7 +261,7 @@ export interface ContactBasicApi {
 	 *  Create a new contact. The provided contact must have the encryption metadata initialized.
 	 *  @param entity a contact with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contact with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -274,7 +274,7 @@ export interface ContactBasicApi {
 	 *  this method fails without doing anything.
 	 *  @param entities contacts with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created contacts with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any contact in the input was not initialized.
 	 */
@@ -287,7 +287,7 @@ export interface ContactBasicApi {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -299,7 +299,7 @@ export interface ContactBasicApi {
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the contacts to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -311,7 +311,7 @@ export interface ContactBasicApi {
 	 *  Restores a contact that was marked as deleted.
 	 *  @param contact the contact to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contact.
 	 *  @throws RevisionConflictException if the provided contact doesn't match the latest known revision
 	 */
@@ -323,7 +323,7 @@ export interface ContactBasicApi {
 	 *  Restores a batch of contacts that were marked as deleted.
 	 *  @param contacts the contacts to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored contacts. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -336,7 +336,7 @@ export interface ContactBasicApi {
 	 *  Flavoured method.
 	 *  @param entity a contact with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contact of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the contact updated with the provided content and a new revision.
 	 */
 	modifyContact(entity: EncryptedContact,
@@ -348,7 +348,7 @@ export interface ContactBasicApi {
 	 *  Flavoured method.
 	 *  @param entities contacts with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the contacts of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated contacts with a new revision.
 	 */
 	modifyContacts(entities: Array<EncryptedContact>,

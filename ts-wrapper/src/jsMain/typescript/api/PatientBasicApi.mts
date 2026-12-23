@@ -74,7 +74,7 @@ export interface PatientBasicApi {
 	 *  @param entityId id of the patient.
 	 *  @param rev the latest known rev of the patient to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patient.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -87,7 +87,7 @@ export interface PatientBasicApi {
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the patients to delete.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patients. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
@@ -117,7 +117,7 @@ export interface PatientBasicApi {
 	 *  Deletes a patient. If you don't have write access to the patient the method will fail.
 	 *  @param patient the patient to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patient.
 	 *  @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
@@ -129,7 +129,7 @@ export interface PatientBasicApi {
 	 *  Deletes many patients. Ignores patient for which you don't have write access or that don't match the latest revision.
 	 *  @param patients the patients to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patients. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
@@ -167,7 +167,7 @@ export interface PatientBasicApi {
 	 *  Create a new patient. The provided patient must have the encryption metadata initialized.
 	 *  @param patient a patient with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created patient with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input wasn't initialized.
 	 */
@@ -180,7 +180,7 @@ export interface PatientBasicApi {
 	 *  If a patient couldn't be created (for example because there is already a patient with the same id) it will be
 	 *  excluded from the result.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
 	createPatients(patients: Array<EncryptedPatient>,
 			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;
@@ -190,7 +190,7 @@ export interface PatientBasicApi {
 	 *  Restores a patient that was marked as deleted.
 	 *  @param patient the patient to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patient.
 	 *  @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
@@ -202,7 +202,7 @@ export interface PatientBasicApi {
 	 *  Restores a batch of patients that were marked as deleted.
 	 *  @param patients the patients to restore.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patients. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -215,7 +215,7 @@ export interface PatientBasicApi {
 	 *  Flavoured method.
 	 *  @param entity a patient with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the patient updated with the provided content and a new revision.
 	 */
 	modifyPatient(entity: EncryptedPatient,
@@ -227,7 +227,7 @@ export interface PatientBasicApi {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -241,7 +241,7 @@ export interface PatientBasicApi {
 	 *  provided revision.
 	 *  @param ids the ids and revisions of the patients to restore
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entities.
 	 */
 	undeletePatientsByIds(ids: Array<StoredDocumentIdentifier>,
@@ -291,7 +291,7 @@ export interface PatientBasicApi {
 	 *  If a patient couldn't be updated (for example because of a revision mismatch) it will be excluded from the
 	 *  result.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
 	modifyPatients(patients: Array<EncryptedPatient>,
 			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;

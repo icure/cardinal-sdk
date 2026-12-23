@@ -103,6 +103,26 @@ class EncryptedFieldsConfiguration:
 
 
 @dataclass
+class AnonymousDataOwnerNotificationModes:
+    """
+    The default AnonymousDataOwnerNotificationMode of each entity type that supports subscriptions, used by the methods
+    that write entities of that type when their notification_mode parameter is None.
+
+    All the modes default to AnonymousDataOwnerNotificationMode.Nothing: anonymous data owners (usually patients) don't
+    receive the events of their subscriptions for changes made by other data owners. Set the mode of an entity type to
+    AnonymousDataOwnerNotificationMode.Required or AnonymousDataOwnerNotificationMode.Available if your application uses
+    subscriptions to that entity type for anonymous data owners.
+    """
+    calendar_item: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    contact: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    health_element: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    maintenance_task: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    message: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    patient: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    topic: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+
+
+@dataclass
 class SdkOptions:
     encrypted_fields: EncryptedFieldsConfiguration = field(default_factory=EncryptedFieldsConfiguration)
     use_hierarchical_data_owners: bool = False
@@ -112,9 +132,23 @@ class SdkOptions:
     json_patcher: Optional[JsonPatcher] = None
     ignoreUnknownFields: bool = False
     designDocSchemaVersion: Optional[int] = None
-    # Mode used by methods that write entities supporting subscriptions when their notification_mode is None.
-    # Refer to AnonymousDataOwnerNotificationMode.
-    default_anonymous_data_owner_notification_mode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.Nothing
+    # Default mode of each entity type, used by methods that write entities supporting subscriptions when their
+    # notification_mode is None. Refer to AnonymousDataOwnerNotificationModes.
+    default_anonymous_data_owner_notification_modes: AnonymousDataOwnerNotificationModes = field(
+        default_factory=AnonymousDataOwnerNotificationModes
+    )
+
+
+def _serialize_anonymous_data_owner_notification_modes(modes: AnonymousDataOwnerNotificationModes):
+    return {
+        'calendarItem': modes.calendar_item.__serialize__(),
+        'contact': modes.contact.__serialize__(),
+        'healthElement': modes.health_element.__serialize__(),
+        'maintenanceTask': modes.maintenance_task.__serialize__(),
+        'message': modes.message.__serialize__(),
+        'patient': modes.patient.__serialize__(),
+        'topic': modes.topic.__serialize__(),
+    }
 
 
 def _serialize_encrypted_fields(fields: EncryptedFieldsConfiguration):

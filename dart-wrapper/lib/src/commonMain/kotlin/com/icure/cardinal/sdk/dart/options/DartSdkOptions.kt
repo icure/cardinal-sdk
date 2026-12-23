@@ -9,7 +9,7 @@ import com.icure.cardinal.sdk.options.BasicSdkOptions
 import com.icure.cardinal.sdk.options.EncryptedFieldsConfiguration
 import com.icure.cardinal.sdk.options.GroupSelector
 import com.icure.cardinal.sdk.options.SdkOptions
-import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.utils.InternalIcureApi
 import kotlinx.serialization.Serializable
@@ -24,7 +24,7 @@ data class DartSdkOptions(
 	val lenientJson: Boolean,
 	val cryptoStrategies: DartCryptoStrategiesOptions?,
 	val groupSelector: String?,
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 ) {
 	fun toMultiplatform(): SdkOptions = SdkOptions(
 		encryptedFields = encryptedFields,
@@ -33,7 +33,7 @@ data class DartSdkOptions(
 		lenientJson = lenientJson,
 		cryptoStrategies = cryptoStrategies?.bridge(),
 		groupSelector = groupSelector?.let(::makeGroupSelectorDartCallback)
-	).copy(defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode)
+	).copy(defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes)
 
 	// Release resources used only during initialization (for example releases group selector but not crypto strategies)
 	suspend fun releaseInitializationResources(exception: Throwable?) {
@@ -51,13 +51,13 @@ data class DartBasicSdkOptions(
 	val encryptedFields: EncryptedFieldsConfiguration,
 	val lenientJson: Boolean,
 	val groupSelector: String?,
-	val defaultAnonymousDataOwnerNotificationMode: AnonymousDataOwnerNotificationMode = AnonymousDataOwnerNotificationMode.None,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(),
 ) {
 	fun toMultiplatform(): BasicSdkOptions = BasicSdkOptions(
 		encryptedFields = encryptedFields,
 		lenientJson = lenientJson,
 		groupSelector = groupSelector?.let(::makeGroupSelectorDartCallback)
-	).copy(defaultAnonymousDataOwnerNotificationMode = defaultAnonymousDataOwnerNotificationMode)
+	).copy(defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes)
 
 	// Release resources used only during initialization (for example releases group selector but not crypto strategies)
 	suspend fun releaseInitializationResources(exception: Throwable?) {

@@ -16,8 +16,8 @@
  *  Identifying the data owners may need some extra requests to the backend (to get the de-anonymization metadata, and
  *  for delete and undelete methods to get the entity being deleted or undeleted), which are not done when using [None].
  *
- *  Methods that take a mode as a nullable parameter use the default mode configured in the sdk options when the
- *  parameter is null.
+ *  Methods that take a mode as a nullable parameter use the default mode configured in the sdk options for the type of
+ *  the entity when the parameter is null (see [AnonymousDataOwnerNotificationModes]).
  */
 export enum AnonymousDataOwnerNotificationMode {
 	None = "None",

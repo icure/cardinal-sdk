@@ -35,7 +35,7 @@ interface HealthElementBasicFlavourlessApi  {
 	 * @param entityId id of the healthElement.
 	 * @param rev the latest known rev of the healthElement to delete
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElement.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -51,7 +51,7 @@ interface HealthElementBasicFlavourlessApi  {
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the healthElements to delete.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElements. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
@@ -81,7 +81,7 @@ interface HealthElementBasicFlavourlessApi  {
 	 * Deletes a healthElement. If you don't have write access to the healthElement the method will fail.
 	 * @param healthElement the healthElement to delete
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElement.
 	 * @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
@@ -100,7 +100,7 @@ interface HealthElementBasicFlavourlessApi  {
 	 * Deletes many healthElements. Ignores healthElement for which you don't have write access or that don't match the latest revision.
 	 * @param healthElements the healthElements to delete
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted healthElements. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
@@ -219,7 +219,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Create a new health element. The provided health element must have the encryption metadata initialized.
 	 * @param entity a health element with initialized encryption metadata
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created health element with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -234,7 +234,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * this method fails without doing anything.
 	 * @param entities health elements with initialized encryption metadata
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created health elements with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of any health element in the input was not initialized.
 	 */
@@ -249,7 +249,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -264,7 +264,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Restores a batch of healthElementIds that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the healthElementIds to restore.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElementIds. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -278,7 +278,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Restores a healthElement that was marked as deleted.
 	 * @param healthElement the healthElement to undelete
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElement.
 	 * @throws RevisionConflictException if the provided healthElement doesn't match the latest known revision
 	 */
@@ -297,7 +297,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Restores a batch of healthElements that were marked as deleted.
 	 * @param healthElements the healthElements to restore.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored healthElements. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
@@ -313,7 +313,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Flavoured method.
 	 * @param entity a health element with update content
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the health element updated with the provided content and a new revision.
 	 */
 	suspend fun modifyHealthElement(
@@ -327,7 +327,7 @@ interface HealthElementBasicFlavouredApi<E : HealthElement> {
 	 * Flavoured method.
 	 * @param entities health elements with update content
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health elements of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health elements with a new revision.
 	 */
 	suspend fun modifyHealthElements(
@@ -455,7 +455,7 @@ interface HealthElementFlavouredApi<E : HealthElement> : HealthElementBasicFlavo
 	 * will be shared, and the delegate will have the same permissions as the current user on the health element. Refer
 	 * to the documentation of [HealthElementShareOptions] for more information.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health element if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
@@ -477,7 +477,7 @@ interface HealthElementFlavouredApi<E : HealthElement> : HealthElementBasicFlavo
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
 	 * @param notificationMode whether to notify the anonymous data owners with access to the health element of the change.
-	 * If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated health element.
 	 */
 	suspend fun shareWithMany(

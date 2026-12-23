@@ -75,7 +75,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  @param entityId id of the maintenanceTask.
 	 *  @param rev the latest known rev of the maintenanceTask to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTask.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -88,7 +88,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the maintenanceTasks to delete.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTasks. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
@@ -109,7 +109,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  Deletes a maintenanceTask. If you don't have write access to the maintenanceTask the method will fail.
 	 *  @param maintenanceTask the maintenanceTask to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTask.
 	 *  @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
@@ -121,7 +121,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  Deletes many maintenanceTasks. Ignores maintenanceTask for which you don't have write access or that don't match the latest revision.
 	 *  @param maintenanceTasks the maintenanceTasks to delete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTasks. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
@@ -141,7 +141,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  Create a new maintenance task. The provided maintenance task must have the encryption metadata initialized.
 	 *  @param entity a maintenance task with initialized encryption metadata
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created maintenance task with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
@@ -153,7 +153,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  Restores a maintenanceTask that was marked as deleted.
 	 *  @param maintenanceTask the maintenanceTask to undelete
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored maintenanceTask.
 	 *  @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
@@ -166,7 +166,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
@@ -179,7 +179,7 @@ export interface MaintenanceTaskBasicApi {
 	 *  Flavoured method.
 	 *  @param entity a maintenance task with update content
 	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
-	 *  If null uses the default mode from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the maintenance task updated with the provided content and a new revision.
 	 */
 	modifyMaintenanceTask(entity: EncryptedMaintenanceTask,

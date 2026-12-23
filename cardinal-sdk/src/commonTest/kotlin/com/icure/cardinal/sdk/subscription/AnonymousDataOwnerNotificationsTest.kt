@@ -43,7 +43,7 @@ class AnonymousDataOwnerNotificationsTest : StringSpec({
 	val to = 20261231235959
 
 	suspend fun DataOwnerDetails.apiWithMode(job: Job, mode: AnonymousDataOwnerNotificationMode): CardinalSdk =
-		api(job, options = SdkOptions(defaultAnonymousDataOwnerNotificationMode = mode))
+		api(job, options = SdkOptions(defaultAnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(calendarItem = mode)))
 
 	suspend fun CardinalSdk.subscribeToCalendarItems(events: Set<SubscriptionEventType>): EntitySubscription<EncryptedCalendarItem> =
 		calendarItem.subscribeToEvents(events, CalendarItemFilters.byPeriodForSelf(from, to)).also { subscription ->
@@ -138,7 +138,15 @@ class AnonymousDataOwnerNotificationsTest : StringSpec({
 	}
 
 	"With the default notification mode anonymous data owners should not be notified".config(enabled = enabled) {
-		val hcpApi = createHcpUser().api(specJob)
+		// The default mode is configured by entity type: the mode of other entity types doesn't apply to calendar items
+		val hcpApi = createHcpUser().api(
+			specJob,
+			options = SdkOptions(
+				defaultAnonymousDataOwnerNotificationModes = AnonymousDataOwnerNotificationModes(
+					healthElement = AnonymousDataOwnerNotificationMode.Available,
+				),
+			),
+		)
 		val patient = createPatientUser()
 		val subscription = patient.api(specJob).subscribeToCalendarItems(setOf(SubscriptionEventType.Create))
 		hcpApi.createCalendarItemSharedWith(mapOf(patient.dataOwnerId to AccessLevel.Read))

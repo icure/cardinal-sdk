@@ -79,7 +79,18 @@ external interface SdkOptionsJs {
 	val dataOwnerScope: String?
 	val entityListDecodingStrategy: EntityListDecodingStrategyJs?
 	val designDocSchemaVersion: Int?
-	val defaultAnonymousDataOwnerNotificationMode: String?
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModesJs?
+}
+
+@JsName("AnonymousDataOwnerNotificationModes")
+external interface AnonymousDataOwnerNotificationModesJs {
+	val calendarItem: String?
+	val contact: String?
+	val healthElement: String?
+	val maintenanceTask: String?
+	val message: String?
+	val patient: String?
+	val topic: String?
 }
 
 @JsName("BasicToFullSdkOptions")
@@ -101,7 +112,7 @@ external interface BasicSdkOptionsJs {
 	val dataOwnerScope: String?
 	val entityListDecodingStrategy: EntityListDecodingStrategyJs?
 	val designDocSchemaVersion: Int?
-	val defaultAnonymousDataOwnerNotificationMode: String?
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModesJs?
 }
 
 @JsName("AnonymousSdkOptions")
