@@ -45,6 +45,7 @@ import com.icure.cardinal.sdk.model.CalendarItemOccupancy
 import com.icure.cardinal.sdk.model.EncryptedCalendarItem
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.StoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import kotlin.Array
@@ -66,8 +67,7 @@ internal class CalendarItemBasicApiImplJs(
 	private val calendarItemBasicApi: CalendarItemBasicApi,
 ) : CalendarItemBasicApiJs {
 	override val inGroup: CalendarItemBasicInGroupApiJs = object : CalendarItemBasicInGroupApiJs {
-		override fun matchCalendarItemsBy(groupId: String, filter: BaseFilterOptionsJs<CalendarItemJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchCalendarItemsBy(groupId: String, filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: BaseFilterOptions<CalendarItem> = baseFilterOptions_fromJs(filter)
 			val result = calendarItemBasicApi.inGroup.matchCalendarItemsBy(
@@ -82,12 +82,9 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun matchCalendarItemsBySorted(groupId: String,
-				filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>> =
-				GlobalScope.promise {
+		override fun matchCalendarItemsBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
-			val filterConverted: BaseSortableFilterOptions<CalendarItem> =
-					baseSortableFilterOptions_fromJs(filter)
+			val filterConverted: BaseSortableFilterOptions<CalendarItem> = baseSortableFilterOptions_fromJs(filter)
 			val result = calendarItemBasicApi.inGroup.matchCalendarItemsBySorted(
 				groupIdConverted,
 				filterConverted,
@@ -100,8 +97,7 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun filterCalendarItemsBy(groupId: String, filter: BaseFilterOptionsJs<CalendarItemJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
+		override fun filterCalendarItemsBy(groupId: String, filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: BaseFilterOptions<CalendarItem> = baseFilterOptions_fromJs(filter)
 			val result = calendarItemBasicApi.inGroup.filterCalendarItemsBy(
@@ -121,12 +117,9 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun filterCalendarItemsBySorted(groupId: String,
-				filter: BaseSortableFilterOptionsJs<CalendarItemJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
+		override fun filterCalendarItemsBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
-			val filterConverted: BaseSortableFilterOptions<CalendarItem> =
-					baseSortableFilterOptions_fromJs(filter)
+			val filterConverted: BaseSortableFilterOptions<CalendarItem> = baseSortableFilterOptions_fromJs(filter)
 			val result = calendarItemBasicApi.inGroup.filterCalendarItemsBySorted(
 				groupIdConverted,
 				filterConverted,
@@ -222,58 +215,80 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun deleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.deleteCalendarItemById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.deleteCalendarItemById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override
-				fun deleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.deleteCalendarItemsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.deleteCalendarItemsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<Unit> = GlobalScope.promise {
+		override fun purgeCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
 				{ x1: StoredDocumentIdentifierJs ->
@@ -286,8 +301,7 @@ internal class CalendarItemBasicApiImplJs(
 
 		}
 
-		override fun purgeCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -316,57 +330,80 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun deleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
-				calendarItem,
-				{ x1: CalendarItemJs ->
-					calendarItem_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.deleteCalendarItem(
-				calendarItemConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
+					calendarItem,
+					{ x1: CalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.deleteCalendarItem(
+					calendarItemConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val calendarItemsConverted: List<GroupScoped<CalendarItem>> = arrayToList(
-				calendarItems,
-				"calendarItems",
-				{ x1: GroupScopedJs<CalendarItemJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: CalendarItemJs ->
-							calendarItem_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.deleteCalendarItems(
-				calendarItemsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val calendarItemsConverted: List<GroupScoped<CalendarItem>> = arrayToList(
+					calendarItems,
+					"calendarItems",
+					{ x1: GroupScopedJs<CalendarItemJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: CalendarItemJs ->
+								calendarItem_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.deleteCalendarItems(
+					calendarItemsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<Unit> =
-				GlobalScope.promise {
+		override fun purgeCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<Unit> = GlobalScope.promise {
 			val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
 				calendarItem,
 				{ x1: CalendarItemJs ->
@@ -379,8 +416,7 @@ internal class CalendarItemBasicApiImplJs(
 
 		}
 
-		override fun purgeCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeCalendarItems(calendarItems: Array<GroupScopedJs<CalendarItemJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val calendarItemsConverted: List<GroupScoped<CalendarItem>> = arrayToList(
 				calendarItems,
 				"calendarItems",
@@ -409,8 +445,7 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun getDataOwnersWithAccessTo(calendarItem: GroupScopedJs<CalendarItemJs>):
-				Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessTo(calendarItem: GroupScopedJs<CalendarItemJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
 				calendarItem,
 				{ x1: CalendarItemJs ->
@@ -423,205 +458,299 @@ internal class CalendarItemBasicApiImplJs(
 			entityAccessInformation_toJs(result)
 		}
 
-		override fun createCalendarItem(entity: GroupScopedJs<EncryptedCalendarItemJs>):
-				Promise<GroupScopedJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<EncryptedCalendarItem> = groupScoped_fromJs(
-				entity,
-				{ x1: EncryptedCalendarItemJs ->
-					calendarItem_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.createCalendarItem(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedCalendarItem ->
-					calendarItem_toJs(x1)
-				},
-			)
+		override fun createCalendarItem(entity: GroupScopedJs<EncryptedCalendarItemJs>, options: dynamic): Promise<GroupScopedJs<EncryptedCalendarItemJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<EncryptedCalendarItem> = groupScoped_fromJs(
+					entity,
+					{ x1: EncryptedCalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.createCalendarItem(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedCalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createCalendarItems(entities: Array<GroupScopedJs<EncryptedCalendarItemJs>>):
-				Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedCalendarItemJs ->
-							calendarItem_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.createCalendarItems(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedCalendarItem> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedCalendarItem ->
-							calendarItem_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun createCalendarItems(entities: Array<GroupScopedJs<EncryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedCalendarItemJs ->
+								calendarItem_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.createCalendarItems(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedCalendarItem> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedCalendarItem ->
+								calendarItem_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.undeleteCalendarItemById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedCalendarItem ->
-					calendarItem_toJs(x1)
-				},
-			)
+		override fun undeleteCalendarItemById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<EncryptedCalendarItemJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.undeleteCalendarItemById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedCalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override
-				fun undeleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.undeleteCalendarItemsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedCalendarItem> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedCalendarItem ->
-							calendarItem_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteCalendarItemsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.undeleteCalendarItemsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedCalendarItem> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedCalendarItem ->
+								calendarItem_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>):
-				Promise<GroupScopedJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
-			val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
-				calendarItem,
-				{ x1: CalendarItemJs ->
-					calendarItem_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.undeleteCalendarItem(
-				calendarItemConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedCalendarItem ->
-					calendarItem_toJs(x1)
-				},
-			)
+		override fun undeleteCalendarItem(calendarItem: GroupScopedJs<CalendarItemJs>, options: dynamic): Promise<GroupScopedJs<EncryptedCalendarItemJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val calendarItemConverted: GroupScoped<CalendarItem> = groupScoped_fromJs(
+					calendarItem,
+					{ x1: CalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.undeleteCalendarItem(
+					calendarItemConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedCalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteCalendarItems(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>):
-				Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
-			val calendarItemsConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
-				calendarItems,
-				"calendarItems",
-				{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedCalendarItemJs ->
-							calendarItem_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.undeleteCalendarItems(
-				calendarItemsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedCalendarItem> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedCalendarItem ->
-							calendarItem_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteCalendarItems(calendarItems: Array<GroupScopedJs<EncryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val calendarItemsConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
+					calendarItems,
+					"calendarItems",
+					{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedCalendarItemJs ->
+								calendarItem_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.undeleteCalendarItems(
+					calendarItemsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedCalendarItem> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedCalendarItem ->
+								calendarItem_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun modifyCalendarItem(entity: GroupScopedJs<EncryptedCalendarItemJs>):
-				Promise<GroupScopedJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<EncryptedCalendarItem> = groupScoped_fromJs(
-				entity,
-				{ x1: EncryptedCalendarItemJs ->
-					calendarItem_fromJs(x1)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.modifyCalendarItem(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedCalendarItem ->
-					calendarItem_toJs(x1)
-				},
-			)
+		override fun modifyCalendarItem(entity: GroupScopedJs<EncryptedCalendarItemJs>, options: dynamic): Promise<GroupScopedJs<EncryptedCalendarItemJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<EncryptedCalendarItem> = groupScoped_fromJs(
+					entity,
+					{ x1: EncryptedCalendarItemJs ->
+						calendarItem_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.modifyCalendarItem(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedCalendarItem ->
+						calendarItem_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyCalendarItems(entities: Array<GroupScopedJs<EncryptedCalendarItemJs>>):
-				Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedCalendarItemJs ->
-							calendarItem_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = calendarItemBasicApi.inGroup.modifyCalendarItems(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedCalendarItem> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedCalendarItem ->
-							calendarItem_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun modifyCalendarItems(entities: Array<GroupScopedJs<EncryptedCalendarItemJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<EncryptedCalendarItem>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<EncryptedCalendarItemJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedCalendarItemJs ->
+								calendarItem_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = calendarItemBasicApi.inGroup.modifyCalendarItems(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedCalendarItem> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedCalendarItem ->
+								calendarItem_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun getCalendarItem(groupId: String, entityId: String):
-				Promise<GroupScopedJs<EncryptedCalendarItemJs>?> = GlobalScope.promise {
+		override fun getCalendarItem(groupId: String, entityId: String): Promise<GroupScopedJs<EncryptedCalendarItemJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdConverted: String = entityId
 			val result = calendarItemBasicApi.inGroup.getCalendarItem(
@@ -640,8 +769,7 @@ internal class CalendarItemBasicApiImplJs(
 			)
 		}
 
-		override fun getCalendarItems(groupId: String, entityIds: Array<String>):
-				Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
+		override fun getCalendarItems(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedCalendarItemJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
@@ -668,8 +796,7 @@ internal class CalendarItemBasicApiImplJs(
 		}
 	}
 
-	override fun matchCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>):
-			Promise<Array<String>> = GlobalScope.promise {
+	override fun matchCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<CalendarItem> = baseFilterOptions_fromJs(filter)
 		val result = calendarItemBasicApi.matchCalendarItemsBy(
 			filterConverted,
@@ -682,10 +809,8 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun matchCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>):
-			Promise<Array<String>> = GlobalScope.promise {
-		val filterConverted: BaseSortableFilterOptions<CalendarItem> =
-				baseSortableFilterOptions_fromJs(filter)
+	override fun matchCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<Array<String>> = GlobalScope.promise {
+		val filterConverted: BaseSortableFilterOptions<CalendarItem> = baseSortableFilterOptions_fromJs(filter)
 		val result = calendarItemBasicApi.matchCalendarItemsBySorted(
 			filterConverted,
 		)
@@ -697,8 +822,7 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun filterCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>):
-			Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
+	override fun filterCalendarItemsBy(filter: BaseFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<CalendarItem> = baseFilterOptions_fromJs(filter)
 		val result = calendarItemBasicApi.filterCalendarItemsBy(
 			filterConverted,
@@ -711,10 +835,8 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun filterCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>):
-			Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
-		val filterConverted: BaseSortableFilterOptions<CalendarItem> =
-				baseSortableFilterOptions_fromJs(filter)
+	override fun filterCalendarItemsBySorted(filter: BaseSortableFilterOptionsJs<CalendarItemJs>): Promise<PaginatedListIteratorJs<EncryptedCalendarItemJs>> = GlobalScope.promise {
+		val filterConverted: BaseSortableFilterOptions<CalendarItem> = baseSortableFilterOptions_fromJs(filter)
 		val result = calendarItemBasicApi.filterCalendarItemsBySorted(
 			filterConverted,
 		)
@@ -795,35 +917,63 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun deleteCalendarItemById(entityId: String, rev: String):
-			Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {
-		val entityIdConverted: String = entityId
-		val revConverted: String = rev
-		val result = calendarItemBasicApi.deleteCalendarItemById(
-			entityIdConverted,
-			revConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteCalendarItemById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdConverted: String = entityId
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.deleteCalendarItemById(
+				entityIdConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.deleteCalendarItemsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.deleteCalendarItemsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeCalendarItemById(id: String, rev: String): Promise<Unit> = GlobalScope.promise {
@@ -836,8 +986,7 @@ internal class CalendarItemBasicApiImplJs(
 
 	}
 
-	override fun purgeCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -856,33 +1005,57 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun deleteCalendarItem(calendarItem: CalendarItemJs): Promise<StoredDocumentIdentifierJs>
-			= GlobalScope.promise {
-		val calendarItemConverted: CalendarItem = calendarItem_fromJs(calendarItem)
-		val result = calendarItemBasicApi.deleteCalendarItem(
-			calendarItemConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val calendarItemConverted: CalendarItem = calendarItem_fromJs(calendarItem)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.deleteCalendarItem(
+				calendarItemConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val calendarItemsConverted: List<CalendarItem> = arrayToList(
-			calendarItems,
-			"calendarItems",
-			{ x1: CalendarItemJs ->
-				calendarItem_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.deleteCalendarItems(
-			calendarItemsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val calendarItemsConverted: List<CalendarItem> = arrayToList(
+				calendarItems,
+				"calendarItems",
+				{ x1: CalendarItemJs ->
+					calendarItem_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.deleteCalendarItems(
+				calendarItemsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeCalendarItem(calendarItem: CalendarItemJs): Promise<Unit> = GlobalScope.promise {
@@ -893,8 +1066,7 @@ internal class CalendarItemBasicApiImplJs(
 
 	}
 
-	override fun purgeCalendarItems(calendarItems: Array<CalendarItemJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeCalendarItems(calendarItems: Array<CalendarItemJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val calendarItemsConverted: List<CalendarItem> = arrayToList(
 			calendarItems,
 			"calendarItems",
@@ -913,8 +1085,7 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun getDataOwnersWithAccessTo(calendarItem: CalendarItemJs):
-			Promise<EntityAccessInformationJs> = GlobalScope.promise {
+	override fun getDataOwnersWithAccessTo(calendarItem: CalendarItemJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 		val calendarItemConverted: CalendarItem = calendarItem_fromJs(calendarItem)
 		val result = calendarItemBasicApi.getDataOwnersWithAccessTo(
 			calendarItemConverted,
@@ -922,135 +1093,246 @@ internal class CalendarItemBasicApiImplJs(
 		entityAccessInformation_toJs(result)
 	}
 
-	override fun createCalendarItem(entity: EncryptedCalendarItemJs): Promise<EncryptedCalendarItemJs>
-			= GlobalScope.promise {
-		val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
-		val result = calendarItemBasicApi.createCalendarItem(
-			entityConverted,
-		)
-		calendarItem_toJs(result)
+	override fun createCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.createCalendarItem(
+				entityConverted,
+				notificationModeConverted,
+			)
+			calendarItem_toJs(result)
+		}
 	}
 
-	override fun createCalendarItems(entities: Array<EncryptedCalendarItemJs>):
-			Promise<Array<EncryptedCalendarItemJs>> = GlobalScope.promise {
-		val entitiesConverted: List<EncryptedCalendarItem> = arrayToList(
-			entities,
-			"entities",
-			{ x1: EncryptedCalendarItemJs ->
-				calendarItem_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.createCalendarItems(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedCalendarItem ->
-				calendarItem_toJs(x1)
-			},
-		)
+	override fun createCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<EncryptedCalendarItem> = arrayToList(
+				entities,
+				"entities",
+				{ x1: EncryptedCalendarItemJs ->
+					calendarItem_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.createCalendarItems(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedCalendarItem ->
+					calendarItem_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun bookCalendarItemCheckingAvailability(entity: EncryptedCalendarItemJs):
-			Promise<EncryptedCalendarItemJs> = GlobalScope.promise {
-		val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
-		val result = calendarItemBasicApi.bookCalendarItemCheckingAvailability(
-			entityConverted,
-		)
-		calendarItem_toJs(result)
+	override fun bookCalendarItemCheckingAvailability(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.bookCalendarItemCheckingAvailability(
+				entityConverted,
+				notificationModeConverted,
+			)
+			calendarItem_toJs(result)
+		}
 	}
 
-	override fun undeleteCalendarItemById(id: String, rev: String): Promise<EncryptedCalendarItemJs> =
-			GlobalScope.promise {
-		val idConverted: String = id
-		val revConverted: String = rev
-		val result = calendarItemBasicApi.undeleteCalendarItemById(
-			idConverted,
-			revConverted,
-		)
-		calendarItem_toJs(result)
+	override fun undeleteCalendarItemById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedCalendarItemJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val idConverted: String = id
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.undeleteCalendarItemById(
+				idConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			calendarItem_toJs(result)
+		}
 	}
 
-	override fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<EncryptedCalendarItemJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.undeleteCalendarItemsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedCalendarItem ->
-				calendarItem_toJs(x1)
-			},
-		)
+	override fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.undeleteCalendarItemsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedCalendarItem ->
+					calendarItem_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteCalendarItem(calendarItem: CalendarItemJs): Promise<EncryptedCalendarItemJs> =
-			GlobalScope.promise {
-		val calendarItemConverted: CalendarItem = calendarItem_fromJs(calendarItem)
-		val result = calendarItemBasicApi.undeleteCalendarItem(
-			calendarItemConverted,
-		)
-		calendarItem_toJs(result)
+	override fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val calendarItemConverted: CalendarItem = calendarItem_fromJs(calendarItem)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.undeleteCalendarItem(
+				calendarItemConverted,
+				notificationModeConverted,
+			)
+			calendarItem_toJs(result)
+		}
 	}
 
-	override fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>):
-			Promise<Array<EncryptedCalendarItemJs>> = GlobalScope.promise {
-		val calendarItemsConverted: List<CalendarItem> = arrayToList(
-			calendarItems,
-			"calendarItems",
-			{ x1: CalendarItemJs ->
-				calendarItem_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.undeleteCalendarItems(
-			calendarItemsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedCalendarItem ->
-				calendarItem_toJs(x1)
-			},
-		)
+	override fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val calendarItemsConverted: List<CalendarItem> = arrayToList(
+				calendarItems,
+				"calendarItems",
+				{ x1: CalendarItemJs ->
+					calendarItem_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.undeleteCalendarItems(
+				calendarItemsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedCalendarItem ->
+					calendarItem_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun modifyCalendarItem(entity: EncryptedCalendarItemJs): Promise<EncryptedCalendarItemJs>
-			= GlobalScope.promise {
-		val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
-		val result = calendarItemBasicApi.modifyCalendarItem(
-			entityConverted,
-		)
-		calendarItem_toJs(result)
+	override fun modifyCalendarItem(entity: EncryptedCalendarItemJs, options: dynamic): Promise<EncryptedCalendarItemJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedCalendarItem = calendarItem_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.modifyCalendarItem(
+				entityConverted,
+				notificationModeConverted,
+			)
+			calendarItem_toJs(result)
+		}
 	}
 
-	override fun modifyCalendarItems(entities: Array<EncryptedCalendarItemJs>):
-			Promise<Array<EncryptedCalendarItemJs>> = GlobalScope.promise {
-		val entitiesConverted: List<EncryptedCalendarItem> = arrayToList(
-			entities,
-			"entities",
-			{ x1: EncryptedCalendarItemJs ->
-				calendarItem_fromJs(x1)
-			},
-		)
-		val result = calendarItemBasicApi.modifyCalendarItems(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedCalendarItem ->
-				calendarItem_toJs(x1)
-			},
-		)
+	override fun modifyCalendarItems(entities: Array<EncryptedCalendarItemJs>, options: dynamic): Promise<Array<EncryptedCalendarItemJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<EncryptedCalendarItem> = arrayToList(
+				entities,
+				"entities",
+				{ x1: EncryptedCalendarItemJs ->
+					calendarItem_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = calendarItemBasicApi.modifyCalendarItems(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedCalendarItem ->
+					calendarItem_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun getCalendarItem(entityId: String): Promise<EncryptedCalendarItemJs?> =
-			GlobalScope.promise {
+	override fun getCalendarItem(entityId: String): Promise<EncryptedCalendarItemJs?> = GlobalScope.promise {
 		val entityIdConverted: String = entityId
 		val result = calendarItemBasicApi.getCalendarItem(
 			entityIdConverted,
@@ -1062,8 +1344,7 @@ internal class CalendarItemBasicApiImplJs(
 		)
 	}
 
-	override fun getCalendarItems(entityIds: Array<String>): Promise<Array<EncryptedCalendarItemJs>> =
-			GlobalScope.promise {
+	override fun getCalendarItems(entityIds: Array<String>): Promise<Array<EncryptedCalendarItemJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -1097,8 +1378,7 @@ internal class CalendarItemBasicApiImplJs(
 				},
 			)
 			val filterConverted: FilterOptions<CalendarItem> = filterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
-					convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

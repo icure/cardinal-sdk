@@ -40,13 +40,11 @@ public external interface PatientApiJs {
 
 	public fun encryptOrValidate(patients: Array<PatientJs>): Promise<Array<EncryptedPatientJs>>
 
-	public fun getSecretIdsOf(patient: PatientJs):
-			Promise<Record<String, Array<EntityReferenceInGroupJs>>>
+	public fun getSecretIdsOf(patient: PatientJs): Promise<Record<String, Array<EntityReferenceInGroupJs>>>
 
 	public fun getEncryptionKeysOf(patient: PatientJs): Promise<Array<String>>
 
-	public fun withEncryptionMetadata(base: DecryptedPatientJs?, options: dynamic):
-			Promise<DecryptedPatientJs>
+	public fun withEncryptionMetadata(base: DecryptedPatientJs?, options: dynamic): Promise<DecryptedPatientJs>
 
 	public fun withEncryptionMetadataAndDelegates(
 		base: DecryptedPatientJs?,
@@ -56,12 +54,9 @@ public external interface PatientApiJs {
 
 	public fun hasWriteAccess(patient: PatientJs): Promise<Boolean>
 
-	public fun createDelegationDeAnonymizationMetadata(entity: PatientJs, delegates: Array<String>):
-			Promise<Unit>
+	public fun createDelegationDeAnonymizationMetadata(entity: PatientJs, delegates: Array<String>): Promise<Unit>
 
-	public fun shareAllDataOfPatient(patientId: String,
-			delegatesWithShareType: Record<String, Array<String>>):
-			Promise<ShareAllPatientDataOptionsJs_ResultJs>
+	public fun shareAllDataOfPatient(patientId: String, delegatesWithShareType: Record<String, Array<String>>): Promise<ShareAllPatientDataOptionsJs_ResultJs>
 
 	public fun getConfidentialSecretIdsOf(patient: PatientJs): Promise<Array<String>>
 
@@ -69,25 +64,25 @@ public external interface PatientApiJs {
 
 	public fun matchPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<Array<String>>
 
-	public fun matchPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
-			Promise<Array<String>>
+	public fun matchPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<Array<String>>
 
-	public fun ensureEncryptionMetadataForSelfIsInitialized(options: dynamic):
-			Promise<EncryptedPatientJs>
+	public fun ensureEncryptionMetadataForSelfIsInitialized(options: dynamic): Promise<EncryptedPatientJs>
 
-	public fun deletePatientById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deletePatientById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deletePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deletePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgePatientById(id: String, rev: String): Promise<Unit>
 
-	public fun purgePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgePatientsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deletePatient(patient: PatientJs): Promise<StoredDocumentIdentifierJs>
+	public fun deletePatient(patient: PatientJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deletePatients(patients: Array<PatientJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgePatient(patient: PatientJs): Promise<Unit>
 
@@ -101,43 +96,45 @@ public external interface PatientApiJs {
 		options: dynamic,
 	): Promise<DecryptedPatientJs>
 
-	public fun shareWithMany(patient: DecryptedPatientJs,
-			delegates: Record<String, PatientShareOptionsJs>): Promise<DecryptedPatientJs>
+	public fun shareWithMany(
+		patient: DecryptedPatientJs,
+		delegates: Record<String, PatientShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedPatientJs>
 
 	public fun initializeConfidentialSecretId(patient: DecryptedPatientJs): Promise<DecryptedPatientJs>
 
-	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
-			Promise<PaginatedListIteratorJs<DecryptedPatientJs>>
+	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<DecryptedPatientJs>>
 
-	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
-			Promise<PaginatedListIteratorJs<DecryptedPatientJs>>
+	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<DecryptedPatientJs>>
 
-	public fun createPatient(patient: DecryptedPatientJs): Promise<DecryptedPatientJs>
+	public fun createPatient(patient: DecryptedPatientJs, options: dynamic): Promise<DecryptedPatientJs>
 
-	public fun createPatients(patients: Array<DecryptedPatientJs>): Promise<Array<DecryptedPatientJs>>
+	public fun createPatients(patients: Array<DecryptedPatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>>
 
-	public fun undeletePatient(patient: PatientJs): Promise<PatientJs>
+	public fun undeletePatient(patient: PatientJs, options: dynamic): Promise<PatientJs>
 
-	public fun undeletePatients(patients: Array<PatientJs>): Promise<Array<DecryptedPatientJs>>
+	public fun undeletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>>
 
-	public fun modifyPatient(entity: DecryptedPatientJs): Promise<DecryptedPatientJs>
+	public fun modifyPatient(entity: DecryptedPatientJs, options: dynamic): Promise<DecryptedPatientJs>
 
-	public fun undeletePatientById(id: String, rev: String): Promise<DecryptedPatientJs>
+	public fun undeletePatientById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedPatientJs>
 
-	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DecryptedPatientJs>>
+	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedPatientJs>>
 
 	public fun getPatient(entityId: String): Promise<DecryptedPatientJs?>
 
-	public fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?):
-			Promise<DecryptedPatientJs>
+	public fun getPatientResolvingMerges(patientId: String, maxMergeDepth: Double?): Promise<DecryptedPatientJs>
 
 	public fun getPatients(patientIds: Array<String>): Promise<Array<DecryptedPatientJs>>
 
-	public fun modifyPatients(patients: Array<DecryptedPatientJs>): Promise<Array<DecryptedPatientJs>>
+	public fun modifyPatients(patients: Array<DecryptedPatientJs>, options: dynamic): Promise<Array<DecryptedPatientJs>>
 
-	public fun mergePatients(from: PatientJs, mergedInto: DecryptedPatientJs):
-			Promise<DecryptedPatientJs>
+	public fun mergePatients(from: PatientJs, mergedInto: DecryptedPatientJs): Promise<DecryptedPatientJs>
 
 	public fun subscribeToEvents(
 		events: Array<String>,

@@ -24,28 +24,27 @@ public external interface TopicBasicApiJs {
 
 	public fun matchTopicsBy(filter: BaseFilterOptionsJs<TopicJs>): Promise<Array<String>>
 
-	public fun matchTopicsBySorted(filter: BaseSortableFilterOptionsJs<TopicJs>):
-			Promise<Array<String>>
+	public fun matchTopicsBySorted(filter: BaseSortableFilterOptionsJs<TopicJs>): Promise<Array<String>>
 
-	public fun filterTopicsBy(filter: BaseFilterOptionsJs<TopicJs>):
-			Promise<PaginatedListIteratorJs<EncryptedTopicJs>>
+	public fun filterTopicsBy(filter: BaseFilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<EncryptedTopicJs>>
 
-	public fun filterTopicsBySorted(filter: BaseSortableFilterOptionsJs<TopicJs>):
-			Promise<PaginatedListIteratorJs<EncryptedTopicJs>>
+	public fun filterTopicsBySorted(filter: BaseSortableFilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<EncryptedTopicJs>>
 
-	public fun deleteTopicById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deleteTopicById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeTopicById(id: String, rev: String): Promise<Unit>
 
-	public fun purgeTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgeTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteTopic(topic: TopicJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteTopic(topic: TopicJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteTopics(topics: Array<TopicJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteTopics(topics: Array<TopicJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeTopic(topic: TopicJs): Promise<Unit>
 
@@ -53,22 +52,25 @@ public external interface TopicBasicApiJs {
 
 	public fun getDataOwnersWithAccessTo(topic: TopicJs): Promise<EntityAccessInformationJs>
 
-	public fun createTopic(entity: EncryptedTopicJs): Promise<EncryptedTopicJs>
+	public fun createTopic(entity: EncryptedTopicJs, options: dynamic): Promise<EncryptedTopicJs>
 
-	public fun createTopics(entities: Array<EncryptedTopicJs>): Promise<Array<EncryptedTopicJs>>
+	public fun createTopics(entities: Array<EncryptedTopicJs>, options: dynamic): Promise<Array<EncryptedTopicJs>>
 
-	public fun undeleteTopicById(id: String, rev: String): Promise<EncryptedTopicJs>
+	public fun undeleteTopicById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedTopicJs>
 
-	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<EncryptedTopicJs>>
+	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedTopicJs>>
 
-	public fun undeleteTopic(topic: TopicJs): Promise<EncryptedTopicJs>
+	public fun undeleteTopic(topic: TopicJs, options: dynamic): Promise<EncryptedTopicJs>
 
-	public fun undeleteTopics(topics: Array<TopicJs>): Promise<Array<EncryptedTopicJs>>
+	public fun undeleteTopics(topics: Array<TopicJs>, options: dynamic): Promise<Array<EncryptedTopicJs>>
 
-	public fun modifyTopic(entity: EncryptedTopicJs): Promise<EncryptedTopicJs>
+	public fun modifyTopic(entity: EncryptedTopicJs, options: dynamic): Promise<EncryptedTopicJs>
 
-	public fun modifyTopics(entities: Array<EncryptedTopicJs>): Promise<Array<EncryptedTopicJs>>
+	public fun modifyTopics(entities: Array<EncryptedTopicJs>, options: dynamic): Promise<Array<EncryptedTopicJs>>
 
 	public fun getTopic(entityId: String): Promise<EncryptedTopicJs?>
 
@@ -78,9 +80,14 @@ public external interface TopicBasicApiJs {
 		entityId: String,
 		dataOwnerId: String,
 		topicRole: String,
+		options: dynamic,
 	): Promise<EncryptedTopicJs>
 
-	public fun removeParticipant(entityId: String, dataOwnerId: String): Promise<EncryptedTopicJs>
+	public fun removeParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		options: dynamic,
+	): Promise<EncryptedTopicJs>
 
 	public fun subscribeToEvents(
 		events: Array<String>,

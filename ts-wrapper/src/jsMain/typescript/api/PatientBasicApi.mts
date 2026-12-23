@@ -3,6 +3,7 @@ import {BaseFilterOptions, BaseSortableFilterOptions, PaginatedListIterator} fro
 import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformation.mjs';
 import {EncryptedPatient, Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {EntitySubscription} from '../subscription/EntitySubscription.mjs';
 import {EntitySubscriptionConfiguration} from '../subscription/EntitySubscriptionConfiguration.mjs';
 import {SubscriptionEventType} from '../subscription/SubscriptionEventType.mjs';
@@ -72,20 +73,26 @@ export interface PatientBasicApi {
 	 *  Deletes a patient. If you don't have write access to the patient the method will fail.
 	 *  @param entityId id of the patient.
 	 *  @param rev the latest known rev of the patient to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patient.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	deletePatientById(entityId: string, rev: string): Promise<StoredDocumentIdentifier>;
+	deletePatientById(entityId: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<StoredDocumentIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many patients. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the patients to delete.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patients. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
-	deletePatientsByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<StoredDocumentIdentifier>>;
+	deletePatientsByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<StoredDocumentIdentifier>>;
 
 	/**
 	 *
@@ -109,19 +116,25 @@ export interface PatientBasicApi {
 	 *
 	 *  Deletes a patient. If you don't have write access to the patient the method will fail.
 	 *  @param patient the patient to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patient.
 	 *  @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
-	deletePatient(patient: Patient): Promise<StoredDocumentIdentifier>;
+	deletePatient(patient: Patient,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<StoredDocumentIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many patients. Ignores patient for which you don't have write access or that don't match the latest revision.
 	 *  @param patients the patients to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted patients. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
-	deletePatients(patients: Array<Patient>): Promise<Array<StoredDocumentIdentifier>>;
+	deletePatients(patients: Array<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<StoredDocumentIdentifier>>;
 
 	/**
 	 *
@@ -153,55 +166,73 @@ export interface PatientBasicApi {
 	 *
 	 *  Create a new patient. The provided patient must have the encryption metadata initialized.
 	 *  @param patient a patient with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created patient with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input wasn't initialized.
 	 */
-	createPatient(patient: EncryptedPatient): Promise<EncryptedPatient>;
+	createPatient(patient: EncryptedPatient,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<EncryptedPatient>;
 
 	/**
 	 *
 	 *  Bulk version of [createPatient], returns all the successfully created patients.
 	 *  If a patient couldn't be created (for example because there is already a patient with the same id) it will be
 	 *  excluded from the result.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	createPatients(patients: Array<EncryptedPatient>): Promise<Array<EncryptedPatient>>;
+	createPatients(patients: Array<EncryptedPatient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  Restores a patient that was marked as deleted.
 	 *  @param patient the patient to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patient.
 	 *  @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
-	undeletePatient(patient: Patient): Promise<Patient>;
+	undeletePatient(patient: Patient,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Patient>;
 
 	/**
 	 *
 	 *  Restores a batch of patients that were marked as deleted.
 	 *  @param patients the patients to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored patients. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeletePatients(patients: Array<Patient>): Promise<Array<EncryptedPatient>>;
+	undeletePatients(patients: Array<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  Modifies a patient. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a patient with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the patient updated with the provided content and a new revision.
 	 */
-	modifyPatient(entity: EncryptedPatient): Promise<EncryptedPatient>;
+	modifyPatient(entity: EncryptedPatient,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<EncryptedPatient>;
 
 	/**
 	 *
 	 *  Restores a patient that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeletePatientById(id: string, rev: string): Promise<EncryptedPatient>;
+	undeletePatientById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<EncryptedPatient>;
 
 	/**
 	 *
@@ -209,9 +240,12 @@ export interface PatientBasicApi {
 	 *  Ignores any entities that the current user is not allowed to restore or that have a revision different from the
 	 *  provided revision.
 	 *  @param ids the ids and revisions of the patients to restore
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entities.
 	 */
-	undeletePatientsByIds(ids: Array<StoredDocumentIdentifier>): Promise<Array<EncryptedPatient>>;
+	undeletePatientsByIds(ids: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;
 
 	/**
 	 *
@@ -256,8 +290,11 @@ export interface PatientBasicApi {
 	 *  Bulk version of [modifyPatient], returns all the successfully updated patients.
 	 *  If a patient couldn't be updated (for example because of a revision mismatch) it will be excluded from the
 	 *  result.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	modifyPatients(patients: Array<EncryptedPatient>): Promise<Array<EncryptedPatient>>;
+	modifyPatients(patients: Array<EncryptedPatient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<EncryptedPatient>>;
 
 	/**
 	 *
@@ -304,6 +341,25 @@ export interface PatientBasicApi {
 	/**
 	 *
 	 *  Subscribe to receive real-time notifications when an entity is updated.
+	 *
+	 *  The subscription receives the events of the entities that match [filter] and that the backend can verify the
+	 *  current data owner has access to. [SubscriptionEventType.Update] events don't include changes to the security
+	 *  metadata of entities, such as sharing an entity with a new data owner: subscribe to
+	 *  [SubscriptionEventType.SecurityMetadataUpdate] for those.
+	 *
+	 *  ## Anonymous data owners
+	 *
+	 *  The backend can't verify that an anonymous data owner (usually a patient) has access to an entity through an
+	 *  anonymous delegation. An anonymous data owner receives the event of a change only if:
+	 *  - it has an explicit link to the entity (for example its own patient), or
+	 *  - the writer of the change named it as a data owner to notify. This depends on the
+	 *    [AnonymousDataOwnerNotificationMode] used by the writer, and on whether the writer can identify the anonymous
+	 *    data owner: when the writer is not the creator of the delegation for the anonymous data owner, the creator must
+	 *    have shared delegation de-anonymization metadata with the writer (see `createDelegationDeAnonymizationMetadata`).
+	 *
+	 *  Decrypting an entity received through a subscription may need exchange data created after the sdk was initialized:
+	 *  the sdk retrieves it automatically when needed.
+	 *
 	 *  @param events the type of events that will be notified to the subscription
 	 *  @param filter the subscription will receive notifications only for entities matching this filter, you should
 	 *  make the filter as restrictive as possible.

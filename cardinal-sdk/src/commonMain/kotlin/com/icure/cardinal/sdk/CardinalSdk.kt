@@ -153,6 +153,7 @@ import com.icure.cardinal.sdk.storage.KeyStorageFacade
 import com.icure.cardinal.sdk.storage.StorageFacade
 import com.icure.cardinal.sdk.storage.impl.DefaultStorageEntryKeysFactory
 import com.icure.cardinal.sdk.storage.impl.JsonAndBase64KeyStorage
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.cardinal.sdk.utils.Serialization
 import com.icure.cardinal.sdk.utils.ensureNonNull
 import com.icure.cardinal.sdk.utils.newPlatformHttpClient
@@ -460,6 +461,7 @@ private fun SdkOptions.asInitialized(baseStorage: StorageFacade): InitializedSdk
 	baseStorage = baseStorage,
 	keyStorage = keyStorage,
 	entityListDecodingStrategy = entityListDecodingStrategy,
+	defaultAnonymousDataOwnerNotificationModes = defaultAnonymousDataOwnerNotificationModes,
 )
 
 internal data class InitializedSdkOptions(
@@ -474,6 +476,7 @@ internal data class InitializedSdkOptions(
 	val keyStorage: KeyStorageFacade?,
 	val baseStorage: StorageFacade,
 	val entityListDecodingStrategy: EntityListDecodingStrategy,
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes,
 )
 
 private const val ANONYMITY_HEADER = "Icure-Request-Autofix-Anonymity"
@@ -686,6 +689,7 @@ internal suspend fun initializeApiCrypto(
 			rawApiConfig = rawApiConfig,
 			boundGroup = boundGroup,
 			entityEncodingJson = json,
+			defaultAnonymousDataOwnerNotificationModes = options.defaultAnonymousDataOwnerNotificationModes,
 		),
 		userEncryptionKeysInitInfo.newKey?.key,
 		sdkScope

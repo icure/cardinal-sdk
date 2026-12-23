@@ -30,15 +30,13 @@ public external interface DataOwnerApiJs {
 
 	public fun getCryptoActorStub(ownerId: String): Promise<CryptoActorStubWithTypeJs>
 
-	public fun getCryptoActorStubInGroup(entityReferenceInGroup: EntityReferenceInGroupJs):
-			Promise<CryptoActorStubWithTypeJs>
+	public fun getCryptoActorStubInGroup(entityReferenceInGroup: EntityReferenceInGroupJs): Promise<CryptoActorStubWithTypeJs>
 
 	public fun getCurrentDataOwnerHierarchyIdsFrom(parentId: String): Promise<Array<String>>
 
 	public fun getCurrentDataOwnerHierarchy(): Promise<Array<DataOwnerWithTypeJs>>
 
-	public fun modifyDataOwnerStub(cryptoActorStubWithTypeDto: CryptoActorStubWithTypeJs):
-			Promise<CryptoActorStubWithTypeJs>
+	public fun modifyDataOwnerStub(cryptoActorStubWithTypeDto: CryptoActorStubWithTypeJs): Promise<CryptoActorStubWithTypeJs>
 
 	public fun getCurrentDataOwnerType(): Promise<String>
 

@@ -76,6 +76,7 @@ import com.icure.cardinal.sdk.model.StoredDocumentIdentifier
 import com.icure.cardinal.sdk.model.User
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import kotlin.Array
@@ -97,8 +98,8 @@ import kotlinx.coroutines.promise
 internal class MessageApiImplJs(
 	private val messageApi: MessageApi,
 ) : MessageApiJs {
-	override val encrypted: MessageFlavouredApiJs<EncryptedMessageJs> = object :
-			MessageFlavouredApiJs<EncryptedMessageJs> {
+	override val encrypted: MessageFlavouredApiJs<EncryptedMessageJs> =
+			object : MessageFlavouredApiJs<EncryptedMessageJs> {
 		override fun shareWith(
 			delegateId: String,
 			message: EncryptedMessageJs,
@@ -117,38 +118,62 @@ internal class MessageApiImplJs(
 						messageShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = messageApi.encrypted.shareWith(
 					delegateIdConverted,
 					messageConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				message_toJs(result)
 			}
 		}
 
-		override fun shareWithMany(message: EncryptedMessageJs,
-				delegates: Record<String, MessageShareOptionsJs>): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val messageConverted: EncryptedMessage = message_fromJs(message)
-			val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
-				delegates,
-				"delegates",
-				{ x1: String ->
-					x1
-				},
-				{ x1: MessageShareOptionsJs ->
-					messageShareOptions_fromJs(x1)
-				},
-			)
-			val result = messageApi.encrypted.shareWithMany(
-				messageConverted,
-				delegatesConverted,
-			)
-			message_toJs(result)
+		override fun shareWithMany(
+			message: EncryptedMessageJs,
+			delegates: Record<String, MessageShareOptionsJs>,
+			options: dynamic,
+		): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: EncryptedMessage = message_fromJs(message)
+				val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
+					delegates,
+					"delegates",
+					{ x1: String ->
+						x1
+					},
+					{ x1: MessageShareOptionsJs ->
+						messageShareOptions_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.shareWithMany(
+					messageConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
+		override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 			val result = messageApi.encrypted.filterMessagesBy(
 				filterConverted,
@@ -161,8 +186,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
+		override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<EncryptedMessageJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 			val result = messageApi.encrypted.filterMessagesBySorted(
 				filterConverted,
@@ -175,131 +199,243 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun createMessage(entity: EncryptedMessageJs): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val result = messageApi.encrypted.createMessage(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun createMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: EncryptedMessage = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.createMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun createMessages(entities: Array<EncryptedMessageJs>):
-				Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
-			val entitiesConverted: List<EncryptedMessage> = arrayToList(
-				entities,
-				"entities",
-				{ x1: EncryptedMessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.encrypted.createMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun createMessages(entities: Array<EncryptedMessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<EncryptedMessage> = arrayToList(
+					entities,
+					"entities",
+					{ x1: EncryptedMessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.createMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createMessageInTopic(entity: EncryptedMessageJs): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val result = messageApi.encrypted.createMessageInTopic(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun createMessageInTopic(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: EncryptedMessage = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.createMessageInTopic(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessageById(id: String, rev: String): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val idConverted: String = id
-			val revConverted: String = rev
-			val result = messageApi.encrypted.undeleteMessageById(
-				idConverted,
-				revConverted,
-			)
-			message_toJs(result)
+		override fun undeleteMessageById(
+			id: String,
+			rev: String,
+			options: dynamic,
+		): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val idConverted: String = id
+				val revConverted: String = rev
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.undeleteMessageById(
+					idConverted,
+					revConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-				Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = messageApi.encrypted.undeleteMessagesByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.undeleteMessagesByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessage(message: MessageJs): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val messageConverted: Message = message_fromJs(message)
-			val result = messageApi.encrypted.undeleteMessage(
-				messageConverted,
-			)
-			message_toJs(result)
+		override fun undeleteMessage(message: MessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: Message = message_fromJs(message)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.undeleteMessage(
+					messageConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<EncryptedMessageJs>> =
-				GlobalScope.promise {
-			val messagesConverted: List<Message> = arrayToList(
-				messages,
-				"messages",
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.encrypted.undeleteMessages(
-				messagesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messagesConverted: List<Message> = arrayToList(
+					messages,
+					"messages",
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.undeleteMessages(
+					messagesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyMessage(entity: EncryptedMessageJs): Promise<EncryptedMessageJs> =
-				GlobalScope.promise {
-			val entityConverted: EncryptedMessage = message_fromJs(entity)
-			val result = messageApi.encrypted.modifyMessage(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun modifyMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: EncryptedMessage = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.modifyMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun modifyMessages(entities: Array<EncryptedMessageJs>):
-				Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
-			val entitiesConverted: List<EncryptedMessage> = arrayToList(
-				entities,
-				"entities",
-				{ x1: EncryptedMessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.encrypted.modifyMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun modifyMessages(entities: Array<EncryptedMessageJs>, options: dynamic): Promise<Array<EncryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<EncryptedMessage> = arrayToList(
+					entities,
+					"entities",
+					{ x1: EncryptedMessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.modifyMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override fun getMessage(entityId: String): Promise<EncryptedMessageJs?> = GlobalScope.promise {
@@ -314,8 +450,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun getMessages(entityIds: Array<String>): Promise<Array<EncryptedMessageJs>> =
-				GlobalScope.promise {
+		override fun getMessages(entityIds: Array<String>): Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -339,34 +474,48 @@ internal class MessageApiImplJs(
 			time: Double?,
 			readStatus: Boolean,
 			userId: String?,
-		): Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<String> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: String ->
-					x1
-				},
-			)
-			val timeConverted: Long? = numberToLong(time, "time")
-			val readStatusConverted: Boolean = readStatus
-			val userIdConverted: String? = undefinedToNull(userId)
-			val result = messageApi.encrypted.setMessagesReadStatus(
-				entityIdsConverted,
-				timeConverted,
-				readStatusConverted,
-				userIdConverted,
-			)
-			listToArray(
-				result,
-				{ x1: EncryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+			options: dynamic,
+		): Promise<Array<EncryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<String> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: String ->
+						x1
+					},
+				)
+				val timeConverted: Long? = numberToLong(time, "time")
+				val readStatusConverted: Boolean = readStatus
+				val userIdConverted: String? = undefinedToNull(userId)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.encrypted.setMessagesReadStatus(
+					entityIdsConverted,
+					timeConverted,
+					readStatusConverted,
+					userIdConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: EncryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 	}
 
-	override val tryAndRecover: MessageFlavouredApiJs<MessageJs> = object :
-			MessageFlavouredApiJs<MessageJs> {
+	override val tryAndRecover: MessageFlavouredApiJs<MessageJs> =
+			object : MessageFlavouredApiJs<MessageJs> {
 		override fun shareWith(
 			delegateId: String,
 			message: MessageJs,
@@ -385,37 +534,62 @@ internal class MessageApiImplJs(
 						messageShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = messageApi.tryAndRecover.shareWith(
 					delegateIdConverted,
 					messageConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				message_toJs(result)
 			}
 		}
 
-		override fun shareWithMany(message: MessageJs, delegates: Record<String, MessageShareOptionsJs>):
-				Promise<MessageJs> = GlobalScope.promise {
-			val messageConverted: Message = message_fromJs(message)
-			val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
-				delegates,
-				"delegates",
-				{ x1: String ->
-					x1
-				},
-				{ x1: MessageShareOptionsJs ->
-					messageShareOptions_fromJs(x1)
-				},
-			)
-			val result = messageApi.tryAndRecover.shareWithMany(
-				messageConverted,
-				delegatesConverted,
-			)
-			message_toJs(result)
+		override fun shareWithMany(
+			message: MessageJs,
+			delegates: Record<String, MessageShareOptionsJs>,
+			options: dynamic,
+		): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: Message = message_fromJs(message)
+				val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
+					delegates,
+					"delegates",
+					{ x1: String ->
+						x1
+					},
+					{ x1: MessageShareOptionsJs ->
+						messageShareOptions_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.shareWithMany(
+					messageConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<MessageJs>> = GlobalScope.promise {
+		override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<MessageJs>> = GlobalScope.promise {
 			val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 			val result = messageApi.tryAndRecover.filterMessagesBy(
 				filterConverted,
@@ -428,8 +602,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<MessageJs>> = GlobalScope.promise {
+		override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<MessageJs>> = GlobalScope.promise {
 			val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 			val result = messageApi.tryAndRecover.filterMessagesBySorted(
 				filterConverted,
@@ -442,127 +615,243 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun createMessage(entity: MessageJs): Promise<MessageJs> = GlobalScope.promise {
-			val entityConverted: Message = message_fromJs(entity)
-			val result = messageApi.tryAndRecover.createMessage(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun createMessage(entity: MessageJs, options: dynamic): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: Message = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.createMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun createMessages(entities: Array<MessageJs>): Promise<Array<MessageJs>> =
-				GlobalScope.promise {
-			val entitiesConverted: List<Message> = arrayToList(
-				entities,
-				"entities",
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.tryAndRecover.createMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Message ->
-					message_toJs(x1)
-				},
-			)
+		override fun createMessages(entities: Array<MessageJs>, options: dynamic): Promise<Array<MessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<Message> = arrayToList(
+					entities,
+					"entities",
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.createMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Message ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createMessageInTopic(entity: MessageJs): Promise<MessageJs> = GlobalScope.promise {
-			val entityConverted: Message = message_fromJs(entity)
-			val result = messageApi.tryAndRecover.createMessageInTopic(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun createMessageInTopic(entity: MessageJs, options: dynamic): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: Message = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.createMessageInTopic(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessageById(id: String, rev: String): Promise<MessageJs> =
-				GlobalScope.promise {
-			val idConverted: String = id
-			val revConverted: String = rev
-			val result = messageApi.tryAndRecover.undeleteMessageById(
-				idConverted,
-				revConverted,
-			)
-			message_toJs(result)
+		override fun undeleteMessageById(
+			id: String,
+			rev: String,
+			options: dynamic,
+		): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val idConverted: String = id
+				val revConverted: String = rev
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.undeleteMessageById(
+					idConverted,
+					revConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-				Promise<Array<MessageJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = messageApi.tryAndRecover.undeleteMessagesByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Message ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<MessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.undeleteMessagesByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Message ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessage(message: MessageJs): Promise<MessageJs> = GlobalScope.promise {
-			val messageConverted: Message = message_fromJs(message)
-			val result = messageApi.tryAndRecover.undeleteMessage(
-				messageConverted,
-			)
-			message_toJs(result)
+		override fun undeleteMessage(message: MessageJs, options: dynamic): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: Message = message_fromJs(message)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.undeleteMessage(
+					messageConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<MessageJs>> =
-				GlobalScope.promise {
-			val messagesConverted: List<Message> = arrayToList(
-				messages,
-				"messages",
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.tryAndRecover.undeleteMessages(
-				messagesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Message ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<MessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messagesConverted: List<Message> = arrayToList(
+					messages,
+					"messages",
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.undeleteMessages(
+					messagesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Message ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyMessage(entity: MessageJs): Promise<MessageJs> = GlobalScope.promise {
-			val entityConverted: Message = message_fromJs(entity)
-			val result = messageApi.tryAndRecover.modifyMessage(
-				entityConverted,
-			)
-			message_toJs(result)
+		override fun modifyMessage(entity: MessageJs, options: dynamic): Promise<MessageJs> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: Message = message_fromJs(entity)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.modifyMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				message_toJs(result)
+			}
 		}
 
-		override fun modifyMessages(entities: Array<MessageJs>): Promise<Array<MessageJs>> =
-				GlobalScope.promise {
-			val entitiesConverted: List<Message> = arrayToList(
-				entities,
-				"entities",
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.tryAndRecover.modifyMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Message ->
-					message_toJs(x1)
-				},
-			)
+		override fun modifyMessages(entities: Array<MessageJs>, options: dynamic): Promise<Array<MessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<Message> = arrayToList(
+					entities,
+					"entities",
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.modifyMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Message ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override fun getMessage(entityId: String): Promise<MessageJs?> = GlobalScope.promise {
@@ -577,8 +866,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun getMessages(entityIds: Array<String>): Promise<Array<MessageJs>> =
-				GlobalScope.promise {
+		override fun getMessages(entityIds: Array<String>): Promise<Array<MessageJs>> = GlobalScope.promise {
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -602,35 +890,49 @@ internal class MessageApiImplJs(
 			time: Double?,
 			readStatus: Boolean,
 			userId: String?,
-		): Promise<Array<MessageJs>> = GlobalScope.promise {
-			val entityIdsConverted: List<String> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: String ->
-					x1
-				},
-			)
-			val timeConverted: Long? = numberToLong(time, "time")
-			val readStatusConverted: Boolean = readStatus
-			val userIdConverted: String? = undefinedToNull(userId)
-			val result = messageApi.tryAndRecover.setMessagesReadStatus(
-				entityIdsConverted,
-				timeConverted,
-				readStatusConverted,
-				userIdConverted,
-			)
-			listToArray(
-				result,
-				{ x1: Message ->
-					message_toJs(x1)
-				},
-			)
+			options: dynamic,
+		): Promise<Array<MessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<String> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: String ->
+						x1
+					},
+				)
+				val timeConverted: Long? = numberToLong(time, "time")
+				val readStatusConverted: Boolean = readStatus
+				val userIdConverted: String? = undefinedToNull(userId)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.tryAndRecover.setMessagesReadStatus(
+					entityIdsConverted,
+					timeConverted,
+					readStatusConverted,
+					userIdConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: Message ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 	}
 
 	override val inGroup: MessageInGroupApiJs = object : MessageInGroupApiJs {
-		override val encrypted: MessageFlavouredInGroupApiJs<EncryptedMessageJs> = object :
-				MessageFlavouredInGroupApiJs<EncryptedMessageJs> {
+		override val encrypted: MessageFlavouredInGroupApiJs<EncryptedMessageJs> =
+				object : MessageFlavouredInGroupApiJs<EncryptedMessageJs> {
 			override fun shareWith(
 				`delegate`: EntityReferenceInGroupJs,
 				message: GroupScopedJs<EncryptedMessageJs>,
@@ -654,10 +956,20 @@ internal class MessageApiImplJs(
 							messageShareOptions_fromJs(nonNull1)
 						}
 					}
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
 					val result = messageApi.inGroup.encrypted.shareWith(
 						delegateConverted,
 						messageConverted,
 						optionsConverted,
+						notificationModeConverted,
 					)
 					groupScoped_toJs(
 						result,
@@ -668,31 +980,44 @@ internal class MessageApiImplJs(
 				}
 			}
 
-			override fun shareWithMany(message: GroupScopedJs<EncryptedMessageJs>,
-					delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>):
-					Promise<GroupScopedJs<EncryptedMessageJs>> = GlobalScope.promise {
-				val messageConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
-					message,
-					{ x1: EncryptedMessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> =
-						EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-				val result = messageApi.inGroup.encrypted.shareWithMany(
-					messageConverted,
-					delegatesConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedMessage ->
-						message_toJs(x1)
-					},
-				)
+			override fun shareWithMany(
+				message: GroupScopedJs<EncryptedMessageJs>,
+				delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>,
+				options: dynamic,
+			): Promise<GroupScopedJs<EncryptedMessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messageConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
+						message,
+						{ x1: EncryptedMessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> = EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.shareWithMany(
+						messageConverted,
+						delegatesConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedMessage ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+			override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 				val result = messageApi.inGroup.encrypted.filterMessagesBy(
@@ -712,8 +1037,7 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+			override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 				val result = messageApi.inGroup.encrypted.filterMessagesBySorted(
@@ -733,204 +1057,299 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>):
-					Promise<GroupScopedJs<EncryptedMessageJs>> = GlobalScope.promise {
-				val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
-					entity,
-					{ x1: EncryptedMessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.createMessage(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedMessage ->
-						message_toJs(x1)
-					},
-				)
+			override fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
+						entity,
+						{ x1: EncryptedMessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.createMessage(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedMessage ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>):
-					Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<EncryptedMessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedMessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.createMessages(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedMessage> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedMessage ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<EncryptedMessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedMessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.createMessages(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedMessage> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedMessage ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-					Promise<GroupScopedJs<EncryptedMessageJs>> = GlobalScope.promise {
-				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-					entityId,
-					{ x1: StoredDocumentIdentifierJs ->
-						storedDocumentIdentifier_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.undeleteMessageById(
-					entityIdConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedMessage ->
-						message_toJs(x1)
-					},
-				)
+			override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+						entityId,
+						{ x1: StoredDocumentIdentifierJs ->
+							storedDocumentIdentifier_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.undeleteMessageById(
+						entityIdConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedMessage ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-					Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
-				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-					entityIds,
-					"entityIds",
-					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: StoredDocumentIdentifierJs ->
-								storedDocumentIdentifier_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.undeleteMessagesByIds(
-					entityIdsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedMessage> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedMessage ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+						entityIds,
+						"entityIds",
+						{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: StoredDocumentIdentifierJs ->
+									storedDocumentIdentifier_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.undeleteMessagesByIds(
+						entityIdsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedMessage> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedMessage ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessage(message: GroupScopedJs<MessageJs>):
-					Promise<GroupScopedJs<EncryptedMessageJs>> = GlobalScope.promise {
-				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
-					message,
-					{ x1: MessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.undeleteMessage(
-					messageConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedMessage ->
-						message_toJs(x1)
-					},
-				)
+			override fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
+						message,
+						{ x1: MessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.undeleteMessage(
+						messageConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedMessage ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>):
-					Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
-				val messagesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
-					messages,
-					"messages",
-					{ x1: GroupScopedJs<EncryptedMessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedMessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.undeleteMessages(
-					messagesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedMessage> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedMessage ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messagesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
+						messages,
+						"messages",
+						{ x1: GroupScopedJs<EncryptedMessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedMessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.undeleteMessages(
+						messagesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedMessage> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedMessage ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>):
-					Promise<GroupScopedJs<EncryptedMessageJs>> = GlobalScope.promise {
-				val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
-					entity,
-					{ x1: EncryptedMessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.modifyMessage(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: EncryptedMessage ->
-						message_toJs(x1)
-					},
-				)
+			override fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<EncryptedMessage> = groupScoped_fromJs(
+						entity,
+						{ x1: EncryptedMessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.modifyMessage(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: EncryptedMessage ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>):
-					Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<EncryptedMessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: EncryptedMessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.encrypted.modifyMessages(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<EncryptedMessage> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: EncryptedMessage ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<EncryptedMessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: EncryptedMessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.encrypted.modifyMessages(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<EncryptedMessage> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: EncryptedMessage ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun getMessage(groupId: String, entityId: String):
-					Promise<GroupScopedJs<EncryptedMessageJs>?> = GlobalScope.promise {
+			override fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<EncryptedMessageJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = messageApi.inGroup.encrypted.getMessage(
@@ -949,8 +1368,7 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun getMessages(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
+			override fun getMessages(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<EncryptedMessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -977,8 +1395,8 @@ internal class MessageApiImplJs(
 			}
 		}
 
-		override val tryAndRecover: MessageFlavouredInGroupApiJs<MessageJs> = object :
-				MessageFlavouredInGroupApiJs<MessageJs> {
+		override val tryAndRecover: MessageFlavouredInGroupApiJs<MessageJs> =
+				object : MessageFlavouredInGroupApiJs<MessageJs> {
 			override fun shareWith(
 				`delegate`: EntityReferenceInGroupJs,
 				message: GroupScopedJs<MessageJs>,
@@ -1002,10 +1420,20 @@ internal class MessageApiImplJs(
 							messageShareOptions_fromJs(nonNull1)
 						}
 					}
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
 					val result = messageApi.inGroup.tryAndRecover.shareWith(
 						delegateConverted,
 						messageConverted,
 						optionsConverted,
+						notificationModeConverted,
 					)
 					groupScoped_toJs(
 						result,
@@ -1016,31 +1444,44 @@ internal class MessageApiImplJs(
 				}
 			}
 
-			override fun shareWithMany(message: GroupScopedJs<MessageJs>,
-					delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>):
-					Promise<GroupScopedJs<MessageJs>> = GlobalScope.promise {
-				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
-					message,
-					{ x1: MessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> =
-						EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-				val result = messageApi.inGroup.tryAndRecover.shareWithMany(
-					messageConverted,
-					delegatesConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Message ->
-						message_toJs(x1)
-					},
-				)
+			override fun shareWithMany(
+				message: GroupScopedJs<MessageJs>,
+				delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>,
+				options: dynamic,
+			): Promise<GroupScopedJs<MessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
+						message,
+						{ x1: MessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> = EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.shareWithMany(
+						messageConverted,
+						delegatesConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Message ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
+			override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 				val result = messageApi.inGroup.tryAndRecover.filterMessagesBy(
@@ -1060,8 +1501,7 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>):
-					Promise<PaginatedListIteratorJs<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
+			override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 				val result = messageApi.inGroup.tryAndRecover.filterMessagesBySorted(
@@ -1081,204 +1521,299 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun createMessage(entity: GroupScopedJs<MessageJs>): Promise<GroupScopedJs<MessageJs>> =
-					GlobalScope.promise {
-				val entityConverted: GroupScoped<Message> = groupScoped_fromJs(
-					entity,
-					{ x1: MessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.createMessage(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Message ->
-						message_toJs(x1)
-					},
-				)
+			override fun createMessage(entity: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<MessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<Message> = groupScoped_fromJs(
+						entity,
+						{ x1: MessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.createMessage(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Message ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun createMessages(entities: Array<GroupScopedJs<MessageJs>>):
-					Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<Message>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<MessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: MessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.createMessages(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Message> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Message ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun createMessages(entities: Array<GroupScopedJs<MessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<MessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<Message>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<MessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: MessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.createMessages(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Message> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Message ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-					Promise<GroupScopedJs<MessageJs>> = GlobalScope.promise {
-				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-					entityId,
-					{ x1: StoredDocumentIdentifierJs ->
-						storedDocumentIdentifier_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.undeleteMessageById(
-					entityIdConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Message ->
-						message_toJs(x1)
-					},
-				)
+			override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<MessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+						entityId,
+						{ x1: StoredDocumentIdentifierJs ->
+							storedDocumentIdentifier_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.undeleteMessageById(
+						entityIdConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Message ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-					Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
-				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-					entityIds,
-					"entityIds",
-					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: StoredDocumentIdentifierJs ->
-								storedDocumentIdentifier_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.undeleteMessagesByIds(
-					entityIdsConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Message> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Message ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<MessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+						entityIds,
+						"entityIds",
+						{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: StoredDocumentIdentifierJs ->
+									storedDocumentIdentifier_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.undeleteMessagesByIds(
+						entityIdsConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Message> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Message ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessage(message: GroupScopedJs<MessageJs>):
-					Promise<GroupScopedJs<MessageJs>> = GlobalScope.promise {
-				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
-					message,
-					{ x1: MessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.undeleteMessage(
-					messageConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Message ->
-						message_toJs(x1)
-					},
-				)
+			override fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<MessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
+						message,
+						{ x1: MessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.undeleteMessage(
+						messageConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Message ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun undeleteMessages(messages: Array<GroupScopedJs<MessageJs>>):
-					Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
-				val messagesConverted: List<GroupScoped<Message>> = arrayToList(
-					messages,
-					"messages",
-					{ x1: GroupScopedJs<MessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: MessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.undeleteMessages(
-					messagesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Message> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Message ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun undeleteMessages(messages: Array<GroupScopedJs<MessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<MessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val messagesConverted: List<GroupScoped<Message>> = arrayToList(
+						messages,
+						"messages",
+						{ x1: GroupScopedJs<MessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: MessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.undeleteMessages(
+						messagesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Message> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Message ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun modifyMessage(entity: GroupScopedJs<MessageJs>): Promise<GroupScopedJs<MessageJs>> =
-					GlobalScope.promise {
-				val entityConverted: GroupScoped<Message> = groupScoped_fromJs(
-					entity,
-					{ x1: MessageJs ->
-						message_fromJs(x1)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.modifyMessage(
-					entityConverted,
-				)
-				groupScoped_toJs(
-					result,
-					{ x1: Message ->
-						message_toJs(x1)
-					},
-				)
+			override fun modifyMessage(entity: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<MessageJs>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entityConverted: GroupScoped<Message> = groupScoped_fromJs(
+						entity,
+						{ x1: MessageJs ->
+							message_fromJs(x1)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.modifyMessage(
+						entityConverted,
+						notificationModeConverted,
+					)
+					groupScoped_toJs(
+						result,
+						{ x1: Message ->
+							message_toJs(x1)
+						},
+					)
+				}
 			}
 
-			override fun modifyMessages(entities: Array<GroupScopedJs<MessageJs>>):
-					Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
-				val entitiesConverted: List<GroupScoped<Message>> = arrayToList(
-					entities,
-					"entities",
-					{ x1: GroupScopedJs<MessageJs> ->
-						groupScoped_fromJs(
-							x1,
-							{ x2: MessageJs ->
-								message_fromJs(x2)
-							},
-						)
-					},
-				)
-				val result = messageApi.inGroup.tryAndRecover.modifyMessages(
-					entitiesConverted,
-				)
-				listToArray(
-					result,
-					{ x1: GroupScoped<Message> ->
-						groupScoped_toJs(
-							x1,
-							{ x2: Message ->
-								message_toJs(x2)
-							},
-						)
-					},
-				)
+			override fun modifyMessages(entities: Array<GroupScopedJs<MessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<MessageJs>>> {
+				val _options = options ?: js("{}")
+				return GlobalScope.promise {
+					val entitiesConverted: List<GroupScoped<Message>> = arrayToList(
+						entities,
+						"entities",
+						{ x1: GroupScopedJs<MessageJs> ->
+							groupScoped_fromJs(
+								x1,
+								{ x2: MessageJs ->
+									message_fromJs(x2)
+								},
+							)
+						},
+					)
+					val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+						_options,
+						"notificationMode",
+						null
+					) { notificationMode: String? ->
+						notificationMode?.let { nonNull1 ->
+							AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+						}
+					}
+					val result = messageApi.inGroup.tryAndRecover.modifyMessages(
+						entitiesConverted,
+						notificationModeConverted,
+					)
+					listToArray(
+						result,
+						{ x1: GroupScoped<Message> ->
+							groupScoped_toJs(
+								x1,
+								{ x2: Message ->
+									message_toJs(x2)
+								},
+							)
+						},
+					)
+				}
 			}
 
-			override fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<MessageJs>?> =
-					GlobalScope.promise {
+			override fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<MessageJs>?> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdConverted: String = entityId
 				val result = messageApi.inGroup.tryAndRecover.getMessage(
@@ -1297,8 +1832,7 @@ internal class MessageApiImplJs(
 				)
 			}
 
-			override fun getMessages(groupId: String, entityIds: Array<String>):
-					Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
+			override fun getMessages(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
 				val groupIdConverted: String = groupId
 				val entityIdsConverted: List<String> = arrayToList(
 					entityIds,
@@ -1354,8 +1888,7 @@ internal class MessageApiImplJs(
 						user_fromJs(nonNull1)
 					}
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> =
-						convertingOptionOrDefaultNonNull(
+				val delegatesConverted: Map<EntityReferenceInGroup, AccessLevel> = convertingOptionOrDefaultNonNull(
 					_options,
 					"delegates",
 					emptyMap()
@@ -1369,8 +1902,7 @@ internal class MessageApiImplJs(
 				) { secretId: SecretIdUseOptionJs ->
 					secretIdUseOption_fromJs(secretId)
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
-						convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -1418,8 +1950,7 @@ internal class MessageApiImplJs(
 						},
 					)
 				}
-				val delegatesConverted: Map<EntityReferenceInGroup, MessageDelegateOptions> =
-						EntityReferenceInGroupToMessageDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
+				val delegatesConverted: Map<EntityReferenceInGroup, MessageDelegateOptions> = EntityReferenceInGroupToMessageDelegateOptionsMapObject_delegate_delegateOptions_fromJs(delegates)
 				val userConverted: User? = convertingOptionOrDefaultNullable(
 					_options,
 					"user",
@@ -1436,8 +1967,7 @@ internal class MessageApiImplJs(
 				) { secretId: SecretIdUseOptionJs ->
 					secretIdUseOption_fromJs(secretId)
 				}
-				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? =
-						convertingOptionOrDefaultNullable(
+				val alternateRootDelegateReferenceConverted: EntityReferenceInGroup? = convertingOptionOrDefaultNullable(
 					_options,
 					"alternateRootDelegateReference",
 					null
@@ -1464,8 +1994,7 @@ internal class MessageApiImplJs(
 			}
 		}
 
-		override fun getEncryptionKeysOf(message: GroupScopedJs<MessageJs>): Promise<Array<String>> =
-				GlobalScope.promise {
+		override fun getEncryptionKeysOf(message: GroupScopedJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -1483,8 +2012,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun hasWriteAccess(message: GroupScopedJs<MessageJs>): Promise<Boolean> =
-				GlobalScope.promise {
+		override fun hasWriteAccess(message: GroupScopedJs<MessageJs>): Promise<Boolean> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -1497,8 +2025,7 @@ internal class MessageApiImplJs(
 			result
 		}
 
-		override fun decryptPatientIdOf(message: GroupScopedJs<MessageJs>):
-				Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
+		override fun decryptPatientIdOf(message: GroupScopedJs<MessageJs>): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -1516,8 +2043,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<MessageJs>,
-				delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
+		override fun createDelegationDeAnonymizationMetadata(entity: GroupScopedJs<MessageJs>, delegates: Array<EntityReferenceInGroupJs>): Promise<Unit> = GlobalScope.promise {
 			val entityConverted: GroupScoped<Message> = groupScoped_fromJs(
 				entity,
 				{ x1: MessageJs ->
@@ -1538,8 +2064,7 @@ internal class MessageApiImplJs(
 
 		}
 
-		override fun decrypt(messages: Array<GroupScopedJs<EncryptedMessageJs>>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
+		override fun decrypt(messages: Array<GroupScopedJs<EncryptedMessageJs>>): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
 			val messagesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
 				messages,
 				"messages",
@@ -1568,8 +2093,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun tryDecrypt(messages: Array<GroupScopedJs<EncryptedMessageJs>>):
-				Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
+		override fun tryDecrypt(messages: Array<GroupScopedJs<EncryptedMessageJs>>): Promise<Array<GroupScopedJs<MessageJs>>> = GlobalScope.promise {
 			val messagesConverted: List<GroupScoped<EncryptedMessage>> = arrayToList(
 				messages,
 				"messages",
@@ -1598,8 +2122,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun matchMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 			val result = messageApi.inGroup.matchMessagesBy(
@@ -1614,8 +2137,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun matchMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>):
-				Promise<Array<String>> = GlobalScope.promise {
+		override fun matchMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 			val result = messageApi.inGroup.matchMessagesBySorted(
@@ -1630,57 +2152,80 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.deleteMessageById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.deleteMessageById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.deleteMessagesByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.deleteMessagesByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
-				= GlobalScope.promise {
+		override fun purgeMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit> = GlobalScope.promise {
 			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
 				entityId,
 				{ x1: StoredDocumentIdentifierJs ->
@@ -1693,8 +2238,7 @@ internal class MessageApiImplJs(
 
 		}
 
-		override fun purgeMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
 				entityIds,
 				"entityIds",
@@ -1723,57 +2267,80 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun deleteMessage(message: GroupScopedJs<MessageJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
-				message,
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.deleteMessage(
-				messageConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
+					message,
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.deleteMessage(
+					messageConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val messagesConverted: List<GroupScoped<Message>> = arrayToList(
-				messages,
-				"messages",
-				{ x1: GroupScopedJs<MessageJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: MessageJs ->
-							message_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.deleteMessages(
-				messagesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messagesConverted: List<GroupScoped<Message>> = arrayToList(
+					messages,
+					"messages",
+					{ x1: GroupScopedJs<MessageJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: MessageJs ->
+								message_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.deleteMessages(
+					messagesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun purgeMessage(message: GroupScopedJs<MessageJs>): Promise<Unit> =
-				GlobalScope.promise {
+		override fun purgeMessage(message: GroupScopedJs<MessageJs>): Promise<Unit> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -1786,8 +2353,7 @@ internal class MessageApiImplJs(
 
 		}
 
-		override fun purgeMessages(messages: Array<GroupScopedJs<MessageJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
+		override fun purgeMessages(messages: Array<GroupScopedJs<MessageJs>>): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
 			val messagesConverted: List<GroupScoped<Message>> = arrayToList(
 				messages,
 				"messages",
@@ -1816,8 +2382,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun getDataOwnersWithAccessTo(message: GroupScopedJs<MessageJs>):
-				Promise<EntityAccessInformationJs> = GlobalScope.promise {
+		override fun getDataOwnersWithAccessTo(message: GroupScopedJs<MessageJs>): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
 				message,
 				{ x1: MessageJs ->
@@ -1853,10 +2418,20 @@ internal class MessageApiImplJs(
 						messageShareOptions_fromJs(nonNull1)
 					}
 				}
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
 				val result = messageApi.inGroup.shareWith(
 					delegateConverted,
 					messageConverted,
 					optionsConverted,
+					notificationModeConverted,
 				)
 				groupScoped_toJs(
 					result,
@@ -1867,31 +2442,44 @@ internal class MessageApiImplJs(
 			}
 		}
 
-		override fun shareWithMany(message: GroupScopedJs<DecryptedMessageJs>,
-				delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>):
-				Promise<GroupScopedJs<DecryptedMessageJs>> = GlobalScope.promise {
-			val messageConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
-				message,
-				{ x1: DecryptedMessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> =
-					EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
-			val result = messageApi.inGroup.shareWithMany(
-				messageConverted,
-				delegatesConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun shareWithMany(
+			message: GroupScopedJs<DecryptedMessageJs>,
+			delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>,
+			options: dynamic,
+		): Promise<GroupScopedJs<DecryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
+					message,
+					{ x1: DecryptedMessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val delegatesConverted: Map<EntityReferenceInGroup, MessageShareOptions> = EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions_fromJs(delegates)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.shareWithMany(
+					messageConverted,
+					delegatesConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
+		override fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 			val result = messageApi.inGroup.filterMessagesBy(
@@ -1911,8 +2499,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>):
-				Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
+		override fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 			val result = messageApi.inGroup.filterMessagesBySorted(
@@ -1932,204 +2519,299 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun createMessage(entity: GroupScopedJs<DecryptedMessageJs>):
-				Promise<GroupScopedJs<DecryptedMessageJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
-				entity,
-				{ x1: DecryptedMessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.createMessage(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun createMessage(entity: GroupScopedJs<DecryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<DecryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
+					entity,
+					{ x1: DecryptedMessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.createMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createMessages(entities: Array<GroupScopedJs<DecryptedMessageJs>>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<DecryptedMessageJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedMessageJs ->
-							message_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.createMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedMessage> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedMessage ->
-							message_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun createMessages(entities: Array<GroupScopedJs<DecryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<DecryptedMessageJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedMessageJs ->
+								message_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.createMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedMessage> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedMessage ->
+								message_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<DecryptedMessageJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.undeleteMessageById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>, options: dynamic): Promise<GroupScopedJs<DecryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.undeleteMessageById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.undeleteMessagesByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedMessage> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedMessage ->
-							message_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.undeleteMessagesByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedMessage> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedMessage ->
+								message_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessage(message: GroupScopedJs<MessageJs>):
-				Promise<GroupScopedJs<DecryptedMessageJs>> = GlobalScope.promise {
-			val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
-				message,
-				{ x1: MessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.undeleteMessage(
-				messageConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic): Promise<GroupScopedJs<DecryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messageConverted: GroupScoped<Message> = groupScoped_fromJs(
+					message,
+					{ x1: MessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.undeleteMessage(
+					messageConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun undeleteMessages(messages: Array<GroupScopedJs<DecryptedMessageJs>>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
-			val messagesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
-				messages,
-				"messages",
-				{ x1: GroupScopedJs<DecryptedMessageJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedMessageJs ->
-							message_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.undeleteMessages(
-				messagesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedMessage> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedMessage ->
-							message_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun undeleteMessages(messages: Array<GroupScopedJs<DecryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val messagesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
+					messages,
+					"messages",
+					{ x1: GroupScopedJs<DecryptedMessageJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedMessageJs ->
+								message_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.undeleteMessages(
+					messagesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedMessage> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedMessage ->
+								message_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun modifyMessage(entity: GroupScopedJs<DecryptedMessageJs>):
-				Promise<GroupScopedJs<DecryptedMessageJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
-				entity,
-				{ x1: DecryptedMessageJs ->
-					message_fromJs(x1)
-				},
-			)
-			val result = messageApi.inGroup.modifyMessage(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: DecryptedMessage ->
-					message_toJs(x1)
-				},
-			)
+		override fun modifyMessage(entity: GroupScopedJs<DecryptedMessageJs>, options: dynamic): Promise<GroupScopedJs<DecryptedMessageJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<DecryptedMessage> = groupScoped_fromJs(
+					entity,
+					{ x1: DecryptedMessageJs ->
+						message_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.modifyMessage(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: DecryptedMessage ->
+						message_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyMessages(entities: Array<GroupScopedJs<DecryptedMessageJs>>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<DecryptedMessageJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: DecryptedMessageJs ->
-							message_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = messageApi.inGroup.modifyMessages(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<DecryptedMessage> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: DecryptedMessage ->
-							message_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun modifyMessages(entities: Array<GroupScopedJs<DecryptedMessageJs>>, options: dynamic): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<DecryptedMessage>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<DecryptedMessageJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: DecryptedMessageJs ->
+								message_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = messageApi.inGroup.modifyMessages(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<DecryptedMessage> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: DecryptedMessage ->
+								message_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun getMessage(groupId: String, entityId: String):
-				Promise<GroupScopedJs<DecryptedMessageJs>?> = GlobalScope.promise {
+		override fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<DecryptedMessageJs>?> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdConverted: String = entityId
 			val result = messageApi.inGroup.getMessage(
@@ -2148,8 +2830,7 @@ internal class MessageApiImplJs(
 			)
 		}
 
-		override fun getMessages(groupId: String, entityIds: Array<String>):
-				Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
+		override fun getMessages(groupId: String, entityIds: Array<String>): Promise<Array<GroupScopedJs<DecryptedMessageJs>>> = GlobalScope.promise {
 			val groupIdConverted: String = groupId
 			val entityIdsConverted: List<String> = arrayToList(
 				entityIds,
@@ -2299,8 +2980,7 @@ internal class MessageApiImplJs(
 		}
 	}
 
-	override fun getEncryptionKeysOf(message: MessageJs): Promise<Array<String>> =
-			GlobalScope.promise {
+	override fun getEncryptionKeysOf(message: MessageJs): Promise<Array<String>> = GlobalScope.promise {
 		val messageConverted: Message = message_fromJs(message)
 		val result = messageApi.getEncryptionKeysOf(
 			messageConverted,
@@ -2321,8 +3001,7 @@ internal class MessageApiImplJs(
 		result
 	}
 
-	override fun decryptPatientIdOf(message: MessageJs): Promise<Array<EntityReferenceInGroupJs>> =
-			GlobalScope.promise {
+	override fun decryptPatientIdOf(message: MessageJs): Promise<Array<EntityReferenceInGroupJs>> = GlobalScope.promise {
 		val messageConverted: Message = message_fromJs(message)
 		val result = messageApi.decryptPatientIdOf(
 			messageConverted,
@@ -2335,8 +3014,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun createDelegationDeAnonymizationMetadata(entity: MessageJs, delegates: Array<String>):
-			Promise<Unit> = GlobalScope.promise {
+	override fun createDelegationDeAnonymizationMetadata(entity: MessageJs, delegates: Array<String>): Promise<Unit> = GlobalScope.promise {
 		val entityConverted: Message = message_fromJs(entity)
 		val delegatesConverted: Set<String> = arrayToSet(
 			delegates,
@@ -2352,8 +3030,7 @@ internal class MessageApiImplJs(
 
 	}
 
-	override fun decrypt(message: EncryptedMessageJs): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
+	override fun decrypt(message: EncryptedMessageJs): Promise<DecryptedMessageJs> = GlobalScope.promise {
 		val messageConverted: EncryptedMessage = message_fromJs(message)
 		val result = messageApi.decrypt(
 			messageConverted,
@@ -2369,8 +3046,7 @@ internal class MessageApiImplJs(
 		message_toJs(result)
 	}
 
-	override fun encryptOrValidate(messages: Array<MessageJs>): Promise<Array<EncryptedMessageJs>> =
-			GlobalScope.promise {
+	override fun encryptOrValidate(messages: Array<MessageJs>): Promise<Array<EncryptedMessageJs>> = GlobalScope.promise {
 		val messagesConverted: List<Message> = arrayToList(
 			messages,
 			"messages",
@@ -2389,8 +3065,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun getSecretIdsOf(message: MessageJs):
-			Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
+	override fun getSecretIdsOf(message: MessageJs): Promise<Record<String, Array<EntityReferenceInGroupJs>>> = GlobalScope.promise {
 		val messageConverted: Message = message_fromJs(message)
 		val result = messageApi.getSecretIdsOf(
 			messageConverted,
@@ -2411,8 +3086,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun matchMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<Array<String>> =
-			GlobalScope.promise {
+	override fun matchMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 		val result = messageApi.matchMessagesBy(
 			filterConverted,
@@ -2425,8 +3099,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
-			Promise<Array<String>> = GlobalScope.promise {
+	override fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 		val result = messageApi.matchMessagesBySorted(
 			filterConverted,
@@ -2439,35 +3112,63 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun deleteMessageById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
-			= GlobalScope.promise {
-		val entityIdConverted: String = entityId
-		val revConverted: String = rev
-		val result = messageApi.deleteMessageById(
-			entityIdConverted,
-			revConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteMessageById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdConverted: String = entityId
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.deleteMessageById(
+				entityIdConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = messageApi.deleteMessagesByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.deleteMessagesByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeMessageById(id: String, rev: String): Promise<Unit> = GlobalScope.promise {
@@ -2480,8 +3181,7 @@ internal class MessageApiImplJs(
 
 	}
 
-	override fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
+	override fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -2500,33 +3200,57 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun deleteMessage(message: MessageJs): Promise<StoredDocumentIdentifierJs> =
-			GlobalScope.promise {
-		val messageConverted: Message = message_fromJs(message)
-		val result = messageApi.deleteMessage(
-			messageConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteMessage(message: MessageJs, options: dynamic): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val messageConverted: Message = message_fromJs(message)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.deleteMessage(
+				messageConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>>
-			= GlobalScope.promise {
-		val messagesConverted: List<Message> = arrayToList(
-			messages,
-			"messages",
-			{ x1: MessageJs ->
-				message_fromJs(x1)
-			},
-		)
-		val result = messageApi.deleteMessages(
-			messagesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val messagesConverted: List<Message> = arrayToList(
+				messages,
+				"messages",
+				{ x1: MessageJs ->
+					message_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.deleteMessages(
+				messagesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeMessage(message: MessageJs): Promise<Unit> = GlobalScope.promise {
@@ -2537,8 +3261,7 @@ internal class MessageApiImplJs(
 
 	}
 
-	override fun purgeMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>>
-			= GlobalScope.promise {
+	override fun purgeMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
 		val messagesConverted: List<Message> = arrayToList(
 			messages,
 			"messages",
@@ -2557,8 +3280,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun getDataOwnersWithAccessTo(message: MessageJs): Promise<EntityAccessInformationJs> =
-			GlobalScope.promise {
+	override fun getDataOwnersWithAccessTo(message: MessageJs): Promise<EntityAccessInformationJs> = GlobalScope.promise {
 		val messageConverted: Message = message_fromJs(message)
 		val result = messageApi.getDataOwnersWithAccessTo(
 			messageConverted,
@@ -2584,38 +3306,62 @@ internal class MessageApiImplJs(
 					messageShareOptions_fromJs(nonNull1)
 				}
 			}
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
 			val result = messageApi.shareWith(
 				delegateIdConverted,
 				messageConverted,
 				optionsConverted,
+				notificationModeConverted,
 			)
 			message_toJs(result)
 		}
 	}
 
-	override fun shareWithMany(message: DecryptedMessageJs,
-			delegates: Record<String, MessageShareOptionsJs>): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val messageConverted: DecryptedMessage = message_fromJs(message)
-		val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
-			delegates,
-			"delegates",
-			{ x1: String ->
-				x1
-			},
-			{ x1: MessageShareOptionsJs ->
-				messageShareOptions_fromJs(x1)
-			},
-		)
-		val result = messageApi.shareWithMany(
-			messageConverted,
-			delegatesConverted,
-		)
-		message_toJs(result)
+	override fun shareWithMany(
+		message: DecryptedMessageJs,
+		delegates: Record<String, MessageShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val messageConverted: DecryptedMessage = message_fromJs(message)
+			val delegatesConverted: Map<String, MessageShareOptions> = objectToMap(
+				delegates,
+				"delegates",
+				{ x1: String ->
+					x1
+				},
+				{ x1: MessageShareOptionsJs ->
+					messageShareOptions_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.shareWithMany(
+				messageConverted,
+				delegatesConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
-			Promise<PaginatedListIteratorJs<DecryptedMessageJs>> = GlobalScope.promise {
+	override fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<DecryptedMessageJs>> = GlobalScope.promise {
 		val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
 		val result = messageApi.filterMessagesBy(
 			filterConverted,
@@ -2628,8 +3374,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
-			Promise<PaginatedListIteratorJs<DecryptedMessageJs>> = GlobalScope.promise {
+	override fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>): Promise<PaginatedListIteratorJs<DecryptedMessageJs>> = GlobalScope.promise {
 		val filterConverted: SortableFilterOptions<Message> = sortableFilterOptions_fromJs(filter)
 		val result = messageApi.filterMessagesBySorted(
 			filterConverted,
@@ -2642,131 +3387,243 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun createMessage(entity: DecryptedMessageJs): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val entityConverted: DecryptedMessage = message_fromJs(entity)
-		val result = messageApi.createMessage(
-			entityConverted,
-		)
-		message_toJs(result)
+	override fun createMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: DecryptedMessage = message_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.createMessage(
+				entityConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun createMessages(entities: Array<DecryptedMessageJs>):
-			Promise<Array<DecryptedMessageJs>> = GlobalScope.promise {
-		val entitiesConverted: List<DecryptedMessage> = arrayToList(
-			entities,
-			"entities",
-			{ x1: DecryptedMessageJs ->
-				message_fromJs(x1)
-			},
-		)
-		val result = messageApi.createMessages(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedMessage ->
-				message_toJs(x1)
-			},
-		)
+	override fun createMessages(entities: Array<DecryptedMessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<DecryptedMessage> = arrayToList(
+				entities,
+				"entities",
+				{ x1: DecryptedMessageJs ->
+					message_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.createMessages(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedMessage ->
+					message_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun createMessageInTopic(entity: DecryptedMessageJs): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val entityConverted: DecryptedMessage = message_fromJs(entity)
-		val result = messageApi.createMessageInTopic(
-			entityConverted,
-		)
-		message_toJs(result)
+	override fun createMessageInTopic(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: DecryptedMessage = message_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.createMessageInTopic(
+				entityConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun undeleteMessageById(id: String, rev: String): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val idConverted: String = id
-		val revConverted: String = rev
-		val result = messageApi.undeleteMessageById(
-			idConverted,
-			revConverted,
-		)
-		message_toJs(result)
+	override fun undeleteMessageById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val idConverted: String = id
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.undeleteMessageById(
+				idConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DecryptedMessageJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = messageApi.undeleteMessagesByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedMessage ->
-				message_toJs(x1)
-			},
-		)
+	override fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedMessageJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.undeleteMessagesByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedMessage ->
+					message_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteMessage(message: MessageJs): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val messageConverted: Message = message_fromJs(message)
-		val result = messageApi.undeleteMessage(
-			messageConverted,
-		)
-		message_toJs(result)
+	override fun undeleteMessage(message: MessageJs, options: dynamic): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val messageConverted: Message = message_fromJs(message)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.undeleteMessage(
+				messageConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<DecryptedMessageJs>> =
-			GlobalScope.promise {
-		val messagesConverted: List<Message> = arrayToList(
-			messages,
-			"messages",
-			{ x1: MessageJs ->
-				message_fromJs(x1)
-			},
-		)
-		val result = messageApi.undeleteMessages(
-			messagesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedMessage ->
-				message_toJs(x1)
-			},
-		)
+	override fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val messagesConverted: List<Message> = arrayToList(
+				messages,
+				"messages",
+				{ x1: MessageJs ->
+					message_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.undeleteMessages(
+				messagesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedMessage ->
+					message_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun modifyMessage(entity: DecryptedMessageJs): Promise<DecryptedMessageJs> =
-			GlobalScope.promise {
-		val entityConverted: DecryptedMessage = message_fromJs(entity)
-		val result = messageApi.modifyMessage(
-			entityConverted,
-		)
-		message_toJs(result)
+	override fun modifyMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: DecryptedMessage = message_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.modifyMessage(
+				entityConverted,
+				notificationModeConverted,
+			)
+			message_toJs(result)
+		}
 	}
 
-	override fun modifyMessages(entities: Array<DecryptedMessageJs>):
-			Promise<Array<DecryptedMessageJs>> = GlobalScope.promise {
-		val entitiesConverted: List<DecryptedMessage> = arrayToList(
-			entities,
-			"entities",
-			{ x1: DecryptedMessageJs ->
-				message_fromJs(x1)
-			},
-		)
-		val result = messageApi.modifyMessages(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedMessage ->
-				message_toJs(x1)
-			},
-		)
+	override fun modifyMessages(entities: Array<DecryptedMessageJs>, options: dynamic): Promise<Array<DecryptedMessageJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<DecryptedMessage> = arrayToList(
+				entities,
+				"entities",
+				{ x1: DecryptedMessageJs ->
+					message_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.modifyMessages(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedMessage ->
+					message_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun getMessage(entityId: String): Promise<DecryptedMessageJs?> = GlobalScope.promise {
@@ -2781,8 +3638,7 @@ internal class MessageApiImplJs(
 		)
 	}
 
-	override fun getMessages(entityIds: Array<String>): Promise<Array<DecryptedMessageJs>> =
-			GlobalScope.promise {
+	override fun getMessages(entityIds: Array<String>): Promise<Array<DecryptedMessageJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -2806,29 +3662,43 @@ internal class MessageApiImplJs(
 		time: Double?,
 		readStatus: Boolean,
 		userId: String?,
-	): Promise<Array<DecryptedMessageJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<String> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: String ->
-				x1
-			},
-		)
-		val timeConverted: Long? = numberToLong(time, "time")
-		val readStatusConverted: Boolean = readStatus
-		val userIdConverted: String? = undefinedToNull(userId)
-		val result = messageApi.setMessagesReadStatus(
-			entityIdsConverted,
-			timeConverted,
-			readStatusConverted,
-			userIdConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DecryptedMessage ->
-				message_toJs(x1)
-			},
-		)
+		options: dynamic,
+	): Promise<Array<DecryptedMessageJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<String> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: String ->
+					x1
+				},
+			)
+			val timeConverted: Long? = numberToLong(time, "time")
+			val readStatusConverted: Boolean = readStatus
+			val userIdConverted: String? = undefinedToNull(userId)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = messageApi.setMessagesReadStatus(
+				entityIdsConverted,
+				timeConverted,
+				readStatusConverted,
+				userIdConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DecryptedMessage ->
+					message_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun subscribeToEvents(
@@ -2846,8 +3716,7 @@ internal class MessageApiImplJs(
 				},
 			)
 			val filterConverted: FilterOptions<Message> = filterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
-					convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

@@ -52,6 +52,7 @@ class InternalCryptoApiImpl(
 		exchangeDataManager.clearOrRepopulateCache()
 		exchangeKeysManager.requestCacheReload()
 		secureDelegationsManager.clearCachedDataOwnersInfo()
+		delegationsDeAnonymization.clearCache()
 	}
 }
 

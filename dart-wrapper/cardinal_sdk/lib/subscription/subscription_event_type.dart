@@ -3,7 +3,8 @@
 
 enum SubscriptionEventType {
 	create,
-	update;
+	update,
+	securityMetadataUpdate;
 
 	static String encode(SubscriptionEventType value) {
 		switch (value) {
@@ -11,6 +12,8 @@ enum SubscriptionEventType {
 				return 'Create';
 			case SubscriptionEventType.update:
 				return 'Update';
+			case SubscriptionEventType.securityMetadataUpdate:
+				return 'SecurityMetadataUpdate';
 			}
 	}
 
@@ -21,6 +24,8 @@ enum SubscriptionEventType {
 				return SubscriptionEventType.create;
 			case "Update":
 				return SubscriptionEventType.update;
+			case "SecurityMetadataUpdate":
+				return SubscriptionEventType.securityMetadataUpdate;
 			default:
 				throw ArgumentError('Invalid SubscriptionEventType entry value $data');
 			}

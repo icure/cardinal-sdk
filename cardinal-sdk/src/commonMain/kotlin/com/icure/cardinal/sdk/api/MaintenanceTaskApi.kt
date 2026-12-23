@@ -14,6 +14,7 @@ import com.icure.cardinal.sdk.model.User
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -30,19 +31,32 @@ interface MaintenanceTaskBasicFlavourlessApi {
 	 * Deletes a maintenanceTask. If you don't have write access to the maintenanceTask the method will fail.
 	 * @param entityId id of the maintenanceTask.
 	 * @param rev the latest known rev of the maintenanceTask to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted maintenanceTask.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteMaintenanceTaskById(entityId: String, rev: String): DocIdentifier
+	suspend fun deleteMaintenanceTaskById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): DocIdentifier
 
 	/**
 	 * Deletes many maintenanceTasks. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the maintenanceTasks to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted maintenanceTasks. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteMaintenanceTasksByIds(entityIds: List<StoredDocumentIdentifier>): List<DocIdentifier>
+	suspend fun deleteMaintenanceTasksByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<DocIdentifier>
 
 	/**
 	 * Permanently deletes a maintenanceTask.
@@ -55,22 +69,41 @@ interface MaintenanceTaskBasicFlavourlessApi {
 	/**
 	 * Deletes a maintenanceTask. If you don't have write access to the maintenanceTask the method will fail.
 	 * @param maintenanceTask the maintenanceTask to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted maintenanceTask.
 	 * @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
-	suspend fun deleteMaintenanceTask(maintenanceTask: MaintenanceTask): DocIdentifier =
-		deleteMaintenanceTaskById(maintenanceTask.id, requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" })
+	suspend fun deleteMaintenanceTask(
+		maintenanceTask: MaintenanceTask,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): DocIdentifier =
+		deleteMaintenanceTaskById(
+			maintenanceTask.id,
+			requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" },
+			notificationMode,
+		)
 
 	/**
 	 * Deletes many maintenanceTasks. Ignores maintenanceTask for which you don't have write access or that don't match the latest revision.
 	 * @param maintenanceTasks the maintenanceTasks to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted maintenanceTasks. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteMaintenanceTasks(maintenanceTasks: List<MaintenanceTask>): List<DocIdentifier> =
-		deleteMaintenanceTasksByIds(maintenanceTasks.map { maintenanceTask ->
-			StoredDocumentIdentifier(maintenanceTask.id, requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" })
-		})
+	suspend fun deleteMaintenanceTasks(
+		maintenanceTasks: List<MaintenanceTask>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<DocIdentifier> =
+		deleteMaintenanceTasksByIds(
+			maintenanceTasks.map { maintenanceTask ->
+				StoredDocumentIdentifier(maintenanceTask.id, requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" })
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a maintenanceTask.
@@ -87,36 +120,65 @@ interface MaintenanceTaskBasicFlavouredApi<E : MaintenanceTask> {
 	/**
 	 * Create a new maintenance task. The provided maintenance task must have the encryption metadata initialized.
 	 * @param entity a maintenance task with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created maintenance task with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createMaintenanceTask(entity: E): E
+	suspend fun createMaintenanceTask(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a maintenanceTask that was marked as deleted.
 	 * @param maintenanceTask the maintenanceTask to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored maintenanceTask.
 	 * @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
-	suspend fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTask): MaintenanceTask =
-		undeleteMaintenanceTaskById(maintenanceTask.id, requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" })
+	suspend fun undeleteMaintenanceTask(
+		maintenanceTask: MaintenanceTask,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): MaintenanceTask =
+		undeleteMaintenanceTaskById(
+			maintenanceTask.id,
+			requireNotNull(maintenanceTask.rev) { "Can't delete a maintenanceTask that has no rev" },
+			notificationMode,
+		)
 
 	/**
 	 * Restores a maintenanceTask that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteMaintenanceTaskById(id: String, rev: String): E
+	suspend fun undeleteMaintenanceTaskById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies a maintenance task. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a maintenance task with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the maintenance task updated with the provided content and a new revision.
 	 */
-	suspend fun modifyMaintenanceTask(entity: E): E
+	suspend fun modifyMaintenanceTask(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Get a maintenance task by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -150,13 +212,17 @@ interface MaintenanceTaskFlavouredApi<E : MaintenanceTask> : MaintenanceTaskBasi
 	 * @param options specifies how the maintenance task will be shared. By default, all data available to the current user
 	 * will be shared, and the delegate will have the same permissions as the current user on the maintenance task. Refer
 	 * to the documentation of [MaintenanceTaskShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated maintenance task if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		maintenanceTask: E,
 		@DefaultValue("null")
-		options: MaintenanceTaskShareOptions? = null
+		options: MaintenanceTaskShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -168,11 +234,15 @@ interface MaintenanceTaskFlavouredApi<E : MaintenanceTask> : MaintenanceTaskBasi
 	 * @param maintenanceTask the maintenance task to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated maintenance task.
 	 */
 	suspend fun shareWithMany(
 		maintenanceTask: E,
-		delegates: Map<String, MaintenanceTaskShareOptions>
+		delegates: Map<String, MaintenanceTaskShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**

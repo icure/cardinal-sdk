@@ -21,6 +21,7 @@ import com.icure.cardinal.sdk.model.User
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -34,19 +35,32 @@ interface TopicBasicFlavourlessApi {
 	 * Deletes a topic. If you don't have write access to the topic the method will fail.
 	 * @param entityId id of the topic.
 	 * @param rev the latest known rev of the topic to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted topic.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteTopicById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deleteTopicById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many topics. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the topics to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted topics. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteTopicsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deleteTopicsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a topic.
@@ -67,20 +81,32 @@ interface TopicBasicFlavourlessApi {
 	/**
 	 * Deletes a topic. If you don't have write access to the topic the method will fail.
 	 * @param topic the topic to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted topic.
 	 * @throws RevisionConflictException if the provided topic doesn't match the latest known revision
 	 */
-	suspend fun deleteTopic(topic: Topic): StoredDocumentIdentifier =
-		deleteTopicById(topic.id, requireNotNull(topic.rev) { "Can't delete a topic that has no rev" })
+	suspend fun deleteTopic(
+		topic: Topic,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deleteTopicById(topic.id, requireNotNull(topic.rev) { "Can't delete a topic that has no rev" }, notificationMode)
 
 	/**
 	 * Deletes many topics. Ignores topic for which you don't have write access or that don't match the latest revision.
 	 * @param topics the topics to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted topics. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteTopics(topics: List<Topic>): List<StoredDocumentIdentifier> =
-		deleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() })
+	suspend fun deleteTopics(
+		topics: List<Topic>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Permanently deletes a topic.
@@ -115,12 +141,20 @@ interface TopicBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.deleteTopicById]
 	 */
-	suspend fun deleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deleteTopicById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.deleteTopicsByIds]
 	 */
-	suspend fun deleteTopicsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deleteTopicsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.purgeTopicById]
@@ -135,14 +169,22 @@ interface TopicBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.deleteTopic]
 	 */
-	suspend fun deleteTopic(topic: GroupScoped<Topic>): GroupScoped<StoredDocumentIdentifier> =
-		deleteTopicById(topic.toStoredDocumentIdentifier())
+	suspend fun deleteTopic(
+		topic: GroupScoped<Topic>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deleteTopicById(topic.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.deleteTopics]
 	 */
-	suspend fun deleteTopics(topics: List<GroupScoped<Topic>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deleteTopicsByIds(topics.toStoredDocumentIdentifier())
+	suspend fun deleteTopics(
+		topics: List<GroupScoped<Topic>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deleteTopicsByIds(topics.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [TopicBasicFlavourlessApi.purgeTopic]
@@ -168,70 +210,119 @@ interface TopicBasicFlavouredApi<E : Topic> {
 	/**
 	 * Create a new topic. The provided topic must have the encryption metadata initialized.
 	 * @param entity a topic with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created topic with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createTopic(entity: E): E
+	suspend fun createTopic(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Create multiple topics. All the provided topics must have the encryption metadata initialized, otherwise
 	 * this method fails without doing anything.
 	 * @param entities topics with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created topics with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of any topic in the input was not initialized.
 	 */
-	suspend fun createTopics(entities: List<E>): List<E>
+	suspend fun createTopics(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a topic that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteTopicById(id: String, rev: String): E
+	suspend fun undeleteTopicById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a batch of topics that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the topics to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteTopicsByIds(entityIds: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeleteTopicsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a topic that was marked as deleted.
 	 * @param topic the topic to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored topic.
 	 * @throws RevisionConflictException if the provided topic doesn't match the latest known revision
 	 */
-	suspend fun undeleteTopic(topic: Topic): E =
-		undeleteTopicById(topic.id, requireNotNull(topic.rev) { "Can't delete a topic that has no rev" })
+	suspend fun undeleteTopic(
+		topic: Topic,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E =
+		undeleteTopicById(topic.id, requireNotNull(topic.rev) { "Can't delete a topic that has no rev" }, notificationMode)
 
 	/**
 	 * Restores a batch of topics that were marked as deleted.
 	 * @param topics the topics to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteTopics(topics: List<Topic>): List<E> =
-		undeleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteTopics(
+		topics: List<Topic>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a topic. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a topic with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the topic updated with the provided content and a new revision.
 	 */
-	suspend fun modifyTopic(entity: E): E
+	suspend fun modifyTopic(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies multiple topics. Ignores all topics for which you don't have write access.
 	 * Flavoured method.
 	 * @param entities topics with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated topics with a new revision.
 	 */
-	suspend fun modifyTopics(entities: List<E>): List<E>
+	suspend fun modifyTopics(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a topic by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -259,9 +350,17 @@ interface TopicBasicFlavouredApi<E : Topic> {
 	 * @param entityId id of the topic
 	 * @param dataOwnerId id of the new participant
 	 * @param topicRole the role that the participant will have in the topic
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated topic
 	 */
-	suspend fun addParticipant(entityId: String, dataOwnerId: String, topicRole: TopicRole): E
+	suspend fun addParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		topicRole: TopicRole,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Removes a participant from a topic. The participant will not be able anymore to search for messages of that topic.
@@ -269,53 +368,92 @@ interface TopicBasicFlavouredApi<E : Topic> {
 	 * to it through delegations.
 	 * @param entityId id of the topic
 	 * @param dataOwnerId id of the participant to remove
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated topic
 	 */
-	suspend fun removeParticipant(entityId: String, dataOwnerId: String): E
+	suspend fun removeParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 }
 
 interface TopicBasicFlavouredInGroupApi<E : Topic> {
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.createTopic]
 	 */
-	suspend fun createTopic(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun createTopic(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.createTopics]
 	 */
-	suspend fun createTopics(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createTopics(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.undeleteTopicById]
 	 */
-	suspend fun undeleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeleteTopicById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.undeleteTopicsByIds]
 	 */
-	suspend fun undeleteTopicsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeleteTopicsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.undeleteTopic]
 	 */
-	suspend fun undeleteTopic(topic: GroupScoped<Topic>): GroupScoped<E> =
-		undeleteTopicById(topic.toStoredDocumentIdentifier())
+	suspend fun undeleteTopic(
+		topic: GroupScoped<Topic>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeleteTopicById(topic.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.undeleteTopics]
 	 */
-	suspend fun undeleteTopics(topics: List<GroupScoped<E>>): List<GroupScoped<E>> =
-		undeleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteTopics(
+		topics: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeleteTopicsByIds(topics.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.modifyTopic]
 	 */
-	suspend fun modifyTopic(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyTopic(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.modifyTopics]
 	 */
-	suspend fun modifyTopics(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyTopics(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [TopicBasicFlavouredApi.getTopic]
@@ -341,13 +479,17 @@ interface TopicFlavouredApi<E : Topic> : TopicBasicFlavouredApi<E> {
 	 * @param options specifies how the topic will be shared. By default, all data available to the current user
 	 * will be shared, and the delegate will have the same permissions as the current user on the topic. Refer
 	 * to the documentation of [TopicShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated topic if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		topic: E,
 		@DefaultValue("null")
-		options: TopicShareOptions? = null
+		options: TopicShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -359,11 +501,15 @@ interface TopicFlavouredApi<E : Topic> : TopicBasicFlavouredApi<E> {
 	 * @param topic the topic to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated topic.
 	 */
 	suspend fun shareWithMany(
 		topic: E,
-		delegates: Map<String, TopicShareOptions>
+		delegates: Map<String, TopicShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -405,7 +551,9 @@ interface TopicFlavouredInGroupApi<E : Topic> : TopicBasicFlavouredInGroupApi<E>
 		delegate: EntityReferenceInGroup,
 		topic: GroupScoped<E>,
 		@DefaultValue("null")
-		options: TopicShareOptions? = null
+		options: TopicShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -413,7 +561,9 @@ interface TopicFlavouredInGroupApi<E : Topic> : TopicBasicFlavouredInGroupApi<E>
 	 */
 	suspend fun shareWithMany(
 		topic: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**

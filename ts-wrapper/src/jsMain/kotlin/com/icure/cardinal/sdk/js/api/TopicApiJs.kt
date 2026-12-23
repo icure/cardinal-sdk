@@ -52,8 +52,7 @@ public external interface TopicApiJs {
 
 	public fun decryptPatientIdOf(topic: TopicJs): Promise<Array<EntityReferenceInGroupJs>>
 
-	public fun createDelegationDeAnonymizationMetadata(entity: TopicJs, delegates: Array<String>):
-			Promise<Unit>
+	public fun createDelegationDeAnonymizationMetadata(entity: TopicJs, delegates: Array<String>): Promise<Unit>
 
 	public fun decrypt(topic: EncryptedTopicJs): Promise<DecryptedTopicJs>
 
@@ -63,19 +62,21 @@ public external interface TopicApiJs {
 
 	public fun matchTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>): Promise<Array<String>>
 
-	public fun deleteTopicById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deleteTopicById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeTopicById(id: String, rev: String): Promise<Unit>
 
-	public fun purgeTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun purgeTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteTopic(topic: TopicJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteTopic(topic: TopicJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteTopics(topics: Array<TopicJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteTopics(topics: Array<TopicJs>, options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeTopic(topic: TopicJs): Promise<Unit>
 
@@ -89,31 +90,35 @@ public external interface TopicApiJs {
 		options: dynamic,
 	): Promise<DecryptedTopicJs>
 
-	public fun shareWithMany(topic: DecryptedTopicJs, delegates: Record<String, TopicShareOptionsJs>):
-			Promise<DecryptedTopicJs>
+	public fun shareWithMany(
+		topic: DecryptedTopicJs,
+		delegates: Record<String, TopicShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedTopicJs>
 
-	public fun filterTopicsBy(filter: FilterOptionsJs<TopicJs>):
-			Promise<PaginatedListIteratorJs<DecryptedTopicJs>>
+	public fun filterTopicsBy(filter: FilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<DecryptedTopicJs>>
 
-	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>):
-			Promise<PaginatedListIteratorJs<DecryptedTopicJs>>
+	public fun filterTopicsBySorted(filter: SortableFilterOptionsJs<TopicJs>): Promise<PaginatedListIteratorJs<DecryptedTopicJs>>
 
-	public fun createTopic(entity: DecryptedTopicJs): Promise<DecryptedTopicJs>
+	public fun createTopic(entity: DecryptedTopicJs, options: dynamic): Promise<DecryptedTopicJs>
 
-	public fun createTopics(entities: Array<DecryptedTopicJs>): Promise<Array<DecryptedTopicJs>>
+	public fun createTopics(entities: Array<DecryptedTopicJs>, options: dynamic): Promise<Array<DecryptedTopicJs>>
 
-	public fun undeleteTopicById(id: String, rev: String): Promise<DecryptedTopicJs>
+	public fun undeleteTopicById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedTopicJs>
 
-	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DecryptedTopicJs>>
+	public fun undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DecryptedTopicJs>>
 
-	public fun undeleteTopic(topic: TopicJs): Promise<DecryptedTopicJs>
+	public fun undeleteTopic(topic: TopicJs, options: dynamic): Promise<DecryptedTopicJs>
 
-	public fun undeleteTopics(topics: Array<TopicJs>): Promise<Array<DecryptedTopicJs>>
+	public fun undeleteTopics(topics: Array<TopicJs>, options: dynamic): Promise<Array<DecryptedTopicJs>>
 
-	public fun modifyTopic(entity: DecryptedTopicJs): Promise<DecryptedTopicJs>
+	public fun modifyTopic(entity: DecryptedTopicJs, options: dynamic): Promise<DecryptedTopicJs>
 
-	public fun modifyTopics(entities: Array<DecryptedTopicJs>): Promise<Array<DecryptedTopicJs>>
+	public fun modifyTopics(entities: Array<DecryptedTopicJs>, options: dynamic): Promise<Array<DecryptedTopicJs>>
 
 	public fun getTopic(entityId: String): Promise<DecryptedTopicJs?>
 
@@ -123,9 +128,14 @@ public external interface TopicApiJs {
 		entityId: String,
 		dataOwnerId: String,
 		topicRole: String,
+		options: dynamic,
 	): Promise<DecryptedTopicJs>
 
-	public fun removeParticipant(entityId: String, dataOwnerId: String): Promise<DecryptedTopicJs>
+	public fun removeParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		options: dynamic,
+	): Promise<DecryptedTopicJs>
 
 	public fun subscribeToEvents(
 		events: Array<String>,

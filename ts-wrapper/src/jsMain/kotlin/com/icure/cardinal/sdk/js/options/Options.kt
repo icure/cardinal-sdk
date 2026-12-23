@@ -2,6 +2,7 @@ package com.icure.cardinal.sdk.js.options
 
  import com.icure.cardinal.sdk.js.crypto.CryptoStrategiesBridge
 import com.icure.cardinal.sdk.js.model.userGroup_toJs
+import com.icure.cardinal.sdk.js.options.external.AnonymousDataOwnerNotificationModesJs
 import com.icure.cardinal.sdk.js.options.external.AnonymousSdkOptionsJs
 import com.icure.cardinal.sdk.js.options.external.BasicSdkOptionsJs
 import com.icure.cardinal.sdk.js.options.external.BasicToFullSdkOptionsJs
@@ -21,6 +22,8 @@ import com.icure.cardinal.sdk.options.EntityListDecodingStrategy
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.options.MalformedEntity
 import com.icure.cardinal.sdk.options.SdkOptions
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.kryptom.crypto.CryptoService
 import com.icure.kryptom.crypto.external.XCryptoService
 import com.icure.kryptom.crypto.external.adaptCryptoServiceForExternal
@@ -56,6 +59,22 @@ suspend fun SdkOptionsJs.toKt(): SdkOptions {
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultSdkOptions.entityListDecodingStrategy,
 		designDocSchemaVersion = this.designDocSchemaVersion,
+		defaultAnonymousDataOwnerNotificationModes = this.defaultAnonymousDataOwnerNotificationModes?.toKt()
+			?: defaultSdkOptions.defaultAnonymousDataOwnerNotificationModes,
+	)
+}
+
+private fun AnonymousDataOwnerNotificationModesJs.toKt(): AnonymousDataOwnerNotificationModes {
+	val defaults = AnonymousDataOwnerNotificationModes()
+	fun String?.toMode(default: AnonymousDataOwnerNotificationMode) = this?.let { AnonymousDataOwnerNotificationMode.valueOf(it) } ?: default
+	return AnonymousDataOwnerNotificationModes(
+		calendarItem = calendarItem.toMode(defaults.calendarItem),
+		contact = contact.toMode(defaults.contact),
+		healthElement = healthElement.toMode(defaults.healthElement),
+		maintenanceTask = maintenanceTask.toMode(defaults.maintenanceTask),
+		message = message.toMode(defaults.message),
+		patient = patient.toMode(defaults.patient),
+		topic = topic.toMode(defaults.topic),
 	)
 }
 
@@ -74,6 +93,8 @@ suspend fun BasicSdkOptionsJs.toKt(): BasicSdkOptions {
 		entityListDecodingStrategy = this.entityListDecodingStrategy?.toKt()
 			?: defaultApiOptions.entityListDecodingStrategy,
 		designDocSchemaVersion = this.designDocSchemaVersion,
+		defaultAnonymousDataOwnerNotificationModes = this.defaultAnonymousDataOwnerNotificationModes?.toKt()
+			?: defaultApiOptions.defaultAnonymousDataOwnerNotificationModes,
 	)
 }
 

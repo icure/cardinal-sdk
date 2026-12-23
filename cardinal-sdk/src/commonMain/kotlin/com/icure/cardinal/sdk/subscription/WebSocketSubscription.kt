@@ -100,6 +100,7 @@ internal class WebSocketSubscription<E : Identifiable<String>> private construct
 						when (it) {
 							com.icure.cardinal.sdk.subscription.SubscriptionEventType.Create -> SubscriptionEventType.Create
 							com.icure.cardinal.sdk.subscription.SubscriptionEventType.Update -> SubscriptionEventType.Update
+							com.icure.cardinal.sdk.subscription.SubscriptionEventType.SecurityMetadataUpdate -> SubscriptionEventType.SecurityMetadataUpdate
 						}
 					},
 					filter = FilterChain(

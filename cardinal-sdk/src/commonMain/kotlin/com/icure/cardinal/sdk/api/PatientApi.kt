@@ -24,6 +24,7 @@ import com.icure.cardinal.sdk.model.couchdb.SortDirection
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -36,19 +37,32 @@ interface PatientBasicFlavourlessApi {
 	 * Deletes a patient. If you don't have write access to the patient the method will fail.
 	 * @param entityId id of the patient.
 	 * @param rev the latest known rev of the patient to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted patient.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deletePatientById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deletePatientById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many patients. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the patients to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted patients. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deletePatientsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deletePatientsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a patient.
@@ -69,22 +83,37 @@ interface PatientBasicFlavourlessApi {
 	/**
 	 * Deletes a patient. If you don't have write access to the patient the method will fail.
 	 * @param patient the patient to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted patient.
 	 * @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
-	suspend fun deletePatient(patient: Patient): StoredDocumentIdentifier =
-		deletePatientById(patient.id, requireNotNull(patient.rev) { "Can't delete a patient that has no rev" })
+	suspend fun deletePatient(
+		patient: Patient,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deletePatientById(patient.id, requireNotNull(patient.rev) { "Can't delete a patient that has no rev" }, notificationMode)
 
 	/**
 	 * Deletes many patients. Ignores patient for which you don't have write access or that don't match the latest revision.
 	 * @param patients the patients to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted patients. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deletePatients(patients: List<Patient>): List<StoredDocumentIdentifier> =
-		deletePatientsByIds(patients.map { patient ->
-			patient.toStoredDocumentIdentifier()
-		})
+	suspend fun deletePatients(
+		patients: List<Patient>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deletePatientsByIds(
+			patients.map { patient ->
+				patient.toStoredDocumentIdentifier()
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a patient.
@@ -117,12 +146,20 @@ interface PatientBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.deletePatientById]
 	 */
-	suspend fun deletePatientById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deletePatientById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.deletePatientsByIds]
 	 */
-	suspend fun deletePatientsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deletePatientsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.purgePatientById]
@@ -137,14 +174,22 @@ interface PatientBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.deletePatient]
 	 */
-	suspend fun deletePatient(patient: GroupScoped<Patient>): GroupScoped<StoredDocumentIdentifier> =
-		deletePatientById(patient.toStoredDocumentIdentifier())
+	suspend fun deletePatient(
+		patient: GroupScoped<Patient>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deletePatientById(patient.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.deletePatients]
 	 */
-	suspend fun deletePatients(patients: List<GroupScoped<Patient>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() })
+	suspend fun deletePatients(
+		patients: List<GroupScoped<Patient>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [PatientBasicFlavourlessApi.purgePatient]
@@ -164,61 +209,104 @@ interface PatientBasicFlavouredApi<E : Patient> {
 	/**
 	 * Create a new patient. The provided patient must have the encryption metadata initialized.
 	 * @param patient a patient with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created patient with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input wasn't initialized.
 	 */
-	suspend fun createPatient(patient: E): E
+	suspend fun createPatient(
+		patient: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Bulk version of [createPatient], returns all the successfully created patients.
 	 * If a patient couldn't be created (for example because there is already a patient with the same id) it will be
 	 * excluded from the result.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	suspend fun createPatients(patients: List<E>): List<E>
+	suspend fun createPatients(
+		patients: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a patient that was marked as deleted.
 	 * @param patient the patient to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored patient.
 	 * @throws RevisionConflictException if the provided patient doesn't match the latest known revision
 	 */
-	suspend fun undeletePatient(patient: Patient): Patient =
-		undeletePatientById(patient.id, requireNotNull(patient.rev) { "Can't delete a patient that has no rev" })
+	suspend fun undeletePatient(
+		patient: Patient,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): Patient =
+		undeletePatientById(patient.id, requireNotNull(patient.rev) { "Can't delete a patient that has no rev" }, notificationMode)
 
 	/**
 	 * Restores a batch of patients that were marked as deleted.
 	 * @param patients the patients to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored patients. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeletePatients(patients: List<Patient>): List<E> =
-		undeletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeletePatients(
+		patients: List<Patient>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a patient. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a patient with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the patient updated with the provided content and a new revision.
 	 */
-	suspend fun modifyPatient(entity: E): E
+	suspend fun modifyPatient(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a patient that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeletePatientById(id: String, rev: String): E
+	suspend fun undeletePatientById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores one or more patients that were marked as deleted.
 	 * Ignores any entities that the current user is not allowed to restore or that have a revision different from the
 	 * provided revision.
 	 * @param ids the ids and revisions of the patients to restore
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entities.
 	 */
-	suspend fun undeletePatientsByIds(ids: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeletePatientsByIds(
+		ids: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a patient by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -258,8 +346,14 @@ interface PatientBasicFlavouredApi<E : Patient> {
 	 * Bulk version of [modifyPatient], returns all the successfully updated patients.
 	 * If a patient couldn't be updated (for example because of a revision mismatch) it will be excluded from the
 	 * result.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patients of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 */
-	suspend fun modifyPatients(patients: List<E>): List<E>
+	suspend fun modifyPatients(
+		patients: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Merge two patients into one. This method performs the following operations:
@@ -307,39 +401,67 @@ interface PatientBasicFlavouredInGroupApi<E : Patient> {
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.createPatient]
 	 */
-	suspend fun createPatient(patient: GroupScoped<E>): GroupScoped<E>
+	suspend fun createPatient(
+		patient: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.createPatients]
 	 */
-	suspend fun createPatients(patients: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createPatients(
+		patients: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.undeletePatient]
 	 */
-	suspend fun undeletePatient(patient: GroupScoped<Patient>): GroupScoped<E> =
-		undeletePatientById(patient.toStoredDocumentIdentifier())
+	suspend fun undeletePatient(
+		patient: GroupScoped<Patient>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeletePatientById(patient.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.undeletePatients]
 	 */
-	suspend fun undeletePatients(patients: List<GroupScoped<Patient>>): List<GroupScoped<E>> =
-		undeletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeletePatients(
+		patients: List<GroupScoped<Patient>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeletePatientsByIds(patients.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.modifyPatient]
 	 */
-	suspend fun modifyPatient(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyPatient(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.undeletePatientById]
 	 */
-	suspend fun undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeletePatientById(
+		patientId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.undeletePatientsByIds]
 	 */
-	suspend fun undeletePatientsByIds(patientIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeletePatientsByIds(
+		patientIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.getPatient]
@@ -359,7 +481,11 @@ interface PatientBasicFlavouredInGroupApi<E : Patient> {
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.modifyPatients]
 	 */
-	suspend fun modifyPatients(patients: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyPatients(
+		patients: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [PatientBasicFlavouredApi.mergePatients]
@@ -377,13 +503,17 @@ interface PatientFlavouredApi<E : Patient> : PatientBasicFlavouredApi<E> {
 	 * @param delegateId the owner that will gain access to the patient
 	 * @param patient the patient to share with [delegateId]
 	 * @param options specifies how the patient will be shared. Refer to the documentation of [PatientShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated patient if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		patient: E,
 		@DefaultValue("null")
-		options: PatientShareOptions? = null
+		options: PatientShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -395,11 +525,15 @@ interface PatientFlavouredApi<E : Patient> : PatientBasicFlavouredApi<E> {
 	 * @param patient the patient to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the patient of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated patient.
 	 */
 	suspend fun shareWithMany(
 		patient: E,
-		delegates: Map<String, PatientShareOptions>
+		delegates: Map<String, PatientShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -464,7 +598,9 @@ interface PatientFlavouredInGroupApi<E : Patient> : PatientBasicFlavouredInGroup
 		delegate: EntityReferenceInGroup,
 		patient: GroupScoped<E>,
 		@DefaultValue("null")
-		options: PatientShareOptions? = null
+		options: PatientShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -472,7 +608,9 @@ interface PatientFlavouredInGroupApi<E : Patient> : PatientBasicFlavouredInGroup
 	 */
 	suspend fun shareWithMany(
 		patient: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -664,6 +802,7 @@ interface PatientApi : PatientBasicFlavourlessApi, PatientFlavouredApi<Decrypted
 	 * they should actually get access to.
 	 * @return details on the result of the operation
 	 */
+	@Deprecated("Will be removed in 3.0.0, which will provide better replacements")
 	suspend fun shareAllDataOfPatient(
 		patientId: String,
 		delegatesWithShareType: Map<String, Set<ShareAllPatientDataOptions.Tag>>

@@ -5,6 +5,7 @@ import {CalendarItem, EncryptedCalendarItem} from '../model/CalendarItem.mjs';
 import {CalendarItemOccupancy} from '../model/CalendarItemOccupancy.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface CalendarItemBasicInGroupApi {
@@ -72,13 +73,15 @@ export interface CalendarItemBasicInGroupApi {
 	 *
 	 *  In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItemById]
 	 */
-	deleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItemsByIds]
 	 */
-	deleteCalendarItemsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteCalendarItemsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -96,13 +99,15 @@ export interface CalendarItemBasicInGroupApi {
 	 *
 	 *  In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItem]
 	 */
-	deleteCalendarItem(calendarItem: GroupScoped<CalendarItem>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteCalendarItem(calendarItem: GroupScoped<CalendarItem>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItems]
 	 */
-	deleteCalendarItems(calendarItems: Array<GroupScoped<CalendarItem>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteCalendarItems(calendarItems: Array<GroupScoped<CalendarItem>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -126,49 +131,57 @@ export interface CalendarItemBasicInGroupApi {
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.createCalendarItem].
 	 */
-	createCalendarItem(entity: GroupScoped<EncryptedCalendarItem>): Promise<GroupScoped<EncryptedCalendarItem>>;
+	createCalendarItem(entity: GroupScoped<EncryptedCalendarItem>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedCalendarItem>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.createCalendarItems].
 	 */
-	createCalendarItems(entities: Array<GroupScoped<EncryptedCalendarItem>>): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
+	createCalendarItems(entities: Array<GroupScoped<EncryptedCalendarItem>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItemById]
 	 */
-	undeleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<EncryptedCalendarItem>>;
+	undeleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedCalendarItem>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItemsByIds]
 	 */
-	undeleteCalendarItemsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
+	undeleteCalendarItemsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItem]
 	 */
-	undeleteCalendarItem(calendarItem: GroupScoped<CalendarItem>): Promise<GroupScoped<EncryptedCalendarItem>>;
+	undeleteCalendarItem(calendarItem: GroupScoped<CalendarItem>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedCalendarItem>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItems]
 	 */
-	undeleteCalendarItems(calendarItems: Array<GroupScoped<EncryptedCalendarItem>>): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
+	undeleteCalendarItems(calendarItems: Array<GroupScoped<EncryptedCalendarItem>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.modifyCalendarItem]
 	 */
-	modifyCalendarItem(entity: GroupScoped<EncryptedCalendarItem>): Promise<GroupScoped<EncryptedCalendarItem>>;
+	modifyCalendarItem(entity: GroupScoped<EncryptedCalendarItem>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedCalendarItem>>;
 
 	/**
 	 *
 	 *  In-group version of [CalendarItemBasicFlavouredApi.modifyCalendarItems]
 	 */
-	modifyCalendarItems(entities: Array<GroupScoped<EncryptedCalendarItem>>): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
+	modifyCalendarItems(entities: Array<GroupScoped<EncryptedCalendarItem>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedCalendarItem>>>;
 
 	/**
 	 *

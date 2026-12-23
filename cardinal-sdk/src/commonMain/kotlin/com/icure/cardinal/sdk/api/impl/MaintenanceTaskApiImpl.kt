@@ -19,6 +19,7 @@ import com.icure.cardinal.sdk.filters.mapMaintenanceTaskFilterOptions
 import com.icure.cardinal.sdk.model.DecryptedMaintenanceTask
 import com.icure.cardinal.sdk.model.EncryptedMaintenanceTask
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.MaintenanceTask
@@ -30,11 +31,16 @@ import com.icure.cardinal.sdk.model.embed.DelegationTag
 import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
+import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.options.ApiConfiguration
 import com.icure.cardinal.sdk.options.BasicApiConfiguration
 import com.icure.cardinal.sdk.serialization.MaintenanceTaskAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -53,24 +59,37 @@ private abstract class AbstractMaintenanceTaskBasicFlavouredApi<E : MaintenanceT
 	private val config: BasicApiConfiguration
 ) : MaintenanceTaskBasicFlavouredApi<E>, FlavouredApi<EncryptedMaintenanceTask, E> {
 
-	override suspend fun createMaintenanceTask(entity: E): E {
+	override suspend fun createMaintenanceTask(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		require(entity.securityMetadata != null) { "Entity must have security metadata initialized. Make sure to use the `withEncryptionMetadata` method." }
-		return rawApi.createMaintenanceTask(
-			maintenanceTaskDto = validateAndMaybeEncrypt(null, entity)
-		).successBody().let {
+		val encrypted = validateAndMaybeEncrypt(null, entity)
+		val notify = config.anonymousDataOwnersToNotify(null, encrypted, EntityWithEncryptionMetadataTypeName.MaintenanceTask, notificationMode)
+		return if (notify == null) {
+			rawApi.createMaintenanceTask(maintenanceTaskDto = encrypted)
+		} else {
+			rawApi.createMaintenanceTaskWithNotifications(maintenanceTask = EntityWithNotifications(encrypted, notify))
+		}.successBody().let {
 			maybeDecrypt(null, it)
 		}
 	}
 
-	override suspend fun undeleteMaintenanceTaskById(id: String, rev: String): E =
-		rawApi.undeleteMaintenanceTask(maintenanceTaskId = id, rev = rev)
-			.successBodyOrThrowRevisionConflict()
-			.let { maybeDecrypt(null, it) }
+	override suspend fun undeleteMaintenanceTaskById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E {
+		val notify = config.maintenanceTasksAnonymousDataOwnersToNotify(rawApi, listOf(id), notificationMode)[id]
+		return if (notify == null) {
+			rawApi.undeleteMaintenanceTask(maintenanceTaskId = id, rev = rev)
+		} else {
+			rawApi.undeleteMaintenanceTaskWithNotifications(maintenanceTask = EntityWithNotifications(IdWithRev(id = id, rev = rev), notify))
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(null, it) }
+	}
 
-	override suspend fun modifyMaintenanceTask(entity: E): E =
-		rawApi.modifyMaintenanceTask(maintenanceTaskDto = validateAndMaybeEncrypt(null, entity))
-			.successBodyOrThrowRevisionConflict()
-			.let { maybeDecrypt(null, it) }
+	override suspend fun modifyMaintenanceTask(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
+		val encrypted = validateAndMaybeEncrypt(null, entity)
+		val notify = config.anonymousDataOwnersToNotify(null, encrypted, EntityWithEncryptionMetadataTypeName.MaintenanceTask, notificationMode)
+		return if (notify == null) {
+			rawApi.modifyMaintenanceTask(maintenanceTaskDto = encrypted)
+		} else {
+			rawApi.modifyMaintenanceTaskWithNotifications(maintenanceTask = EntityWithNotifications(encrypted, notify))
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(null, it) }
+	}
 
 
 	override suspend fun getMaintenanceTask(entityId: String): E? =
@@ -92,19 +111,44 @@ private abstract class AbstractMaintenanceTaskFlavouredApi<E : MaintenanceTask>(
 		delegateId: String,
 		maintenanceTask: E,
 		options: MaintenanceTaskShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(maintenanceTask, mapOf(delegateId to (options ?: MaintenanceTaskShareOptions())))
+		shareWithMany(maintenanceTask, mapOf(delegateId to (options ?: MaintenanceTaskShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(maintenanceTask: E, delegates: Map<String, MaintenanceTaskShareOptions>): E =
-		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+	override suspend fun shareWithMany(
+		maintenanceTask: E,
+		delegates: Map<String, MaintenanceTaskShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val delegateReferences = delegates.keyAsLocalDataOwnerReferences()
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = null,
+			entityType = EntityWithEncryptionMetadataTypeName.MaintenanceTask,
+			mode = notificationMode,
+			entities = listOf(maintenanceTask),
+			newDelegates = mapOf(maintenanceTask.id to delegateReferences.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			null,
 			maintenanceTask,
 			EntityWithEncryptionMetadataTypeName.MaintenanceTask,
-			delegates.keyAsLocalDataOwnerReferences(),
+			delegateReferences,
 			true,
-			{ getMaintenanceTask(it) ?: throw NotFoundException("MaintenanceTask $it not found") },
-			{ maybeDecrypt(null, rawApi.bulkShare(request = it).successBody()) }
+			{ notifications.updated(getMaintenanceTask(it) ?: throw NotFoundException("MaintenanceTask $it not found")) },
+			{ request -> maybeDecrypt(null, doBulkShare(request, notifications.dataOwnersToNotify(request))) }
 		).updatedEntityOrThrow()
+	}
+
+	private suspend fun doBulkShare(
+		request: BulkShareOrUpdateMetadataParams,
+		notify: Map<String, Set<String>>,
+	): List<EntityBulkShareResult<EncryptedMaintenanceTask>> =
+		if (notify.isEmpty()) {
+			rawApi.bulkShare(request = request)
+		} else {
+			rawApi.bulkShareWithNotifications(bulkShare = BulkShareWithNotifications(request = request, notify = notify))
+		}.successBody()
 
 	override suspend fun filterMaintenanceTasksBySorted(filter: SortableFilterOptions<MaintenanceTask>): PaginatedListIterator<E> =
 		filterMaintenanceTasksBy(filter)
@@ -134,16 +178,45 @@ private class AbstractMaintenanceTaskBasicFlavourlessApi(val rawApi: RawMaintena
 	override suspend fun deleteMaintenanceTasksUnsafe(entityIds: List<String>): List<DocIdentifier> =
 		rawApi.deleteMaintenanceTasks(maintenanceTaskIds = ListOfIds(entityIds)).successBody()
 
-	override suspend fun deleteMaintenanceTaskById(entityId: String, rev: String): DocIdentifier =
-		rawApi.deleteMaintenanceTask(maintenanceTaskId = entityId, rev = rev).successBodyOrThrowRevisionConflict()
+	override suspend fun deleteMaintenanceTaskById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): DocIdentifier {
+		val notify = config.maintenanceTasksAnonymousDataOwnersToNotify(rawApi, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			rawApi.deleteMaintenanceTask(maintenanceTaskId = entityId, rev = rev)
+		} else {
+			rawApi.deleteMaintenanceTaskWithNotifications(maintenanceTask = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify))
+		}.successBodyOrThrowRevisionConflict()
+	}
 
 	override suspend fun purgeMaintenanceTaskById(id: String, rev: String) {
 		rawApi.purgeMaintenanceTask(maintenanceTaskId = id, rev = rev).successBodyOrThrowRevisionConflict()
 	}
 
-	override suspend fun deleteMaintenanceTasksByIds(entityIds: List<StoredDocumentIdentifier>): List<DocIdentifier> =
-		rawApi.deleteMaintenanceTasksWithRev(maintenanceTaskIds = ListOfIdsAndRev(entityIds)).successBody()
+	override suspend fun deleteMaintenanceTasksByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<DocIdentifier> {
+		val notify = config.maintenanceTasksAnonymousDataOwnersToNotify(rawApi, entityIds.map { it.id }, notificationMode)
+		return if (notify.isEmpty()) {
+			rawApi.deleteMaintenanceTasksWithRev(maintenanceTaskIds = ListOfIdsAndRev(entityIds))
+		} else {
+			rawApi.deleteMaintenanceTasksWithNotifications(maintenanceTasks = entityIds.idsWithNotifications(notify))
+		}.successBody()
+	}
 }
+
+@InternalIcureApi
+private suspend fun BasicApiConfiguration.maintenanceTasksAnonymousDataOwnersToNotify(
+	rawApi: RawMaintenanceTaskApi,
+	entityIds: List<String>,
+	notificationMode: AnonymousDataOwnerNotificationMode?,
+): Map<String, Set<String>> =
+	anonymousDataOwnersToNotifyByIds(null, entityIds, EntityWithEncryptionMetadataTypeName.MaintenanceTask, notificationMode) { ids ->
+		rawApi.getMaintenanceTasks(ids = ListOfIds(ids)).successBody()
+	}
 
 @InternalIcureApi
 internal class MaintenanceTaskApiImpl(

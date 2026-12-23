@@ -23,22 +23,27 @@ public external interface MaintenanceTaskFlavouredApiJs<E : MaintenanceTaskJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(maintenanceTask: E,
-			delegates: Record<String, MaintenanceTaskShareOptionsJs>): Promise<E>
+	public fun shareWithMany(
+		maintenanceTask: E,
+		delegates: Record<String, MaintenanceTaskShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
-	public fun filterMaintenanceTasksBy(filter: FilterOptionsJs<MaintenanceTaskJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterMaintenanceTasksBy(filter: FilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterMaintenanceTasksBySorted(filter: SortableFilterOptionsJs<MaintenanceTaskJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterMaintenanceTasksBySorted(filter: SortableFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun createMaintenanceTask(entity: E): Promise<E>
+	public fun createMaintenanceTask(entity: E, options: dynamic): Promise<E>
 
-	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<MaintenanceTaskJs>
+	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<MaintenanceTaskJs>
 
-	public fun undeleteMaintenanceTaskById(id: String, rev: String): Promise<E>
+	public fun undeleteMaintenanceTaskById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun modifyMaintenanceTask(entity: E): Promise<E>
+	public fun modifyMaintenanceTask(entity: E, options: dynamic): Promise<E>
 
 	public fun getMaintenanceTask(entityId: String): Promise<E?>
 

@@ -199,6 +199,7 @@ val entryReExportsFromKotlinModules = listOf(
 			"SecureStorageKeyInvalidatedException",
 			"SecureStorageCryptoException",
 			"SecureStorageConfigurationException",
+			"UnidentifiedAnonymousDataOwnersException",
 		),
 		"./cardinal-sdk.mjs"
 	),

@@ -35,6 +35,7 @@ import com.icure.cardinal.sdk.model.DecryptedCalendarItem
 import com.icure.cardinal.sdk.model.EncryptedCalendarItem
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Patient
@@ -45,6 +46,10 @@ import com.icure.cardinal.sdk.model.embed.DelegationTag
 import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
+import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.requests.RequestedPermission
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
@@ -54,6 +59,7 @@ import com.icure.cardinal.sdk.options.EntitiesEncryptedFieldsManifests
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.serialization.CalendarItemAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -107,52 +113,143 @@ private abstract class AbstractCalendarItemBasicFlavouredApi<E : CalendarItem>(
 	protected val flavour: FlavouredApi<EncryptedCalendarItem, E>
 ) : FlavouredApi<EncryptedCalendarItem, E> by flavour {
 
-	protected suspend fun doCreateCalendarItem(groupId: String?, entity: E): E {
+	protected suspend fun doCreateCalendarItem(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForCreation(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.createCalendarItem(calendarItemDto = encrypted)
-		} else {
-			rawApi.createCalendarItemInGroup(groupId = groupId, calendarItemDto = encrypted)
-		}.successBody().let {
-			maybeDecrypt(groupId, it)
-		}
-	}
-
-	protected suspend fun doCreateCalendarItems(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { calendarItems ->
-		val encrypted = validateAndMaybeEncrypt(groupId, calendarItems)
-		if (groupId == null) {
-			rawApi.createCalendarItems(calendarItemDtos = encrypted)
-		} else {
-			rawApi.createCalendarItemsInGroup(groupId = groupId, calendarItemDtos = encrypted)
-		}.successBody().let {
-			maybeDecrypt(groupId, it)
-		}
-	}
-
-	protected suspend fun doUndeleteCalendarItemById(groupId: String?, id: String, rev: String): E =
-		if (groupId == null) {
-			rawApi.undeleteCalendarItem(calendarItemId = id, rev = rev)
-		} else {
-			rawApi.undeleteCalendarItemInGroup(groupId = groupId, calendarItemId = id, rev = rev)
-		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
-
-	protected suspend fun doUndeleteCalendarItemsByIds(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<E> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode)
+		return if (notify == null) {
 			if (groupId == null) {
-				rawApi.undeleteCalendarItems(calendarItemIds = ListOfIdsAndRev(ids))
+				rawApi.createCalendarItem(calendarItemDto = encrypted)
 			} else {
-				rawApi.undeleteCalendarItemsInGroup(groupId = groupId, calendarItemIdsAndRevs = ListOfIdsAndRev(ids))
+				rawApi.createCalendarItemInGroup(groupId = groupId, calendarItemDto = encrypted)
+			}
+		} else {
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.createCalendarItemWithNotifications(calendarItem = body)
+			} else {
+				rawApi.createCalendarItemInGroupWithNotifications(groupId = groupId, calendarItem = body)
+			}
+		}.successBody().let {
+			maybeDecrypt(groupId, it)
+		}
+	}
+
+	protected suspend fun doCreateCalendarItems(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { calendarItems ->
+		val encrypted = validateAndMaybeEncrypt(groupId, calendarItems)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.createCalendarItems(calendarItemDtos = encrypted)
+			} else {
+				rawApi.createCalendarItemsInGroup(groupId = groupId, calendarItemDtos = encrypted)
+			}
+		} else {
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.createCalendarItemsWithNotifications(calendarItems = body)
+			} else {
+				rawApi.createCalendarItemsInGroupWithNotifications(groupId = groupId, calendarItems = body)
+			}
+		}.successBody().let {
+			maybeDecrypt(groupId, it)
+		}
+	}
+
+	protected suspend fun doBookCalendarItemCheckingAvailability(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
+		requireIsValidForCreation(entity)
+		val encrypted = validateAndMaybeEncrypt(null, entity)
+		val notify = config.anonymousDataOwnersToNotify(null, encrypted, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode)
+		return maybeDecrypt(
+			null,
+			if (notify == null) {
+				rawApi.safeBook(calendarItemDto = encrypted)
+			} else {
+				rawApi.safeBookWithNotifications(calendarItem = EntityWithNotifications(encrypted, notify))
+			}.successBody(MissingAvailabilityException)
+		)
+	}
+
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode) { ids ->
+			if (groupId == null) {
+				rawApi.getCalendarItemsWithIds(calendarItemIds = ListOfIds(ids))
+			} else {
+				rawApi.getCalendarItemsInGroup(groupId = groupId, calendarItemIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doUndeleteCalendarItemById(
+		groupId: String?,
+		id: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(id), notificationMode)[id]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.undeleteCalendarItem(calendarItemId = id, rev = rev)
+			} else {
+				rawApi.undeleteCalendarItemInGroup(groupId = groupId, calendarItemId = id, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = id, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.undeleteCalendarItemWithNotifications(calendarItem = body)
+			} else {
+				rawApi.undeleteCalendarItemInGroupWithNotifications(groupId = groupId, calendarItem = body)
+			}
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	}
+
+	protected suspend fun doUndeleteCalendarItemsByIds(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.undeleteCalendarItems(calendarItemIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.undeleteCalendarItemsInGroup(groupId = groupId, calendarItemIdsAndRevs = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.undeleteCalendarItemsWithNotifications(calendarItems = body)
+				} else {
+					rawApi.undeleteCalendarItemsInGroupWithNotifications(groupId = groupId, calendarItems = body)
+				}
 			}.successBody().let { maybeDecrypt(entitiesGroupId = groupId, entities = it) }
 		}
 
-	protected suspend fun doModifyCalendarItem(groupId: String?, entity: E): E {
+	protected suspend fun doModifyCalendarItem(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForModification(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.modifyCalendarItem(calendarItemDto = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.modifyCalendarItem(calendarItemDto = encrypted)
+			} else {
+				rawApi.modifyCalendarItemInGroup(groupId = groupId, calendarItemDto = encrypted)
+			}
 		} else {
-			rawApi.modifyCalendarItemInGroup(groupId = groupId, calendarItemDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.modifyCalendarItemWithNotifications(calendarItem = body)
+			} else {
+				rawApi.modifyCalendarItemInGroupWithNotifications(groupId = groupId, calendarItem = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -160,13 +257,24 @@ private abstract class AbstractCalendarItemBasicFlavouredApi<E : CalendarItem>(
 
 	protected suspend fun doModifyCalendarItems(
 		groupId: String?,
-		entities: List<E>
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): List<E> = skipRequestOnEmptyList(entities) { calendarItems ->
 		val encrypted = validateAndMaybeEncrypt(groupId, calendarItems)
-		return if (groupId == null) {
-			rawApi.modifyCalendarItems(calendarItemDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.modifyCalendarItems(calendarItemDtos = encrypted)
+			} else {
+				rawApi.modifyCalendarItemsInGroup(groupId = groupId, calendarItemDtos = encrypted)
+			}
 		} else {
-			rawApi.modifyCalendarItemsInGroup(groupId = groupId, calendarItemDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.modifyCalendarItemsWithNotifications(calendarItems = body)
+			} else {
+				rawApi.modifyCalendarItemsInGroupWithNotifications(groupId = groupId, calendarItems = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -197,36 +305,33 @@ private class CalendarItemBasicFlavouredApiImpl<E : CalendarItem>(
 	flavour: FlavouredApi<EncryptedCalendarItem, E>
 ) : AbstractCalendarItemBasicFlavouredApi<E>(rawApi, config, flavour), CalendarItemBasicFlavouredApi<E> {
 
-	override suspend fun createCalendarItem(entity: E): E =
-		doCreateCalendarItem(groupId = null, entity)
+	override suspend fun createCalendarItem(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doCreateCalendarItem(groupId = null, entity, notificationMode)
 
-	override suspend fun createCalendarItems(entities: List<E>): List<E> {
+	override suspend fun createCalendarItems(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForCreation(entities)
-		return doCreateCalendarItems(groupId = null, entities)
+		return doCreateCalendarItems(groupId = null, entities, notificationMode)
 	}
 
-	override suspend fun bookCalendarItemCheckingAvailability(entity: E): E {
-		requireIsValidForCreation(entity)
-		val encrypted = validateAndMaybeEncrypt(null, entity)
-		return maybeDecrypt(
-			null,
-			rawApi.safeBook(calendarItemDto = encrypted).successBody(MissingAvailabilityException)
-		)
-	}
+	override suspend fun bookCalendarItemCheckingAvailability(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doBookCalendarItemCheckingAvailability(entity, notificationMode)
 
-	override suspend fun modifyCalendarItems(entities: List<E>): List<E> {
+	override suspend fun modifyCalendarItems(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForModification(entities)
-		return doModifyCalendarItems(groupId = null, entities = entities)
+		return doModifyCalendarItems(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
-	override suspend fun undeleteCalendarItemById(id: String, rev: String): E =
-		doUndeleteCalendarItemById(groupId = null, id = id, rev = rev)
+	override suspend fun undeleteCalendarItemById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doUndeleteCalendarItemById(groupId = null, id = id, rev = rev, notificationMode = notificationMode)
 
-	override suspend fun undeleteCalendarItemsByIds(entityIds: List<StoredDocumentIdentifier>): List<E> =
-		doUndeleteCalendarItemsByIds(groupId = null, entityIds = entityIds)
+	override suspend fun undeleteCalendarItemsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		doUndeleteCalendarItemsByIds(groupId = null, entityIds = entityIds, notificationMode = notificationMode)
 
-	override suspend fun modifyCalendarItem(entity: E): E =
-		doModifyCalendarItem(groupId = null, entity)
+	override suspend fun modifyCalendarItem(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doModifyCalendarItem(groupId = null, entity, notificationMode)
 
 	override suspend fun getCalendarItem(entityId: String): E? =
 		doGetCalendarItem(groupId = null, entityId)
@@ -241,37 +346,54 @@ private class CalendarItemBasicFlavouredInGroupApiImpl<E : CalendarItem>(
 	flavour: FlavouredApi<EncryptedCalendarItem, E>
 ) : AbstractCalendarItemBasicFlavouredApi<E>(rawApi, config, flavour), CalendarItemBasicFlavouredInGroupApi<E> {
 
-	override suspend fun createCalendarItem(entity: GroupScoped<E>): GroupScoped<E> =
-		GroupScoped(doCreateCalendarItem(entity.groupId, entity.entity), entity.groupId)
+	override suspend fun createCalendarItem(entity: GroupScoped<E>, notificationMode: AnonymousDataOwnerNotificationMode?): GroupScoped<E> =
+		GroupScoped(doCreateCalendarItem(entity.groupId, entity.entity, notificationMode), entity.groupId)
 
-	override suspend fun createCalendarItems(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun createCalendarItems(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForCreationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
-			doCreateCalendarItems(groupId, batch)
+			doCreateCalendarItems(groupId, batch, notificationMode)
 		}
 	}
 
-	override suspend fun undeleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E> =
+	override suspend fun undeleteCalendarItemById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> =
 		GroupScoped(
-			entity = doUndeleteCalendarItemById(groupId = entityId.groupId, id = entityId.entity.id, rev = entityId.entity.rev),
+			entity = doUndeleteCalendarItemById(
+				groupId = entityId.groupId,
+				id = entityId.entity.id,
+				rev = entityId.entity.rev,
+				notificationMode = notificationMode,
+			),
 			groupId = entityId.groupId
 		)
 
-	override suspend fun undeleteCalendarItemsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>> =
+	override suspend fun undeleteCalendarItemsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
-			doUndeleteCalendarItemsByIds(groupId = groupId, entityIds = batch)
+			doUndeleteCalendarItemsByIds(groupId = groupId, entityIds = batch, notificationMode = notificationMode)
 		}
 
-	override suspend fun modifyCalendarItem(entity: GroupScoped<E>): GroupScoped<E> =
+	override suspend fun modifyCalendarItem(entity: GroupScoped<E>, notificationMode: AnonymousDataOwnerNotificationMode?): GroupScoped<E> =
 		GroupScoped(
-			doModifyCalendarItem(entity.groupId, entity.entity),
+			doModifyCalendarItem(entity.groupId, entity.entity, notificationMode),
 			entity.groupId
 		)
 
-	override suspend fun modifyCalendarItems(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun modifyCalendarItems(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForModificationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, batch ->
-			doModifyCalendarItems(groupId, batch)
+			doModifyCalendarItems(groupId, batch, notificationMode)
 		}
 	}
 
@@ -293,32 +415,59 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 	protected suspend fun doShareWithMany(
 		groupId: String?,
 		calendarItem: E,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>
-	): E =
-		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = groupId,
+			entityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+			mode = notificationMode,
+			entities = listOf(calendarItem),
+			newDelegates = mapOf(calendarItem.id to delegates.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId = groupId,
 			entity = calendarItem,
 			entityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
 			delegates = delegates,
 			autoRetry = true,
-			getUpdatedEntity = { doGetCalendarItem(groupId, it) ?: throw NotFoundException("CalendarItem $it not found") },
-			doRequestBulkShareOrUpdate = {
-				maybeDecrypt(
-					groupId,
-					if (groupId == null)
-						rawApi.bulkShare(request = it).successBody()
-					else
-						rawApi.bulkShare(request = it, groupId = groupId).successBody()
-				)
+			getUpdatedEntity = {
+				notifications.updated(doGetCalendarItem(groupId, it) ?: throw NotFoundException("CalendarItem $it not found"))
+			},
+			doRequestBulkShareOrUpdate = { request ->
+				maybeDecrypt(groupId, doBulkShare(groupId, request, notifications.dataOwnersToNotify(request)))
 			}
 		).updatedEntityOrThrow()
+	}
+
+	private suspend fun doBulkShare(
+		groupId: String?,
+		request: BulkShareOrUpdateMetadataParams,
+		notify: Map<String, Set<String>>,
+	): List<EntityBulkShareResult<EncryptedCalendarItem>> =
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.bulkShare(request = request)
+			} else {
+				rawApi.bulkShare(request = request, groupId = groupId)
+			}
+		} else {
+			val body = BulkShareWithNotifications(request = request, notify = notify)
+			if (groupId == null) {
+				rawApi.bulkShareWithNotifications(bulkShare = body)
+			} else {
+				rawApi.bulkShareInGroupWithNotifications(groupId = groupId, bulkShare = body)
+			}
+		}.successBody()
 
 	protected suspend fun doLinkToPatient(
 		calendarItemGroupId: String?,
 		calendarItem: CalendarItem,
 		patientGroupId: String?,
 		patient: Patient,
-		shareLinkWithDelegates: Set<EntityReferenceInGroup>
+		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E {
 		require(calendarItem.secretForeignKeys.isEmpty()) {
 			"Calendar item ${calendarItem.id} is already linked to a patient"
@@ -337,6 +486,14 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		}
 		val patientReference = EntityReferenceInGroup(entityId = patient.id, groupId = patientGroupId)
 			.asReferenceStringInGroup(inGroup = calendarItemGroupId, sdkGroupId = boundGroup)
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = calendarItemGroupId,
+			entityType = EntityWithEncryptionMetadataTypeName.CalendarItem,
+			mode = notificationMode,
+			entities = listOf(calendarItem),
+			newDelegates = mapOf(calendarItem.id to delegates),
+		)
 		val shareResult = config.crypto.entity.bulkShareOrUpdateEncryptedEntityMetadata(
 			entityGroupId = calendarItemGroupId,
 			entitiesUpdates = listOf(
@@ -355,18 +512,16 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 			entitiesType = EntityWithEncryptionMetadataTypeName.CalendarItem,
 			autoRetry = true,
 			getUpdatedEntity = {
-				if (calendarItemGroupId != null) {
-					rawApi.getCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemId = it).successBody()
-				} else {
-					rawApi.getCalendarItem(calendarItemId = it).successBody()
-				}
+				notifications.updated(
+					if (calendarItemGroupId != null) {
+						rawApi.getCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemId = it).successBody()
+					} else {
+						rawApi.getCalendarItem(calendarItemId = it).successBody()
+					}
+				)
 			},
-			doRequestBulkShareOrUpdate = {
-				if (calendarItemGroupId != null) {
-					rawApi.bulkShare(groupId = calendarItemGroupId, request = it).successBody()
-				} else {
-					rawApi.bulkShare(request = it).successBody()
-				}
+			doRequestBulkShareOrUpdate = { request ->
+				doBulkShare(calendarItemGroupId, request, notifications.dataOwnersToNotify(request))
 			}
 		)
 		if(shareResult.updatedEntities.isEmpty() || shareResult.updatedEntities.first().id != calendarItem.id) {
@@ -380,11 +535,26 @@ private abstract class AbstractCalendarItemFlavouredApi<E : CalendarItem>(
 		return maybeDecrypt(
 			entitiesGroupId = calendarItemGroupId,
 			entity = (shareResult.updatedEntities.first() as EncryptedCalendarItem).copy(secretForeignKeys = secretForeignKeys).let {
-				if (calendarItemGroupId != null) {
-					rawApi.modifyCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemDto = it).successBody()
+				val notify = config.anonymousDataOwnersToNotify(
+					calendarItemGroupId,
+					it,
+					EntityWithEncryptionMetadataTypeName.CalendarItem,
+					notificationMode
+				)
+				if (notify == null) {
+					if (calendarItemGroupId != null) {
+						rawApi.modifyCalendarItemInGroup(groupId = calendarItemGroupId, calendarItemDto = it)
+					} else {
+						rawApi.modifyCalendarItem(calendarItemDto = it)
+					}
 				} else {
-					rawApi.modifyCalendarItem(calendarItemDto = it).successBody()
-				}
+					val body = EntityWithNotifications(it, notify)
+					if (calendarItemGroupId != null) {
+						rawApi.modifyCalendarItemInGroupWithNotifications(groupId = calendarItemGroupId, calendarItem = body)
+					} else {
+						rawApi.modifyCalendarItemWithNotifications(calendarItem = body)
+					}
+				}.successBody()
 			}
 		)
 	}
@@ -421,13 +591,23 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 		delegateId: String,
 		calendarItem: E,
 		options: CalendarItemShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(calendarItem, mapOf(delegateId to (options ?: CalendarItemShareOptions())))
+		shareWithMany(calendarItem, mapOf(delegateId to (options ?: CalendarItemShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(calendarItem: E, delegates: Map<String, CalendarItemShareOptions>): E =
-		doShareWithMany(groupId = null, calendarItem, delegates.keyAsLocalDataOwnerReferences())
+	override suspend fun shareWithMany(
+		calendarItem: E,
+		delegates: Map<String, CalendarItemShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
+		doShareWithMany(groupId = null, calendarItem, delegates.keyAsLocalDataOwnerReferences(), notificationMode)
 
-	override suspend fun linkToPatient(calendarItem: CalendarItem, patient: Patient, shareLinkWithDelegates: Set<String>): E  =
+	override suspend fun linkToPatient(
+		calendarItem: CalendarItem,
+		patient: Patient,
+		shareLinkWithDelegates: Set<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
 		doLinkToPatient(
 			calendarItemGroupId = null,
 			calendarItem = calendarItem,
@@ -435,7 +615,8 @@ private class CalendarItemFlavouredApiImpl<E : CalendarItem>(
 			patient = patient,
 			shareLinkWithDelegates = shareLinkWithDelegates.mapTo(mutableSetOf()) {
 				EntityReferenceInGroup(entityId = it, groupId = null)
-			}
+			},
+			notificationMode = notificationMode,
 		)
 
 	override suspend fun filterCalendarItemsBySorted(filter: SortableFilterOptions<CalendarItem>): PaginatedListIterator<E> =
@@ -461,27 +642,31 @@ private class CalendarItemFlavouredInGroupApiImpl<E : CalendarItem>(
 	override suspend fun shareWith(
 		delegate: EntityReferenceInGroup,
 		calendarItem: GroupScoped<E>,
-		options: CalendarItemShareOptions?
+		options: CalendarItemShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		shareWithMany(calendarItem, mapOf(delegate to (options ?: CalendarItemShareOptions())))
+		shareWithMany(calendarItem, mapOf(delegate to (options ?: CalendarItemShareOptions())), notificationMode)
 
 	override suspend fun shareWithMany(
 		calendarItem: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		GroupScoped(doShareWithMany(calendarItem.groupId, calendarItem.entity, delegates), calendarItem.groupId)
+		GroupScoped(doShareWithMany(calendarItem.groupId, calendarItem.entity, delegates, notificationMode), calendarItem.groupId)
 
 	override suspend fun linkToPatient(
 		calendarItem: GroupScoped<CalendarItem>,
 		patient: GroupScoped<Patient>,
 		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> = GroupScoped(
 			entity = doLinkToPatient(
 				calendarItemGroupId = calendarItem.groupId,
 				calendarItem = calendarItem.entity,
 				patientGroupId = patient.groupId,
 				patient = patient.entity,
-				shareLinkWithDelegates = shareLinkWithDelegates
+				shareLinkWithDelegates = shareLinkWithDelegates,
+				notificationMode = notificationMode,
 			),
 			groupId = calendarItem.groupId,
 		)
@@ -508,19 +693,62 @@ private abstract class AbstractCalendarItemBasicFlavourless(
 	protected val config: BasicApiConfiguration
 ) {
 
-	protected suspend fun doDeleteCalendarItemById(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
-		if (groupId == null) {
-			rawApi.deleteCalendarItem(calendarItemId = entityId, rev = rev)
-		} else {
-			rawApi.deleteCalendarItemInGroup(groupId = groupId, calendarItemId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
-
-	protected suspend fun doDeleteCalendarItemsByIds(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.CalendarItem, notificationMode) { ids ->
 			if (groupId == null) {
-				rawApi.deleteCalendarItemsWithRev(calendarItemIds = ListOfIdsAndRev(ids))
+				rawApi.getCalendarItemsWithIds(calendarItemIds = ListOfIds(ids))
 			} else {
-				rawApi.deleteCalendarItemsInGroup(groupId = groupId, calendarItemIdsAndRevs = ListOfIdsAndRev(ids))
+				rawApi.getCalendarItemsInGroup(groupId = groupId, calendarItemIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doDeleteCalendarItemById(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.deleteCalendarItem(calendarItemId = entityId, rev = rev)
+			} else {
+				rawApi.deleteCalendarItemInGroup(groupId = groupId, calendarItemId = entityId, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.deleteCalendarItemWithNotifications(calendarItem = body)
+			} else {
+				rawApi.deleteCalendarItemInGroupWithNotifications(groupId = groupId, calendarItem = body)
+			}
+		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	}
+
+	protected suspend fun doDeleteCalendarItemsByIds(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.deleteCalendarItemsWithRev(calendarItemIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.deleteCalendarItemsInGroup(groupId = groupId, calendarItemIdsAndRevs = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.deleteCalendarItemsWithNotifications(calendarItems = body)
+				} else {
+					rawApi.deleteCalendarItemsInGroupWithNotifications(groupId = groupId, calendarItems = body)
+				}
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
@@ -555,11 +783,18 @@ private class CalendarItemBasicFlavourlessApiImpl(
 	config: BasicApiConfiguration
 ) : AbstractCalendarItemBasicFlavourless(rawApi, config), CalendarItemBasicFlavourlessApi {
 
-	override suspend fun deleteCalendarItemById(entityId: String, rev: String): StoredDocumentIdentifier =
-		doDeleteCalendarItemById(groupId = null, entityId, rev)
+	override suspend fun deleteCalendarItemById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier =
+		doDeleteCalendarItemById(groupId = null, entityId, rev, notificationMode)
 
-	override suspend fun deleteCalendarItemsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		doDeleteCalendarItemsByIds(groupId = null, entityIds)
+	override suspend fun deleteCalendarItemsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		doDeleteCalendarItemsByIds(groupId = null, entityIds, notificationMode)
 
 	override suspend fun purgeCalendarItemById(id: String, rev: String) {
 		doPurgeCalendarItemById(groupId = null, entityId = id, rev = rev)
@@ -577,12 +812,18 @@ private class CalendarItemBasicFlavourlessInGroupApiImpl(
 	rawApi: RawCalendarItemApi,
 	config: BasicApiConfiguration
 ) : AbstractCalendarItemBasicFlavourless(rawApi, config), CalendarItemBasicFlavourlessInGroupApi {
-	override suspend fun deleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
-		GroupScoped(doDeleteCalendarItemById(entityId.groupId, entityId.entity.id, entityId.entity.rev), entityId.groupId)
+	override suspend fun deleteCalendarItemById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<StoredDocumentIdentifier> =
+		GroupScoped(doDeleteCalendarItemById(entityId.groupId, entityId.entity.id, entityId.entity.rev, notificationMode), entityId.groupId)
 
-	override suspend fun deleteCalendarItemsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>> =
+	override suspend fun deleteCalendarItemsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doDeleteCalendarItemsByIds(groupId, entities)
+			doDeleteCalendarItemsByIds(groupId, entities, notificationMode)
 		}
 
 	override suspend fun purgeCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>) {

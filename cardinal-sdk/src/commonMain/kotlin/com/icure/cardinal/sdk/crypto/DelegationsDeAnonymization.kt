@@ -22,4 +22,9 @@ interface DelegationsDeAnonymization : EntityAccessInformationProvider {
 		entityType: EntityWithEncryptionMetadataTypeName,
 		shareWithDataOwners: Set<EntityReferenceInGroup>
 	)
+
+	/**
+	 * Clears the cached de-anonymization information.
+	 */
+	suspend fun clearCache()
 }

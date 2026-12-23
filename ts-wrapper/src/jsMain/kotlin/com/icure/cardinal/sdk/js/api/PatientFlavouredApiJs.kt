@@ -25,29 +25,35 @@ public external interface PatientFlavouredApiJs<E : PatientJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(patient: E, delegates: Record<String, PatientShareOptionsJs>): Promise<E>
+	public fun shareWithMany(
+		patient: E,
+		delegates: Record<String, PatientShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
 	public fun initializeConfidentialSecretId(patient: E): Promise<E>
 
-	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterPatientsBy(filter: FilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>):
-			Promise<PaginatedListIteratorJs<E>>
+	public fun filterPatientsBySorted(filter: SortableFilterOptionsJs<PatientJs>): Promise<PaginatedListIteratorJs<E>>
 
-	public fun createPatient(patient: E): Promise<E>
+	public fun createPatient(patient: E, options: dynamic): Promise<E>
 
-	public fun createPatients(patients: Array<E>): Promise<Array<E>>
+	public fun createPatients(patients: Array<E>, options: dynamic): Promise<Array<E>>
 
-	public fun undeletePatient(patient: PatientJs): Promise<PatientJs>
+	public fun undeletePatient(patient: PatientJs, options: dynamic): Promise<PatientJs>
 
-	public fun undeletePatients(patients: Array<PatientJs>): Promise<Array<E>>
+	public fun undeletePatients(patients: Array<PatientJs>, options: dynamic): Promise<Array<E>>
 
-	public fun modifyPatient(entity: E): Promise<E>
+	public fun modifyPatient(entity: E, options: dynamic): Promise<E>
 
-	public fun undeletePatientById(id: String, rev: String): Promise<E>
+	public fun undeletePatientById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>): Promise<Array<E>>
+	public fun undeletePatientsByIds(ids: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<E>>
 
 	public fun getPatient(entityId: String): Promise<E?>
 
@@ -55,7 +61,7 @@ public external interface PatientFlavouredApiJs<E : PatientJs> {
 
 	public fun getPatients(patientIds: Array<String>): Promise<Array<E>>
 
-	public fun modifyPatients(patients: Array<E>): Promise<Array<E>>
+	public fun modifyPatients(patients: Array<E>, options: dynamic): Promise<Array<E>>
 
 	public fun mergePatients(from: PatientJs, mergedInto: E): Promise<E>
 }

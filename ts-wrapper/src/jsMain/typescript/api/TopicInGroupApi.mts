@@ -12,6 +12,7 @@ import {DecryptedTopic, EncryptedTopic, Topic} from '../model/Topic.mjs';
 import {User} from '../model/User.mjs';
 import {AccessLevel} from '../model/embed/AccessLevel.mjs';
 import {HexString} from '../model/specializations/HexString.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 import {TopicFlavouredInGroupApi} from './TopicFlavouredInGroupApi.mjs';
 
@@ -95,13 +96,15 @@ export interface TopicInGroupApi {
 	 *
 	 *  In-group version of [TopicBasicFlavourlessApi.deleteTopicById]
 	 */
-	deleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavourlessApi.deleteTopicsByIds]
 	 */
-	deleteTopicsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteTopicsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -119,13 +122,15 @@ export interface TopicInGroupApi {
 	 *
 	 *  In-group version of [TopicBasicFlavourlessApi.deleteTopic]
 	 */
-	deleteTopic(topic: GroupScoped<Topic>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteTopic(topic: GroupScoped<Topic>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavourlessApi.deleteTopics]
 	 */
-	deleteTopics(topics: Array<GroupScoped<Topic>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteTopics(topics: Array<GroupScoped<Topic>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -150,14 +155,15 @@ export interface TopicInGroupApi {
 	 *  In-group version of [TopicFlavouredApi.shareWith]
 	 */
 	shareWith(delegate: EntityReferenceInGroup, topic: GroupScoped<DecryptedTopic>,
-			options?: { options?: TopicShareOptions | undefined }): Promise<GroupScoped<DecryptedTopic>>;
+			options?: { options?: TopicShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicFlavouredApi.shareWithMany]
 	 */
 	shareWithMany(topic: GroupScoped<DecryptedTopic>,
-			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: TopicShareOptions }, 'delegate'>): Promise<GroupScoped<DecryptedTopic>>;
+			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: TopicShareOptions }, 'delegate'>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
@@ -177,49 +183,57 @@ export interface TopicInGroupApi {
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.createTopic]
 	 */
-	createTopic(entity: GroupScoped<DecryptedTopic>): Promise<GroupScoped<DecryptedTopic>>;
+	createTopic(entity: GroupScoped<DecryptedTopic>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.createTopics]
 	 */
-	createTopics(entities: Array<GroupScoped<DecryptedTopic>>): Promise<Array<GroupScoped<DecryptedTopic>>>;
+	createTopics(entities: Array<GroupScoped<DecryptedTopic>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedTopic>>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.undeleteTopicById]
 	 */
-	undeleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<DecryptedTopic>>;
+	undeleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.undeleteTopicsByIds]
 	 */
-	undeleteTopicsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<DecryptedTopic>>>;
+	undeleteTopicsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedTopic>>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.undeleteTopic]
 	 */
-	undeleteTopic(topic: GroupScoped<Topic>): Promise<GroupScoped<DecryptedTopic>>;
+	undeleteTopic(topic: GroupScoped<Topic>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.undeleteTopics]
 	 */
-	undeleteTopics(topics: Array<GroupScoped<DecryptedTopic>>): Promise<Array<GroupScoped<DecryptedTopic>>>;
+	undeleteTopics(topics: Array<GroupScoped<DecryptedTopic>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedTopic>>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.modifyTopic]
 	 */
-	modifyTopic(entity: GroupScoped<DecryptedTopic>): Promise<GroupScoped<DecryptedTopic>>;
+	modifyTopic(entity: GroupScoped<DecryptedTopic>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedTopic>>;
 
 	/**
 	 *
 	 *  In-group version of [TopicBasicFlavouredApi.modifyTopics]
 	 */
-	modifyTopics(entities: Array<GroupScoped<DecryptedTopic>>): Promise<Array<GroupScoped<DecryptedTopic>>>;
+	modifyTopics(entities: Array<GroupScoped<DecryptedTopic>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedTopic>>>;
 
 	/**
 	 *

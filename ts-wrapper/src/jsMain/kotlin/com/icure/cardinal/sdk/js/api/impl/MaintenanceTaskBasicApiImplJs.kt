@@ -32,6 +32,7 @@ import com.icure.cardinal.sdk.model.EncryptedMaintenanceTask
 import com.icure.cardinal.sdk.model.MaintenanceTask
 import com.icure.cardinal.sdk.model.StoredDocumentIdentifier
 import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import kotlin.Array
@@ -49,8 +50,7 @@ import kotlinx.coroutines.promise
 internal class MaintenanceTaskBasicApiImplJs(
 	private val maintenanceTaskBasicApi: MaintenanceTaskBasicApi,
 ) : MaintenanceTaskBasicApiJs {
-	override fun matchMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>):
-			Promise<Array<String>> = GlobalScope.promise {
+	override fun matchMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>): Promise<Array<String>> = GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<MaintenanceTask> = baseFilterOptions_fromJs(filter)
 		val result = maintenanceTaskBasicApi.matchMaintenanceTasksBy(
 			filterConverted,
@@ -63,10 +63,8 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override fun matchMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>):
-			Promise<Array<String>> = GlobalScope.promise {
-		val filterConverted: BaseSortableFilterOptions<MaintenanceTask> =
-				baseSortableFilterOptions_fromJs(filter)
+	override fun matchMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>): Promise<Array<String>> = GlobalScope.promise {
+		val filterConverted: BaseSortableFilterOptions<MaintenanceTask> = baseSortableFilterOptions_fromJs(filter)
 		val result = maintenanceTaskBasicApi.matchMaintenanceTasksBySorted(
 			filterConverted,
 		)
@@ -78,8 +76,7 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override fun filterMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>):
-			Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
+	override fun filterMaintenanceTasksBy(filter: BaseFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
 		val filterConverted: BaseFilterOptions<MaintenanceTask> = baseFilterOptions_fromJs(filter)
 		val result = maintenanceTaskBasicApi.filterMaintenanceTasksBy(
 			filterConverted,
@@ -92,11 +89,8 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override
-			fun filterMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>):
-			Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
-		val filterConverted: BaseSortableFilterOptions<MaintenanceTask> =
-				baseSortableFilterOptions_fromJs(filter)
+	override fun filterMaintenanceTasksBySorted(filter: BaseSortableFilterOptionsJs<MaintenanceTaskJs>): Promise<PaginatedListIteratorJs<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
+		val filterConverted: BaseSortableFilterOptions<MaintenanceTask> = baseSortableFilterOptions_fromJs(filter)
 		val result = maintenanceTaskBasicApi.filterMaintenanceTasksBySorted(
 			filterConverted,
 		)
@@ -108,8 +102,7 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override fun deleteMaintenanceTaskUnsafe(entityId: String): Promise<DocIdentifierJs> =
-			GlobalScope.promise {
+	override fun deleteMaintenanceTaskUnsafe(entityId: String): Promise<DocIdentifierJs> = GlobalScope.promise {
 		val entityIdConverted: String = entityId
 		val result = maintenanceTaskBasicApi.deleteMaintenanceTaskUnsafe(
 			entityIdConverted,
@@ -117,8 +110,7 @@ internal class MaintenanceTaskBasicApiImplJs(
 		docIdentifier_toJs(result)
 	}
 
-	override fun deleteMaintenanceTasksUnsafe(entityIds: Array<String>):
-			Promise<Array<DocIdentifierJs>> = GlobalScope.promise {
+	override fun deleteMaintenanceTasksUnsafe(entityIds: Array<String>): Promise<Array<DocIdentifierJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -137,39 +129,66 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override fun deleteMaintenanceTaskById(entityId: String, rev: String): Promise<DocIdentifierJs> =
-			GlobalScope.promise {
-		val entityIdConverted: String = entityId
-		val revConverted: String = rev
-		val result = maintenanceTaskBasicApi.deleteMaintenanceTaskById(
-			entityIdConverted,
-			revConverted,
-		)
-		docIdentifier_toJs(result)
+	override fun deleteMaintenanceTaskById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DocIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdConverted: String = entityId
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.deleteMaintenanceTaskById(
+				entityIdConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			docIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DocIdentifierJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = maintenanceTaskBasicApi.deleteMaintenanceTasksByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DocIdentifier ->
-				docIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic): Promise<Array<DocIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.deleteMaintenanceTasksByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DocIdentifier ->
+					docIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun purgeMaintenanceTaskById(id: String, rev: String): Promise<Unit> =
-			GlobalScope.promise {
+	override fun purgeMaintenanceTaskById(id: String, rev: String): Promise<Unit> = GlobalScope.promise {
 		val idConverted: String = id
 		val revConverted: String = rev
 		maintenanceTaskBasicApi.purgeMaintenanceTaskById(
@@ -179,37 +198,60 @@ internal class MaintenanceTaskBasicApiImplJs(
 
 	}
 
-	override fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<DocIdentifierJs> =
-			GlobalScope.promise {
-		val maintenanceTaskConverted: MaintenanceTask = maintenanceTask_fromJs(maintenanceTask)
-		val result = maintenanceTaskBasicApi.deleteMaintenanceTask(
-			maintenanceTaskConverted,
-		)
-		docIdentifier_toJs(result)
+	override fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<DocIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val maintenanceTaskConverted: MaintenanceTask = maintenanceTask_fromJs(maintenanceTask)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.deleteMaintenanceTask(
+				maintenanceTaskConverted,
+				notificationModeConverted,
+			)
+			docIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>):
-			Promise<Array<DocIdentifierJs>> = GlobalScope.promise {
-		val maintenanceTasksConverted: List<MaintenanceTask> = arrayToList(
-			maintenanceTasks,
-			"maintenanceTasks",
-			{ x1: MaintenanceTaskJs ->
-				maintenanceTask_fromJs(x1)
-			},
-		)
-		val result = maintenanceTaskBasicApi.deleteMaintenanceTasks(
-			maintenanceTasksConverted,
-		)
-		listToArray(
-			result,
-			{ x1: DocIdentifier ->
-				docIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>, options: dynamic): Promise<Array<DocIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val maintenanceTasksConverted: List<MaintenanceTask> = arrayToList(
+				maintenanceTasks,
+				"maintenanceTasks",
+				{ x1: MaintenanceTaskJs ->
+					maintenanceTask_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.deleteMaintenanceTasks(
+				maintenanceTasksConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: DocIdentifier ->
+					docIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun purgeMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<Unit> =
-			GlobalScope.promise {
+	override fun purgeMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<Unit> = GlobalScope.promise {
 		val maintenanceTaskConverted: MaintenanceTask = maintenanceTask_fromJs(maintenanceTask)
 		maintenanceTaskBasicApi.purgeMaintenanceTask(
 			maintenanceTaskConverted,
@@ -217,46 +259,97 @@ internal class MaintenanceTaskBasicApiImplJs(
 
 	}
 
-	override fun createMaintenanceTask(entity: EncryptedMaintenanceTaskJs):
-			Promise<EncryptedMaintenanceTaskJs> = GlobalScope.promise {
-		val entityConverted: EncryptedMaintenanceTask = maintenanceTask_fromJs(entity)
-		val result = maintenanceTaskBasicApi.createMaintenanceTask(
-			entityConverted,
-		)
-		maintenanceTask_toJs(result)
+	override fun createMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic): Promise<EncryptedMaintenanceTaskJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedMaintenanceTask = maintenanceTask_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.createMaintenanceTask(
+				entityConverted,
+				notificationModeConverted,
+			)
+			maintenanceTask_toJs(result)
+		}
 	}
 
-	override fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs):
-			Promise<MaintenanceTaskJs> = GlobalScope.promise {
-		val maintenanceTaskConverted: MaintenanceTask = maintenanceTask_fromJs(maintenanceTask)
-		val result = maintenanceTaskBasicApi.undeleteMaintenanceTask(
-			maintenanceTaskConverted,
-		)
-		maintenanceTask_toJs(result)
+	override fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic): Promise<MaintenanceTaskJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val maintenanceTaskConverted: MaintenanceTask = maintenanceTask_fromJs(maintenanceTask)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.undeleteMaintenanceTask(
+				maintenanceTaskConverted,
+				notificationModeConverted,
+			)
+			maintenanceTask_toJs(result)
+		}
 	}
 
-	override fun undeleteMaintenanceTaskById(id: String, rev: String):
-			Promise<EncryptedMaintenanceTaskJs> = GlobalScope.promise {
-		val idConverted: String = id
-		val revConverted: String = rev
-		val result = maintenanceTaskBasicApi.undeleteMaintenanceTaskById(
-			idConverted,
-			revConverted,
-		)
-		maintenanceTask_toJs(result)
+	override fun undeleteMaintenanceTaskById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedMaintenanceTaskJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val idConverted: String = id
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.undeleteMaintenanceTaskById(
+				idConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			maintenanceTask_toJs(result)
+		}
 	}
 
-	override fun modifyMaintenanceTask(entity: EncryptedMaintenanceTaskJs):
-			Promise<EncryptedMaintenanceTaskJs> = GlobalScope.promise {
-		val entityConverted: EncryptedMaintenanceTask = maintenanceTask_fromJs(entity)
-		val result = maintenanceTaskBasicApi.modifyMaintenanceTask(
-			entityConverted,
-		)
-		maintenanceTask_toJs(result)
+	override fun modifyMaintenanceTask(entity: EncryptedMaintenanceTaskJs, options: dynamic): Promise<EncryptedMaintenanceTaskJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedMaintenanceTask = maintenanceTask_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? = convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = maintenanceTaskBasicApi.modifyMaintenanceTask(
+				entityConverted,
+				notificationModeConverted,
+			)
+			maintenanceTask_toJs(result)
+		}
 	}
 
-	override fun getMaintenanceTask(entityId: String): Promise<EncryptedMaintenanceTaskJs?> =
-			GlobalScope.promise {
+	override fun getMaintenanceTask(entityId: String): Promise<EncryptedMaintenanceTaskJs?> = GlobalScope.promise {
 		val entityIdConverted: String = entityId
 		val result = maintenanceTaskBasicApi.getMaintenanceTask(
 			entityIdConverted,
@@ -268,8 +361,7 @@ internal class MaintenanceTaskBasicApiImplJs(
 		)
 	}
 
-	override fun getMaintenanceTasks(entityIds: Array<String>):
-			Promise<Array<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
+	override fun getMaintenanceTasks(entityIds: Array<String>): Promise<Array<EncryptedMaintenanceTaskJs>> = GlobalScope.promise {
 		val entityIdsConverted: List<String> = arrayToList(
 			entityIds,
 			"entityIds",
@@ -303,8 +395,7 @@ internal class MaintenanceTaskBasicApiImplJs(
 				},
 			)
 			val filterConverted: BaseFilterOptions<MaintenanceTask> = baseFilterOptions_fromJs(filter)
-			val subscriptionConfigConverted: EntitySubscriptionConfiguration? =
-					convertingOptionOrDefaultNullable(
+			val subscriptionConfigConverted: EntitySubscriptionConfiguration? = convertingOptionOrDefaultNullable(
 				_options,
 				"subscriptionConfig",
 				null

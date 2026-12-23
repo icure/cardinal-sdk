@@ -3,6 +3,7 @@ import {FilterOptions, PaginatedListIterator, SortableFilterOptions} from '../ca
 import {MessageShareOptions} from '../crypto/entities/MessageShareOptions.mjs';
 import {Message} from '../model/Message.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface MessageFlavouredApi<E extends Message> {
@@ -17,10 +18,12 @@ export interface MessageFlavouredApi<E extends Message> {
 	 *  @param message the Message to share with [delegateId]
 	 *  @param options specifies how the Message will be shared. Refer to the documentation of [MessageShareOptions] for
 	 *  more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated Message if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, message: E,
-			options?: { options?: MessageShareOptions | undefined }): Promise<E>;
+			options?: { options?: MessageShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -32,9 +35,12 @@ export interface MessageFlavouredApi<E extends Message> {
 	 *  @param message the Message to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated Message.
 	 */
-	shareWithMany(message: E, delegates: { [ key: string ]: MessageShareOptions }): Promise<E>;
+	shareWithMany(message: E, delegates: { [ key: string ]: MessageShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -70,20 +76,26 @@ export interface MessageFlavouredApi<E extends Message> {
 	 *  the permission to create messages outside of topics. If you want to create a message within a topic use the
 	 *  [createMessageInTopic] method instead.
 	 *  @param entity a message with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created Message with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createMessage(entity: E): Promise<E>;
+	createMessage(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Create multiple messages. All the provided messages must have the encryption metadata initialized, otherwise
 	 *  this method fails without doing anything. This method requires the permission to create messages outside of topics.
 	 *  @param entities messages with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created messages with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any message in the input was not initialized.
 	 */
-	createMessages(entities: Array<E>): Promise<Array<E>>;
+	createMessages(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
@@ -91,65 +103,86 @@ export interface MessageFlavouredApi<E extends Message> {
 	 *  set in [Message.transportGuid] (note that your configuration must not encrypt the transport guid). The user needs
 	 *  to be a participant in that topic for this method to succeed.
 	 *  @param entity a message with initialized encryption metadata and with a transportGuid set to the topic
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created Message with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createMessageInTopic(entity: E): Promise<E>;
+	createMessageInTopic(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a message that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeleteMessageById(id: string, rev: string): Promise<E>;
+	undeleteMessageById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of messages that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the messages to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<E>>;
+	undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a message that was marked as deleted.
 	 *  @param message the message to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored message.
 	 *  @throws RevisionConflictException if the provided message doesn't match the latest known revision
 	 */
-	undeleteMessage(message: Message): Promise<E>;
+	undeleteMessage(message: Message,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of messages that were marked as deleted.
 	 *  @param messages the messages to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteMessages(messages: Array<Message>): Promise<Array<E>>;
+	undeleteMessages(messages: Array<Message>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Modifies a message. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a message with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the Message updated with the provided content and a new revision.
 	 */
-	modifyMessage(entity: E): Promise<E>;
+	modifyMessage(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Modifies multiple messages. Ignores all messages for which you don't have write access.
 	 *  Flavoured method.
 	 *  @param entities messages with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated messages with a new revision.
 	 */
-	modifyMessages(entities: Array<E>): Promise<Array<E>>;
+	modifyMessages(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
@@ -201,9 +234,16 @@ export interface MessageFlavouredApi<E extends Message> {
 	 *  @param readStatus true if the message was read, false if it was just received.
 	 *  @param userId the id of the user for which the status should be updated. Null will be considered as the current
 	 *  user id.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated messages.
 	 */
-	setMessagesReadStatus(entityIds: Array<string>, time: number | undefined, readStatus: boolean,
-			userId: string | undefined): Promise<Array<E>>;
+	setMessagesReadStatus(
+			entityIds: Array<string>,
+			time: number | undefined,
+			readStatus: boolean,
+			userId: string | undefined,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }
+	): Promise<Array<E>>;
 
 }

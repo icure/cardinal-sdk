@@ -12,6 +12,7 @@ import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {User} from '../model/User.mjs';
 import {AccessLevel} from '../model/embed/AccessLevel.mjs';
 import {HexString} from '../model/specializations/HexString.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 import {HealthElementFlavouredInGroupApi} from './HealthElementFlavouredInGroupApi.mjs';
 
@@ -103,13 +104,15 @@ export interface HealthElementInGroupApi {
 	 *
 	 *  In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElementById]
 	 */
-	deleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElementsByIds]
 	 */
-	deleteHealthElementsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteHealthElementsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -127,13 +130,15 @@ export interface HealthElementInGroupApi {
 	 *
 	 *  In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElement]
 	 */
-	deleteHealthElement(healthElement: GroupScoped<HealthElement>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteHealthElement(healthElement: GroupScoped<HealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavourlessApi.deleteHealthElements]
 	 */
-	deleteHealthElements(healthElements: Array<GroupScoped<HealthElement>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteHealthElements(healthElements: Array<GroupScoped<HealthElement>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -158,14 +163,15 @@ export interface HealthElementInGroupApi {
 	 *  In-group version of [HealthElementFlavouredApi.shareWith]
 	 */
 	shareWith(delegate: EntityReferenceInGroup, healthElement: GroupScoped<DecryptedHealthElement>,
-			options?: { options?: HealthElementShareOptions | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
+			options?: { options?: HealthElementShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementFlavouredApi.shareWithMany]
 	 */
 	shareWithMany(healthElement: GroupScoped<DecryptedHealthElement>,
-			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: HealthElementShareOptions }, 'delegate'>): Promise<GroupScoped<DecryptedHealthElement>>;
+			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: HealthElementShareOptions }, 'delegate'>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
@@ -185,49 +191,57 @@ export interface HealthElementInGroupApi {
 	 *
 	 *  In-group version of [HealthElementApi.createHealthElement]
 	 */
-	createHealthElement(entity: GroupScoped<DecryptedHealthElement>): Promise<GroupScoped<DecryptedHealthElement>>;
+	createHealthElement(entity: GroupScoped<DecryptedHealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementApi.createHealthElements]
 	 */
-	createHealthElements(entities: Array<GroupScoped<DecryptedHealthElement>>): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
+	createHealthElements(entities: Array<GroupScoped<DecryptedHealthElement>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElementById]
 	 */
-	undeleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<DecryptedHealthElement>>;
+	undeleteHealthElementById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElementsByIds]
 	 */
-	undeleteHealthElementsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
+	undeleteHealthElementsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElement]
 	 */
-	undeleteHealthElement(healthElement: GroupScoped<HealthElement>): Promise<GroupScoped<DecryptedHealthElement>>;
+	undeleteHealthElement(healthElement: GroupScoped<HealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.undeleteHealthElements]
 	 */
-	undeleteHealthElements(healthElements: Array<GroupScoped<DecryptedHealthElement>>): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
+	undeleteHealthElements(healthElements: Array<GroupScoped<DecryptedHealthElement>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.modifyHealthElement]
 	 */
-	modifyHealthElement(entity: GroupScoped<DecryptedHealthElement>): Promise<GroupScoped<DecryptedHealthElement>>;
+	modifyHealthElement(entity: GroupScoped<DecryptedHealthElement>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedHealthElement>>;
 
 	/**
 	 *
 	 *  In-group version of [HealthElementBasicFlavouredApi.modifyHealthElements]
 	 */
-	modifyHealthElements(entities: Array<GroupScoped<DecryptedHealthElement>>): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
+	modifyHealthElements(entities: Array<GroupScoped<DecryptedHealthElement>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedHealthElement>>>;
 
 	/**
 	 *

@@ -7,6 +7,7 @@ import {User} from '../model/User.mjs';
 import {DocIdentifier} from '../model/couchdb/DocIdentifier.mjs';
 import {AccessLevel} from '../model/embed/AccessLevel.mjs';
 import {HexString} from '../model/specializations/HexString.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {EntitySubscription} from '../subscription/EntitySubscription.mjs';
 import {EntitySubscriptionConfiguration} from '../subscription/EntitySubscriptionConfiguration.mjs';
 import {SubscriptionEventType} from '../subscription/SubscriptionEventType.mjs';
@@ -163,20 +164,26 @@ export interface MaintenanceTaskApi {
 	 *  Deletes a maintenanceTask. If you don't have write access to the maintenanceTask the method will fail.
 	 *  @param entityId id of the maintenanceTask.
 	 *  @param rev the latest known rev of the maintenanceTask to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTask.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	deleteMaintenanceTaskById(entityId: string, rev: string): Promise<DocIdentifier>;
+	deleteMaintenanceTaskById(entityId: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DocIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many maintenanceTasks. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 *  you don't have write access will be ignored.
 	 *  @param entityIds ids and revisions of the maintenanceTasks to delete.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTasks. If some entities could not be deleted (for example
 	 *  because you had no write access to them) they will not be included in this list.
 	 */
-	deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<DocIdentifier>>;
+	deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DocIdentifier>>;
 
 	/**
 	 *
@@ -191,19 +198,25 @@ export interface MaintenanceTaskApi {
 	 *
 	 *  Deletes a maintenanceTask. If you don't have write access to the maintenanceTask the method will fail.
 	 *  @param maintenanceTask the maintenanceTask to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTask.
 	 *  @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
-	deleteMaintenanceTask(maintenanceTask: MaintenanceTask): Promise<DocIdentifier>;
+	deleteMaintenanceTask(maintenanceTask: MaintenanceTask,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DocIdentifier>;
 
 	/**
 	 *
 	 *  Deletes many maintenanceTasks. Ignores maintenanceTask for which you don't have write access or that don't match the latest revision.
 	 *  @param maintenanceTasks the maintenanceTasks to delete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance tasks of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the id and revision of the deleted maintenanceTasks. If some entities couldn't be deleted they will not be
 	 *  included in this list.
 	 */
-	deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTask>): Promise<Array<DocIdentifier>>;
+	deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTask>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<DocIdentifier>>;
 
 	/**
 	 *
@@ -224,10 +237,12 @@ export interface MaintenanceTaskApi {
 	 *  @param options specifies how the maintenance task will be shared. By default, all data available to the current user
 	 *  will be shared, and the delegate will have the same permissions as the current user on the maintenance task. Refer
 	 *  to the documentation of [MaintenanceTaskShareOptions] for more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated maintenance task if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, maintenanceTask: DecryptedMaintenanceTask,
-			options?: { options?: MaintenanceTaskShareOptions | undefined }): Promise<DecryptedMaintenanceTask>;
+			options?: { options?: MaintenanceTaskShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedMaintenanceTask>;
 
 	/**
 	 *
@@ -239,10 +254,13 @@ export interface MaintenanceTaskApi {
 	 *  @param maintenanceTask the maintenance task to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated maintenance task.
 	 */
 	shareWithMany(maintenanceTask: DecryptedMaintenanceTask,
-			delegates: { [ key: string ]: MaintenanceTaskShareOptions }): Promise<DecryptedMaintenanceTask>;
+			delegates: { [ key: string ]: MaintenanceTaskShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedMaintenanceTask>;
 
 	/**
 	 *
@@ -276,38 +294,50 @@ export interface MaintenanceTaskApi {
 	 *
 	 *  Create a new maintenance task. The provided maintenance task must have the encryption metadata initialized.
 	 *  @param entity a maintenance task with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created maintenance task with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createMaintenanceTask(entity: DecryptedMaintenanceTask): Promise<DecryptedMaintenanceTask>;
+	createMaintenanceTask(entity: DecryptedMaintenanceTask,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedMaintenanceTask>;
 
 	/**
 	 *
 	 *  Restores a maintenanceTask that was marked as deleted.
 	 *  @param maintenanceTask the maintenanceTask to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored maintenanceTask.
 	 *  @throws RevisionConflictException if the provided maintenanceTask doesn't match the latest known revision
 	 */
-	undeleteMaintenanceTask(maintenanceTask: MaintenanceTask): Promise<MaintenanceTask>;
+	undeleteMaintenanceTask(maintenanceTask: MaintenanceTask,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<MaintenanceTask>;
 
 	/**
 	 *
 	 *  Restores a maintenanceTask that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeleteMaintenanceTaskById(id: string, rev: string): Promise<DecryptedMaintenanceTask>;
+	undeleteMaintenanceTaskById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedMaintenanceTask>;
 
 	/**
 	 *
 	 *  Modifies a maintenance task. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a maintenance task with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the maintenance task of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the maintenance task updated with the provided content and a new revision.
 	 */
-	modifyMaintenanceTask(entity: DecryptedMaintenanceTask): Promise<DecryptedMaintenanceTask>;
+	modifyMaintenanceTask(entity: DecryptedMaintenanceTask,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<DecryptedMaintenanceTask>;
 
 	/**
 	 *
@@ -333,6 +363,25 @@ export interface MaintenanceTaskApi {
 	/**
 	 *
 	 *  Subscribe to receive real-time notifications when an entity is updated.
+	 *
+	 *  The subscription receives the events of the entities that match [filter] and that the backend can verify the
+	 *  current data owner has access to. [SubscriptionEventType.Update] events don't include changes to the security
+	 *  metadata of entities, such as sharing an entity with a new data owner: subscribe to
+	 *  [SubscriptionEventType.SecurityMetadataUpdate] for those.
+	 *
+	 *  ## Anonymous data owners
+	 *
+	 *  The backend can't verify that an anonymous data owner (usually a patient) has access to an entity through an
+	 *  anonymous delegation. An anonymous data owner receives the event of a change only if:
+	 *  - it has an explicit link to the entity (for example its own patient), or
+	 *  - the writer of the change named it as a data owner to notify. This depends on the
+	 *    [AnonymousDataOwnerNotificationMode] used by the writer, and on whether the writer can identify the anonymous
+	 *    data owner: when the writer is not the creator of the delegation for the anonymous data owner, the creator must
+	 *    have shared delegation de-anonymization metadata with the writer (see `createDelegationDeAnonymizationMetadata`).
+	 *
+	 *  Decrypting an entity received through a subscription may need exchange data created after the sdk was initialized:
+	 *  the sdk retrieves it automatically when needed.
+	 *
 	 *  @param events the type of events that will be notified to the subscription
 	 *  @param filter the subscription will receive notifications only for entities matching this filter, you should
 	 *  make the filter as restrictive as possible.
