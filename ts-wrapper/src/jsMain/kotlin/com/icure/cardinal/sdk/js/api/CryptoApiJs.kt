@@ -25,6 +25,8 @@ public external interface CryptoApiJs {
 
 	public fun forceReload(): Promise<Unit>
 
+	public fun checkForNewExchangeData(): Promise<Boolean>
+
 	public fun currentDataOwnerKeys(options: dynamic):
 			Promise<Record<String, Record<String, ByteArray>>>
 

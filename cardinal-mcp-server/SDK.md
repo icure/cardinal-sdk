@@ -6827,6 +6827,28 @@ than their limit. The handler receives a `MalformedEntity` with `entityType`, `e
 single entity reads, write operations or the entities that the crypto layer uses internally. It recovers only from type
 mismatches inside valid json: a response that isn't valid json still fails.
 
+### Default notification mode for anonymous data owners
+
+The `defaultAnonymousDataOwnerNotificationModes` option decides, for each entity type, whether the methods that write
+entities of that type notify the subscriptions of the anonymous data owners (usually patients) with access to them. You
+can set a mode for `calendarItem`, `contact`, `healthElement`, `maintenanceTask`, `message`, `patient` and `topic`. The
+default is `AnonymousDataOwnerNotificationMode.None` for all of them. `BasicSdkOptions` accepts the same option.
+
+```typescript
+import { AnonymousDataOwnerNotificationMode, SdkOptions } from "@icure/cardinal-sdk";
+
+const options: SdkOptions = {
+	defaultAnonymousDataOwnerNotificationModes: {
+		calendarItem: AnonymousDataOwnerNotificationMode.Required,
+		message: AnonymousDataOwnerNotificationMode.Available
+	}
+}
+```
+
+The write methods use this mode when you call them without a `notificationMode`. Set it if your application uses
+subscriptions to that entity type for anonymous data owners. The modes are explained in
+[Notify anonymous data owners](/how-to/how-to-subscribe-to-events#notify-anonymous-data-owners).
+
 ### Legacy support configurations
 
 The configuration options that were omitted from this page are used only to support the migration of legacy data.
@@ -9422,6 +9444,30 @@ On the basic apis, the SDK doesn't de-anonymize anything, so `hasUnknownAnonymou
 is shared with an anonymous data owner. Without intergroup sharing, `delegate.groupId` is always `undefined`.
 The `inGroup` apis have the same methods, taking a `GroupScoped` entity.
 
+### Find data shared after the SDK was initialized
+
+The SDK loads all the exchange data of an anonymous data owner (usually a patient) when it is initialized, and then looks
+for new exchange data only when needed, for example when it can't decrypt an entity received through a subscription. To
+discover data that was shared later, and that your application was not notified about, call `checkForNewExchangeData` on
+`sdk.crypto`: for example when the application resumes from the background, or periodically.
+
+```typescript
+import { CardinalSdk } from "@icure/cardinal-sdk";
+
+async function refreshSharedData(sdk: CardinalSdk, repeatQueries: () => Promise<void>): Promise<void> {
+	if (await sdk.crypto.checkForNewExchangeData()) {
+		await repeatQueries() // Implement this yourself
+	}
+}
+```
+
+The method returns `true` if the data owner can now use at least one exchange data that it could not use before. In that
+case, repeating a query could return entities that it didn't return before, and entities that could not be decrypted may
+now be decryptable. For explicit data owners exchange data is loaded on demand, so the method does nothing and returns
+`false`. Unlike `sdk.crypto.forceReload`, it doesn't reload all the exchange data and keys: it only retrieves the exchange
+data created or modified since the latest known one. `sdk.crypto.inGroup.checkForNewExchangeData` does the same for the
+group you pass, or for the group of the SDK if you pass `undefined`.
+
 ---
 
 
@@ -10201,6 +10247,38 @@ All events received by the SDK are encrypted. Therefore, you will need to decryp
 
 ## Some explanations
 
+### Event types
+
+The first parameter of `subscribeToEvents` lists the types of events that the subscription receives:
+- `SubscriptionEventType.Create`: an entity was created
+- `SubscriptionEventType.Update`: the content of an entity was modified, or the entity was deleted or undeleted
+- `SubscriptionEventType.SecurityMetadataUpdate`: the security metadata of an entity changed, for example because the
+  entity was shared with a new data owner
+
+```typescript
+import {
+	CardinalSdk,
+	EncryptedHealthElement,
+	EntitySubscription,
+	HealthElementFilters,
+	SubscriptionEventType
+} from "@icure/cardinal-sdk";
+
+async function subscribeToNewAndSharedHealthElements(
+	sdk: CardinalSdk
+): Promise<EntitySubscription<EncryptedHealthElement>> {
+	return await sdk.healthElement.subscribeToEvents(
+		[SubscriptionEventType.Create, SubscriptionEventType.SecurityMetadataUpdate],
+		HealthElementFilters.byTagForSelf("INTERNAL_INFERENCE_STATUS", { tagCode: "TO_BE_STARTED" })
+	)
+}
+```
+
+Sharing an entity doesn't trigger an `Update` event: subscribe to `SecurityMetadataUpdate` to be notified. That event
+goes to every subscriber with access to the entity after the change, including data owners that just gained access to it.
+It doesn't say what changed: use the `getDataOwnersWithAccessTo` method of the entity's api if you need to know which data
+owners can access the entity.
+
 ### Buffered events
 
 We have completely abstracted the various concepts used to establish the connection and consume events.
@@ -10527,6 +10605,52 @@ while subscription.get_close_reason() is None:
     else:
         print("No new event yet")
 ```
+
+### Notify anonymous data owners
+
+The backend can't verify that an anonymous data owner (usually a patient) has access to an entity through an anonymous
+delegation. An anonymous data owner receives the event of a change only if it has an explicit link to the entity (for
+example its own patient), or if the writer of the change named it as a data owner to notify. For this purpose, the methods
+that create, modify, share, delete and undelete calendar items, contacts, health elements, maintenance tasks, messages,
+patients and topics accept a `notificationMode` in their `options` object:
+- `AnonymousDataOwnerNotificationMode.None`: don't notify anonymous data owners
+- `AnonymousDataOwnerNotificationMode.Required`: notify all the anonymous data owners with access to the entity. If the
+  writer can't identify all of them, the method throws an `UnidentifiedAnonymousDataOwnersException` before sending
+  anything to the backend
+- `AnonymousDataOwnerNotificationMode.Available`: notify the anonymous data owners that the writer can identify, and
+  silently skip the others
+
+```typescript
+import {
+	AnonymousDataOwnerNotificationMode,
+	CardinalSdk,
+	DecryptedHealthElement,
+	UnidentifiedAnonymousDataOwnersException
+} from "@icure/cardinal-sdk";
+
+async function modifyAndNotify(sdk: CardinalSdk, healthElement: DecryptedHealthElement): Promise<DecryptedHealthElement> {
+	try {
+		return await sdk.healthElement.modifyHealthElement(
+			healthElement,
+			{ notificationMode: AnonymousDataOwnerNotificationMode.Required }
+		)
+	} catch (e) {
+		if (!(e instanceof UnidentifiedAnonymousDataOwnersException)) throw e
+		console.warn("Some anonymous data owners can't be identified and will not be notified")
+		return await sdk.healthElement.modifyHealthElement(
+			healthElement,
+			{ notificationMode: AnonymousDataOwnerNotificationMode.Available }
+		)
+	}
+}
+```
+
+The writer can identify an anonymous data owner if the writer is the delegator or the delegate of the anonymous
+delegation, or if de-anonymization metadata for the delegation was shared with the writer through the
+`createDelegationDeAnonymizationMetadata` method of the entity's api. Identifying the data owners may need extra requests
+to the backend, which the SDK doesn't do with `None`. If you don't pass a `notificationMode`, the methods use the
+[default mode of the entity type](/how-to/initialize-the-sdk/#default-notification-mode-for-anonymous-data-owners) from the
+SDK options, which is `None` unless you change it.
 
 ---
 
@@ -16317,10 +16441,13 @@ this purpose the SDK will keep a cache of all the AC keys of the user.
 
 
 > **note:**
-The cache of AC keys is created automatically on instantiation of the SDK, and is NOT updated automatically.
+The cache of AC keys is created automatically on instantiation of the SDK. After that, the SDK updates it automatically
+only when it fails to decrypt an entity because it doesn't know the exchange data that the entity uses, for example an
+entity received through a subscription.
 
-If another data owner shares data with the user for the first time the user will not be allowed to access the data until
-this cache is refreshed through the `cryptoApi.forceReload` method.
+If another data owner shares data with the user for the first time, queries may not return that data until this cache is
+updated. The `checkForNewExchangeData` method of the crypto api retrieves only the exchange data created or modified since
+the latest known one, while the `forceReload` method reloads all the exchange data and keys.
 
 
 The amount of AC keys that a pseudo-anonymised data owner will use is proportional to the number of data owners involved in a

@@ -70,9 +70,13 @@ public external interface MessageApiJs {
 	public fun matchMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
 			Promise<Array<String>>
 
-	public fun deleteMessageById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deleteMessageById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessageById(id: String, rev: String): Promise<Unit>
@@ -80,9 +84,10 @@ public external interface MessageApiJs {
 	public fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteMessage(message: MessageJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteMessage(message: MessageJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessage(message: MessageJs): Promise<Unit>
 
@@ -96,8 +101,11 @@ public external interface MessageApiJs {
 		options: dynamic,
 	): Promise<DecryptedMessageJs>
 
-	public fun shareWithMany(message: DecryptedMessageJs,
-			delegates: Record<String, MessageShareOptionsJs>): Promise<DecryptedMessageJs>
+	public fun shareWithMany(
+		message: DecryptedMessageJs,
+		delegates: Record<String, MessageShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedMessageJs>
 
 	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
@@ -105,24 +113,32 @@ public external interface MessageApiJs {
 	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<DecryptedMessageJs>>
 
-	public fun createMessage(entity: DecryptedMessageJs): Promise<DecryptedMessageJs>
+	public fun createMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs>
 
-	public fun createMessages(entities: Array<DecryptedMessageJs>): Promise<Array<DecryptedMessageJs>>
-
-	public fun createMessageInTopic(entity: DecryptedMessageJs): Promise<DecryptedMessageJs>
-
-	public fun undeleteMessageById(id: String, rev: String): Promise<DecryptedMessageJs>
-
-	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun createMessages(entities: Array<DecryptedMessageJs>, options: dynamic):
 			Promise<Array<DecryptedMessageJs>>
 
-	public fun undeleteMessage(message: MessageJs): Promise<DecryptedMessageJs>
+	public fun createMessageInTopic(entity: DecryptedMessageJs, options: dynamic):
+			Promise<DecryptedMessageJs>
 
-	public fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<DecryptedMessageJs>>
+	public fun undeleteMessageById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedMessageJs>
 
-	public fun modifyMessage(entity: DecryptedMessageJs): Promise<DecryptedMessageJs>
+	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
-	public fun modifyMessages(entities: Array<DecryptedMessageJs>): Promise<Array<DecryptedMessageJs>>
+	public fun undeleteMessage(message: MessageJs, options: dynamic): Promise<DecryptedMessageJs>
+
+	public fun undeleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
+
+	public fun modifyMessage(entity: DecryptedMessageJs, options: dynamic): Promise<DecryptedMessageJs>
+
+	public fun modifyMessages(entities: Array<DecryptedMessageJs>, options: dynamic):
+			Promise<Array<DecryptedMessageJs>>
 
 	public fun getMessage(entityId: String): Promise<DecryptedMessageJs?>
 
@@ -133,6 +149,7 @@ public external interface MessageApiJs {
 		time: Double?,
 		readStatus: Boolean,
 		userId: String?,
+		options: dynamic,
 	): Promise<Array<DecryptedMessageJs>>
 
 	public fun subscribeToEvents(

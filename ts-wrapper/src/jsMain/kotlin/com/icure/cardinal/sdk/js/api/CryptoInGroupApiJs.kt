@@ -6,6 +6,7 @@ package com.icure.cardinal.sdk.js.api
 import com.icure.cardinal.sdk.js.crypto.entities.RawDecryptedExchangeDataJs
 import com.icure.cardinal.sdk.js.model.EntityReferenceInGroupJs
 import kotlin.Array
+import kotlin.Boolean
 import kotlin.String
 import kotlin.js.JsName
 import kotlin.js.JsQualifier
@@ -17,4 +18,6 @@ public external interface CryptoInGroupApiJs {
 			Promise<RawDecryptedExchangeDataJs>
 
 	public fun getAccessControlKeys(groupId: String?, entityType: String): Promise<Array<String>>
+
+	public fun checkForNewExchangeData(groupId: String?): Promise<Boolean>
 }

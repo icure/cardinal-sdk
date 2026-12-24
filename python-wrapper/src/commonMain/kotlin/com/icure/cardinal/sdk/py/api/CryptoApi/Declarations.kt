@@ -85,6 +85,23 @@ public fun forceReloadAsync(sdk: CardinalApis,
 	}
 }.failureToPyStringAsyncCallback(resultCallback)
 
+public fun checkForNewExchangeDataBlocking(sdk: CardinalApis): String = kotlin.runCatching {
+	runBlocking {
+		sdk.crypto.checkForNewExchangeData()
+	}
+}.toPyString(Boolean.serializer())
+
+@OptIn(ExperimentalForeignApi::class)
+public fun checkForNewExchangeDataAsync(sdk: CardinalApis,
+		resultCallback: CPointer<CFunction<(CValues<ByteVarOf<Byte>>?,
+		CValues<ByteVarOf<Byte>>?) -> Unit>>): COpaquePointer? = kotlin.runCatching {
+	GlobalScope.launch {
+		kotlin.runCatching {
+			sdk.crypto.checkForNewExchangeData()
+		}.toPyStringAsyncCallback(Boolean.serializer(), resultCallback)
+	}
+}.failureToPyStringAsyncCallback(resultCallback)
+
 @Serializable
 private class CurrentDataOwnerKeysParams(
 	public val filterTrustedKeys: Boolean = true,

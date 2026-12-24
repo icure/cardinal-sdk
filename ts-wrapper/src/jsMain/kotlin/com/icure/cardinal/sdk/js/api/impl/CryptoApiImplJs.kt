@@ -132,6 +132,14 @@ internal class CryptoApiImplJs(
 				},
 			)
 		}
+
+		override fun checkForNewExchangeData(groupId: String?): Promise<Boolean> = GlobalScope.promise {
+			val groupIdConverted: String? = undefinedToNull(groupId)
+			val result = cryptoApi.inGroup.checkForNewExchangeData(
+				groupIdConverted,
+			)
+			result
+		}
 	}
 
 	override fun getAccessControlKeys(entityType: String): Promise<Array<String>> =
@@ -153,6 +161,12 @@ internal class CryptoApiImplJs(
 		cryptoApi.forceReload(
 		)
 
+	}
+
+	override fun checkForNewExchangeData(): Promise<Boolean> = GlobalScope.promise {
+		val result = cryptoApi.checkForNewExchangeData(
+		)
+		result
 	}
 
 	override fun currentDataOwnerKeys(options: dynamic):

@@ -92,20 +92,24 @@ public external interface CalendarItemApiJs {
 		extensionInDays: Double?,
 	): Promise<Array<CalendarItemOccupancyJs>>
 
-	public fun deleteCalendarItemById(entityId: String, rev: String):
-			Promise<StoredDocumentIdentifierJs>
+	public fun deleteCalendarItemById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeCalendarItemById(id: String, rev: String): Promise<Unit>
 
 	public fun purgeCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteCalendarItem(calendarItem: CalendarItemJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>):
+	public fun deleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeCalendarItem(calendarItem: CalendarItemJs): Promise<Unit>
@@ -122,13 +126,17 @@ public external interface CalendarItemApiJs {
 		options: dynamic,
 	): Promise<DecryptedCalendarItemJs>
 
-	public fun shareWithMany(calendarItem: DecryptedCalendarItemJs,
-			delegates: Record<String, CalendarItemShareOptionsJs>): Promise<DecryptedCalendarItemJs>
+	public fun shareWithMany(
+		calendarItem: DecryptedCalendarItemJs,
+		delegates: Record<String, CalendarItemShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedCalendarItemJs>
 
 	public fun linkToPatient(
 		calendarItem: CalendarItemJs,
 		patient: PatientJs,
 		shareLinkWithDelegates: Array<String>,
+		options: dynamic,
 	): Promise<DecryptedCalendarItemJs>
 
 	public fun filterCalendarItemsBy(filter: FilterOptionsJs<CalendarItemJs>):
@@ -137,27 +145,34 @@ public external interface CalendarItemApiJs {
 	public fun filterCalendarItemsBySorted(filter: SortableFilterOptionsJs<CalendarItemJs>):
 			Promise<PaginatedListIteratorJs<DecryptedCalendarItemJs>>
 
-	public fun createCalendarItem(entity: DecryptedCalendarItemJs): Promise<DecryptedCalendarItemJs>
-
-	public fun createCalendarItems(entities: Array<DecryptedCalendarItemJs>):
-			Promise<Array<DecryptedCalendarItemJs>>
-
-	public fun bookCalendarItemCheckingAvailability(entity: DecryptedCalendarItemJs):
+	public fun createCalendarItem(entity: DecryptedCalendarItemJs, options: dynamic):
 			Promise<DecryptedCalendarItemJs>
 
-	public fun undeleteCalendarItemById(id: String, rev: String): Promise<DecryptedCalendarItemJs>
-
-	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun createCalendarItems(entities: Array<DecryptedCalendarItemJs>, options: dynamic):
 			Promise<Array<DecryptedCalendarItemJs>>
 
-	public fun undeleteCalendarItem(calendarItem: CalendarItemJs): Promise<DecryptedCalendarItemJs>
+	public fun bookCalendarItemCheckingAvailability(entity: DecryptedCalendarItemJs, options: dynamic):
+			Promise<DecryptedCalendarItemJs>
 
-	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>):
+	public fun undeleteCalendarItemById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedCalendarItemJs>
+
+	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<DecryptedCalendarItemJs>>
+
+	public fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic):
+			Promise<DecryptedCalendarItemJs>
+
+	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
 			Promise<Array<DecryptedCalendarItemJs>>
 
-	public fun modifyCalendarItem(entity: DecryptedCalendarItemJs): Promise<DecryptedCalendarItemJs>
+	public fun modifyCalendarItem(entity: DecryptedCalendarItemJs, options: dynamic):
+			Promise<DecryptedCalendarItemJs>
 
-	public fun modifyCalendarItems(entities: Array<DecryptedCalendarItemJs>):
+	public fun modifyCalendarItems(entities: Array<DecryptedCalendarItemJs>, options: dynamic):
 			Promise<Array<DecryptedCalendarItemJs>>
 
 	public fun getCalendarItem(entityId: String): Promise<DecryptedCalendarItemJs?>

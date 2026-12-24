@@ -55,16 +55,21 @@ public external interface MaintenanceTaskApiJs {
 
 	public fun deleteMaintenanceTasksUnsafe(entityIds: Array<String>): Promise<Array<DocIdentifierJs>>
 
-	public fun deleteMaintenanceTaskById(entityId: String, rev: String): Promise<DocIdentifierJs>
+	public fun deleteMaintenanceTaskById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DocIdentifierJs>
 
-	public fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<DocIdentifierJs>>
+	public fun deleteMaintenanceTasksByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<DocIdentifierJs>>
 
 	public fun purgeMaintenanceTaskById(id: String, rev: String): Promise<Unit>
 
-	public fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<DocIdentifierJs>
+	public fun deleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic):
+			Promise<DocIdentifierJs>
 
-	public fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>):
+	public fun deleteMaintenanceTasks(maintenanceTasks: Array<MaintenanceTaskJs>, options: dynamic):
 			Promise<Array<DocIdentifierJs>>
 
 	public fun purgeMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<Unit>
@@ -75,8 +80,11 @@ public external interface MaintenanceTaskApiJs {
 		options: dynamic,
 	): Promise<DecryptedMaintenanceTaskJs>
 
-	public fun shareWithMany(maintenanceTask: DecryptedMaintenanceTaskJs,
-			delegates: Record<String, MaintenanceTaskShareOptionsJs>): Promise<DecryptedMaintenanceTaskJs>
+	public fun shareWithMany(
+		maintenanceTask: DecryptedMaintenanceTaskJs,
+		delegates: Record<String, MaintenanceTaskShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedMaintenanceTaskJs>
 
 	public fun filterMaintenanceTasksBy(filter: FilterOptionsJs<MaintenanceTaskJs>):
 			Promise<PaginatedListIteratorJs<DecryptedMaintenanceTaskJs>>
@@ -84,15 +92,19 @@ public external interface MaintenanceTaskApiJs {
 	public fun filterMaintenanceTasksBySorted(filter: SortableFilterOptionsJs<MaintenanceTaskJs>):
 			Promise<PaginatedListIteratorJs<DecryptedMaintenanceTaskJs>>
 
-	public fun createMaintenanceTask(entity: DecryptedMaintenanceTaskJs):
+	public fun createMaintenanceTask(entity: DecryptedMaintenanceTaskJs, options: dynamic):
 			Promise<DecryptedMaintenanceTaskJs>
 
-	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs): Promise<MaintenanceTaskJs>
+	public fun undeleteMaintenanceTask(maintenanceTask: MaintenanceTaskJs, options: dynamic):
+			Promise<MaintenanceTaskJs>
 
-	public fun undeleteMaintenanceTaskById(id: String, rev: String):
-			Promise<DecryptedMaintenanceTaskJs>
+	public fun undeleteMaintenanceTaskById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedMaintenanceTaskJs>
 
-	public fun modifyMaintenanceTask(entity: DecryptedMaintenanceTaskJs):
+	public fun modifyMaintenanceTask(entity: DecryptedMaintenanceTaskJs, options: dynamic):
 			Promise<DecryptedMaintenanceTaskJs>
 
 	public fun getMaintenanceTask(entityId: String): Promise<DecryptedMaintenanceTaskJs?>

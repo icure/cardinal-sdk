@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from typing import Optional
-from cardinal_sdk.model import DecryptedCalendarItem, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, CalendarItemDelegateOptions, CalendarItem, serialize_calendar_item, EntityReferenceInGroup, EncryptedCalendarItem, deserialize_calendar_item, CalendarItemOccupancy, StoredDocumentIdentifier, EntityAccessInformation, CalendarItemShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
+from cardinal_sdk.model import DecryptedCalendarItem, Patient, User, AccessLevel, SecretIdUseOption, SecretIdUseOptionUseAnySharedWithParent, serialize_patient, serialize_secret_id_use_option, CalendarItemDelegateOptions, CalendarItem, serialize_calendar_item, EntityReferenceInGroup, EncryptedCalendarItem, deserialize_calendar_item, CalendarItemOccupancy, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, EntityAccessInformation, CalendarItemShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -489,12 +489,13 @@ class CalendarItemApi:
 			return_value = [CalendarItemOccupancy._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_calendar_item_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_calendar_item_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -505,10 +506,11 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_item_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_calendar_item_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.deleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -522,11 +524,12 @@ class CalendarItemApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -537,9 +540,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.deleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -614,11 +618,12 @@ class CalendarItemApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_calendar_item_async(self, calendar_item: CalendarItem) -> StoredDocumentIdentifier:
+	async def delete_calendar_item_async(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -629,9 +634,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_item_blocking(self, calendar_item: CalendarItem) -> StoredDocumentIdentifier:
+	def delete_calendar_item_blocking(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.deleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -645,11 +651,12 @@ class CalendarItemApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_calendar_items_async(self, calendar_items: list[CalendarItem]) -> list[StoredDocumentIdentifier]:
+	async def delete_calendar_items_async(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -660,9 +667,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_items_blocking(self, calendar_items: list[CalendarItem]) -> list[StoredDocumentIdentifier]:
+	def delete_calendar_items_blocking(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.deleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -766,13 +774,14 @@ class CalendarItemApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate_id: str, calendar_item: DecryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None) -> DecryptedCalendarItem:
+	async def share_with_async(self, delegate_id: str, calendar_item: DecryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": calendar_item.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -783,11 +792,12 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, calendar_item: DecryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None) -> DecryptedCalendarItem:
+	def share_with_blocking(self, delegate_id: str, calendar_item: DecryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": calendar_item.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -801,12 +811,13 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: DecryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> DecryptedCalendarItem:
+	async def share_with_many_async(self, calendar_item: DecryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": calendar_item.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -817,10 +828,11 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: DecryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> DecryptedCalendarItem:
+	def share_with_many_blocking(self, calendar_item: DecryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -834,13 +846,14 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> DecryptedCalendarItem:
+	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -851,11 +864,12 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> DecryptedCalendarItem:
+	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -953,11 +967,12 @@ class CalendarItemApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	async def create_calendar_item_async(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -968,9 +983,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	def create_calendar_item_blocking(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -984,11 +1000,12 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[DecryptedCalendarItem]) -> list[DecryptedCalendarItem]:
+	async def create_calendar_items_async(self, entities: list[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [DecryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -999,9 +1016,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[DecryptedCalendarItem]) -> list[DecryptedCalendarItem]:
+	def create_calendar_items_blocking(self, entities: list[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1015,11 +1033,12 @@ class CalendarItemApi:
 			return_value = [DecryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def book_calendar_item_checking_availability_async(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	async def book_calendar_item_checking_availability_async(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1030,9 +1049,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def book_calendar_item_checking_availability_blocking(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	def book_calendar_item_checking_availability_blocking(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.bookCalendarItemCheckingAvailabilityBlocking(
 			self.cardinal_sdk._native,
@@ -1046,12 +1066,13 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, id: str, rev: str) -> DecryptedCalendarItem:
+	async def undelete_calendar_item_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1062,10 +1083,11 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str) -> DecryptedCalendarItem:
+	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1079,11 +1101,12 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedCalendarItem]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [DecryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1094,9 +1117,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[DecryptedCalendarItem]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1110,11 +1134,12 @@ class CalendarItemApi:
 			return_value = [DecryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: CalendarItem) -> DecryptedCalendarItem:
+	async def undelete_calendar_item_async(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1125,9 +1150,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem) -> DecryptedCalendarItem:
+	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -1141,11 +1167,12 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem]) -> list[DecryptedCalendarItem]:
+	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [DecryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1156,9 +1183,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem]) -> list[DecryptedCalendarItem]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1172,11 +1200,12 @@ class CalendarItemApi:
 			return_value = [DecryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	async def modify_calendar_item_async(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		def do_decode(raw_result):
 			return DecryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1187,9 +1216,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: DecryptedCalendarItem) -> DecryptedCalendarItem:
+	def modify_calendar_item_blocking(self, entity: DecryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -1203,11 +1233,12 @@ class CalendarItemApi:
 			return_value = DecryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[DecryptedCalendarItem]) -> list[DecryptedCalendarItem]:
+	async def modify_calendar_items_async(self, entities: list[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [DecryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1218,9 +1249,10 @@ class CalendarItemApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[DecryptedCalendarItem]) -> list[DecryptedCalendarItem]:
+	def modify_calendar_items_blocking(self, entities: list[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedCalendarItem]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1348,13 +1380,14 @@ class CalendarItemApiEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, calendar_item: EncryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None) -> EncryptedCalendarItem:
+	async def share_with_async(self, delegate_id: str, calendar_item: EncryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": calendar_item.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1365,11 +1398,12 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, calendar_item: EncryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None) -> EncryptedCalendarItem:
+	def share_with_blocking(self, delegate_id: str, calendar_item: EncryptedCalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": calendar_item.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1383,12 +1417,13 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: EncryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> EncryptedCalendarItem:
+	async def share_with_many_async(self, calendar_item: EncryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": calendar_item.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1399,10 +1434,11 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: EncryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> EncryptedCalendarItem:
+	def share_with_many_blocking(self, calendar_item: EncryptedCalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1416,13 +1452,14 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> EncryptedCalendarItem:
+	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1433,11 +1470,12 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> EncryptedCalendarItem:
+	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -1535,11 +1573,12 @@ class CalendarItemApiEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	async def create_calendar_item_async(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1550,9 +1589,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	def create_calendar_item_blocking(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -1566,11 +1606,12 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[EncryptedCalendarItem]) -> list[EncryptedCalendarItem]:
+	async def create_calendar_items_async(self, entities: list[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [EncryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1581,9 +1622,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[EncryptedCalendarItem]) -> list[EncryptedCalendarItem]:
+	def create_calendar_items_blocking(self, entities: list[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1597,11 +1639,12 @@ class CalendarItemApiEncrypted:
 			return_value = [EncryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def book_calendar_item_checking_availability_async(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	async def book_calendar_item_checking_availability_async(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1612,9 +1655,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def book_calendar_item_checking_availability_blocking(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	def book_calendar_item_checking_availability_blocking(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.bookCalendarItemCheckingAvailabilityBlocking(
 			self.cardinal_sdk._native,
@@ -1628,12 +1672,13 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, id: str, rev: str) -> EncryptedCalendarItem:
+	async def undelete_calendar_item_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1644,10 +1689,11 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str) -> EncryptedCalendarItem:
+	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1661,11 +1707,12 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedCalendarItem]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [EncryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1676,9 +1723,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedCalendarItem]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1692,11 +1740,12 @@ class CalendarItemApiEncrypted:
 			return_value = [EncryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: CalendarItem) -> EncryptedCalendarItem:
+	async def undelete_calendar_item_async(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1707,9 +1756,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem) -> EncryptedCalendarItem:
+	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -1723,11 +1773,12 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem]) -> list[EncryptedCalendarItem]:
+	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [EncryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1738,9 +1789,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem]) -> list[EncryptedCalendarItem]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1754,11 +1806,12 @@ class CalendarItemApiEncrypted:
 			return_value = [EncryptedCalendarItem._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	async def modify_calendar_item_async(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		def do_decode(raw_result):
 			return EncryptedCalendarItem._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1769,9 +1822,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: EncryptedCalendarItem) -> EncryptedCalendarItem:
+	def modify_calendar_item_blocking(self, entity: EncryptedCalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedCalendarItem:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -1785,11 +1839,12 @@ class CalendarItemApiEncrypted:
 			return_value = EncryptedCalendarItem._deserialize(result_info.success)
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[EncryptedCalendarItem]) -> list[EncryptedCalendarItem]:
+	async def modify_calendar_items_async(self, entities: list[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return [EncryptedCalendarItem._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1800,9 +1855,10 @@ class CalendarItemApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[EncryptedCalendarItem]) -> list[EncryptedCalendarItem]:
+	def modify_calendar_items_blocking(self, entities: list[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedCalendarItem]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.encrypted.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -1884,13 +1940,14 @@ class CalendarItemApiTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, calendar_item: CalendarItem, options: Optional[CalendarItemShareOptions] = None) -> CalendarItem:
+	async def share_with_async(self, delegate_id: str, calendar_item: CalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1901,11 +1958,12 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, calendar_item: CalendarItem, options: Optional[CalendarItemShareOptions] = None) -> CalendarItem:
+	def share_with_blocking(self, delegate_id: str, calendar_item: CalendarItem, options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"delegateId": delegate_id,
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1919,12 +1977,13 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: CalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> CalendarItem:
+	async def share_with_many_async(self, calendar_item: CalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1935,10 +1994,11 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: CalendarItem, delegates: dict[str, CalendarItemShareOptions]) -> CalendarItem:
+	def share_with_many_blocking(self, calendar_item: CalendarItem, delegates: dict[str, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1952,13 +2012,14 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> CalendarItem:
+	async def link_to_patient_async(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1969,11 +2030,12 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str]) -> CalendarItem:
+	def link_to_patient_blocking(self, calendar_item: CalendarItem, patient: Patient, share_link_with_delegates: set[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
 			"patient": serialize_patient(patient),
 			"shareLinkWithDelegates": [x0 for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -2071,11 +2133,12 @@ class CalendarItemApiTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: CalendarItem) -> CalendarItem:
+	async def create_calendar_item_async(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2086,9 +2149,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: CalendarItem) -> CalendarItem:
+	def create_calendar_item_blocking(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -2102,11 +2166,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[CalendarItem]) -> list[CalendarItem]:
+	async def create_calendar_items_async(self, entities: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		def do_decode(raw_result):
 			return [deserialize_calendar_item(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_calendar_item(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2117,9 +2182,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[CalendarItem]) -> list[CalendarItem]:
+	def create_calendar_items_blocking(self, entities: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		payload = {
 			"entities": [serialize_calendar_item(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -2133,11 +2199,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = [deserialize_calendar_item(x1) for x1 in result_info.success]
 			return return_value
 
-	async def book_calendar_item_checking_availability_async(self, entity: CalendarItem) -> CalendarItem:
+	async def book_calendar_item_checking_availability_async(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2148,9 +2215,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def book_calendar_item_checking_availability_blocking(self, entity: CalendarItem) -> CalendarItem:
+	def book_calendar_item_checking_availability_blocking(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.bookCalendarItemCheckingAvailabilityBlocking(
 			self.cardinal_sdk._native,
@@ -2164,12 +2232,13 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, id: str, rev: str) -> CalendarItem:
+	async def undelete_calendar_item_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2180,10 +2249,11 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str) -> CalendarItem:
+	def undelete_calendar_item_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2197,11 +2267,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[CalendarItem]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		def do_decode(raw_result):
 			return [deserialize_calendar_item(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2212,9 +2283,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[CalendarItem]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2228,11 +2300,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = [deserialize_calendar_item(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: CalendarItem) -> CalendarItem:
+	async def undelete_calendar_item_async(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2243,9 +2316,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem) -> CalendarItem:
+	def undelete_calendar_item_blocking(self, calendar_item: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"calendarItem": serialize_calendar_item(calendar_item),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -2259,11 +2333,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem]) -> list[CalendarItem]:
+	async def undelete_calendar_items_async(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		def do_decode(raw_result):
 			return [deserialize_calendar_item(x1) for x1 in raw_result]
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2274,9 +2349,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem]) -> list[CalendarItem]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		payload = {
 			"calendarItems": [serialize_calendar_item(x0) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -2290,11 +2366,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = [deserialize_calendar_item(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: CalendarItem) -> CalendarItem:
+	async def modify_calendar_item_async(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		def do_decode(raw_result):
 			return deserialize_calendar_item(raw_result)
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2305,9 +2382,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: CalendarItem) -> CalendarItem:
+	def modify_calendar_item_blocking(self, entity: CalendarItem, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> CalendarItem:
 		payload = {
 			"entity": serialize_calendar_item(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -2321,11 +2399,12 @@ class CalendarItemApiTryAndRecover:
 			return_value = deserialize_calendar_item(result_info.success)
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[CalendarItem]) -> list[CalendarItem]:
+	async def modify_calendar_items_async(self, entities: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		def do_decode(raw_result):
 			return [deserialize_calendar_item(x1) for x1 in raw_result]
 		payload = {
 			"entities": [serialize_calendar_item(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2336,9 +2415,10 @@ class CalendarItemApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[CalendarItem]) -> list[CalendarItem]:
+	def modify_calendar_items_blocking(self, entities: list[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[CalendarItem]:
 		payload = {
 			"entities": [serialize_calendar_item(x0) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.tryAndRecover.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -2905,11 +2985,12 @@ class CalendarItemApiInGroup:
 			return_value = [CalendarItemOccupancy._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2920,9 +3001,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.deleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2936,11 +3018,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2951,9 +3034,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.deleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3026,11 +3110,12 @@ class CalendarItemApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3041,9 +3126,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.deleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -3057,11 +3143,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_calendar_items_async(self, calendar_items: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_calendar_items_async(self, calendar_items: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3072,9 +3159,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_calendar_items_blocking(self, calendar_items: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_calendar_items_blocking(self, calendar_items: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.deleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -3178,13 +3266,14 @@ class CalendarItemApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[DecryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[DecryptedCalendarItem]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[DecryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3195,11 +3284,12 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[DecryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[DecryptedCalendarItem]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[DecryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3213,12 +3303,13 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: GroupScoped[DecryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[DecryptedCalendarItem]:
+	async def share_with_many_async(self, calendar_item: GroupScoped[DecryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3229,10 +3320,11 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: GroupScoped[DecryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[DecryptedCalendarItem]:
+	def share_with_many_blocking(self, calendar_item: GroupScoped[DecryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3246,13 +3338,14 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[DecryptedCalendarItem]:
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3263,11 +3356,12 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[DecryptedCalendarItem]:
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -3369,11 +3463,12 @@ class CalendarItemApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: GroupScoped[DecryptedCalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	async def create_calendar_item_async(self, entity: GroupScoped[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3384,9 +3479,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: GroupScoped[DecryptedCalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	def create_calendar_item_blocking(self, entity: GroupScoped[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -3400,11 +3496,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	async def create_calendar_items_async(self, entities: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3415,9 +3512,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	def create_calendar_items_blocking(self, entities: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -3431,11 +3529,12 @@ class CalendarItemApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedCalendarItem]:
+	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3446,9 +3545,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedCalendarItem]:
+	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3462,11 +3562,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3477,9 +3578,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3493,11 +3595,12 @@ class CalendarItemApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3508,9 +3611,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -3524,11 +3628,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3539,9 +3644,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -3555,11 +3661,12 @@ class CalendarItemApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: GroupScoped[DecryptedCalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	async def modify_calendar_item_async(self, entity: GroupScoped[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3570,9 +3677,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: GroupScoped[DecryptedCalendarItem]) -> GroupScoped[DecryptedCalendarItem]:
+	def modify_calendar_item_blocking(self, entity: GroupScoped[DecryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedCalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -3586,11 +3694,12 @@ class CalendarItemApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	async def modify_calendar_items_async(self, entities: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3601,9 +3710,10 @@ class CalendarItemApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[GroupScoped[DecryptedCalendarItem]]) -> list[GroupScoped[DecryptedCalendarItem]]:
+	def modify_calendar_items_blocking(self, entities: list[GroupScoped[DecryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedCalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -3689,13 +3799,14 @@ class CalendarItemApiInGroupEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[EncryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[EncryptedCalendarItem]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[EncryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3706,11 +3817,12 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[EncryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[EncryptedCalendarItem]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[EncryptedCalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3724,12 +3836,13 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: GroupScoped[EncryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[EncryptedCalendarItem]:
+	async def share_with_many_async(self, calendar_item: GroupScoped[EncryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3740,10 +3853,11 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: GroupScoped[EncryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[EncryptedCalendarItem]:
+	def share_with_many_blocking(self, calendar_item: GroupScoped[EncryptedCalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3757,13 +3871,14 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[EncryptedCalendarItem]:
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3774,11 +3889,12 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[EncryptedCalendarItem]:
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -3880,11 +3996,12 @@ class CalendarItemApiInGroupEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: GroupScoped[EncryptedCalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	async def create_calendar_item_async(self, entity: GroupScoped[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3895,9 +4012,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: GroupScoped[EncryptedCalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	def create_calendar_item_blocking(self, entity: GroupScoped[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -3911,11 +4029,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	async def create_calendar_items_async(self, entities: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3926,9 +4045,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	def create_calendar_items_blocking(self, entities: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -3942,11 +4062,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedCalendarItem]:
+	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3957,9 +4078,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedCalendarItem]:
+	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3973,11 +4095,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3988,9 +4111,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4004,11 +4128,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4019,9 +4144,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -4035,11 +4161,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4050,9 +4177,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -4066,11 +4194,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: GroupScoped[EncryptedCalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	async def modify_calendar_item_async(self, entity: GroupScoped[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedCalendarItem._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4081,9 +4210,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: GroupScoped[EncryptedCalendarItem]) -> GroupScoped[EncryptedCalendarItem]:
+	def modify_calendar_item_blocking(self, entity: GroupScoped[EncryptedCalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedCalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -4097,11 +4227,12 @@ class CalendarItemApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedCalendarItem._deserialize(x1))
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	async def modify_calendar_items_async(self, entities: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedCalendarItem._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4112,9 +4243,10 @@ class CalendarItemApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[GroupScoped[EncryptedCalendarItem]]) -> list[GroupScoped[EncryptedCalendarItem]]:
+	def modify_calendar_items_blocking(self, entities: list[GroupScoped[EncryptedCalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedCalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.encrypted.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -4200,13 +4332,14 @@ class CalendarItemApiInGroupTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[CalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[CalendarItem]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[CalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4217,11 +4350,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[CalendarItem], options: Optional[CalendarItemShareOptions] = None) -> GroupScoped[CalendarItem]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, calendar_item: GroupScoped[CalendarItem], options: Optional[CalendarItemShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -4235,12 +4369,13 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def share_with_many_async(self, calendar_item: GroupScoped[CalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[CalendarItem]:
+	async def share_with_many_async(self, calendar_item: GroupScoped[CalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4251,10 +4386,11 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, calendar_item: GroupScoped[CalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions]) -> GroupScoped[CalendarItem]:
+	def share_with_many_blocking(self, calendar_item: GroupScoped[CalendarItem], delegates: dict[EntityReferenceInGroup, CalendarItemShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -4268,13 +4404,14 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[CalendarItem]:
+	async def link_to_patient_async(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4285,11 +4422,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup]) -> GroupScoped[CalendarItem]:
+	def link_to_patient_blocking(self, calendar_item: GroupScoped[CalendarItem], patient: GroupScoped[Patient], share_link_with_delegates: set[EntityReferenceInGroup], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"shareLinkWithDelegates": [x0.__serialize__() for x0 in share_link_with_delegates],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.linkToPatientBlocking(
 			self.cardinal_sdk._native,
@@ -4391,11 +4529,12 @@ class CalendarItemApiInGroupTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_calendar_item_async(self, entity: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	async def create_calendar_item_async(self, entity: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4406,9 +4545,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_item_blocking(self, entity: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	def create_calendar_item_blocking(self, entity: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.createCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -4422,11 +4562,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def create_calendar_items_async(self, entities: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	async def create_calendar_items_async(self, entities: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4437,9 +4578,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_calendar_items_blocking(self, entities: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	def create_calendar_items_blocking(self, entities: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.createCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -4453,11 +4595,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[CalendarItem]:
+	async def undelete_calendar_item_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4468,9 +4611,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[CalendarItem]:
+	def undelete_calendar_item_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.undeleteCalendarItemByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4484,11 +4628,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[CalendarItem]]:
+	async def undelete_calendar_items_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4499,9 +4644,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[CalendarItem]]:
+	def undelete_calendar_items_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.undeleteCalendarItemsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4515,11 +4661,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	async def undelete_calendar_item_async(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4530,9 +4677,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	def undelete_calendar_item_blocking(self, calendar_item: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"calendarItem": calendar_item.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.undeleteCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -4546,11 +4694,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	async def undelete_calendar_items_async(self, calendar_items: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in raw_result]
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4561,9 +4710,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	def undelete_calendar_items_blocking(self, calendar_items: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		payload = {
 			"calendarItems": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in calendar_items],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.undeleteCalendarItemsBlocking(
 			self.cardinal_sdk._native,
@@ -4577,11 +4727,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_calendar_item_async(self, entity: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	async def modify_calendar_item_async(self, entity: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_calendar_item(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4592,9 +4743,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_item_blocking(self, entity: GroupScoped[CalendarItem]) -> GroupScoped[CalendarItem]:
+	def modify_calendar_item_blocking(self, entity: GroupScoped[CalendarItem], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[CalendarItem]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_calendar_item(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.modifyCalendarItemBlocking(
 			self.cardinal_sdk._native,
@@ -4608,11 +4760,12 @@ class CalendarItemApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_calendar_item(x1))
 			return return_value
 
-	async def modify_calendar_items_async(self, entities: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	async def modify_calendar_items_async(self, entities: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_calendar_item(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4623,9 +4776,10 @@ class CalendarItemApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_calendar_items_blocking(self, entities: list[GroupScoped[CalendarItem]]) -> list[GroupScoped[CalendarItem]]:
+	def modify_calendar_items_blocking(self, entities: list[GroupScoped[CalendarItem]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[CalendarItem]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: serialize_calendar_item(x1)) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.CalendarItemApi.inGroup.tryAndRecover.modifyCalendarItemsBlocking(
 			self.cardinal_sdk._native,

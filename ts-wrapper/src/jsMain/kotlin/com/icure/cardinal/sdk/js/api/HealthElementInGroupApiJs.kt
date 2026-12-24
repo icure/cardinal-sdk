@@ -71,11 +71,11 @@ public external interface HealthElementInGroupApiJs {
 	public fun matchHealthElementsBySorted(groupId: String,
 			filter: SortableFilterOptionsJs<HealthElementJs>): Promise<Array<String>>
 
-	public fun deleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
 			Promise<Unit>
@@ -83,11 +83,11 @@ public external interface HealthElementInGroupApiJs {
 	public fun purgeHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>):
+	public fun deleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>, options: dynamic):
 			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteHealthElements(healthElements: Array<GroupScopedJs<HealthElementJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteHealthElements(healthElements: Array<GroupScopedJs<HealthElementJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeHealthElement(healthElement: GroupScopedJs<HealthElementJs>): Promise<Unit>
 
@@ -103,9 +103,11 @@ public external interface HealthElementInGroupApiJs {
 		options: dynamic,
 	): Promise<GroupScopedJs<DecryptedHealthElementJs>>
 
-	public fun shareWithMany(healthElement: GroupScopedJs<DecryptedHealthElementJs>,
-			delegates: Array<EntityReferenceInGroupToHealthElementShareOptionsMapObject_delegate_shareOptions>):
-			Promise<GroupScopedJs<DecryptedHealthElementJs>>
+	public fun shareWithMany(
+		healthElement: GroupScopedJs<DecryptedHealthElementJs>,
+		delegates: Array<EntityReferenceInGroupToHealthElementShareOptionsMapObject_delegate_shareOptions>,
+		options: dynamic,
+	): Promise<GroupScopedJs<DecryptedHealthElementJs>>
 
 	public fun filterHealthElementsBy(groupId: String, filter: FilterOptionsJs<HealthElementJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedHealthElementJs>>>
@@ -114,30 +116,29 @@ public external interface HealthElementInGroupApiJs {
 			filter: SortableFilterOptionsJs<HealthElementJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedHealthElementJs>>>
 
-	public fun createHealthElement(entity: GroupScopedJs<DecryptedHealthElementJs>):
+	public fun createHealthElement(entity: GroupScopedJs<DecryptedHealthElementJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedHealthElementJs>>
 
-	public fun createHealthElements(entities: Array<GroupScopedJs<DecryptedHealthElementJs>>):
-			Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
+	public fun createHealthElements(entities: Array<GroupScopedJs<DecryptedHealthElementJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
 
-	public fun undeleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
+	public fun undeleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<DecryptedHealthElementJs>>
+
+	public fun undeleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
+
+	public fun undeleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedHealthElementJs>>
 
-	public
-			fun undeleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
+	public fun undeleteHealthElements(healthElements: Array<GroupScopedJs<DecryptedHealthElementJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
 
-	public fun undeleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>):
+	public fun modifyHealthElement(entity: GroupScopedJs<DecryptedHealthElementJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedHealthElementJs>>
 
-	public fun undeleteHealthElements(healthElements: Array<GroupScopedJs<DecryptedHealthElementJs>>):
-			Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
-
-	public fun modifyHealthElement(entity: GroupScopedJs<DecryptedHealthElementJs>):
-			Promise<GroupScopedJs<DecryptedHealthElementJs>>
-
-	public fun modifyHealthElements(entities: Array<GroupScopedJs<DecryptedHealthElementJs>>):
-			Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
+	public fun modifyHealthElements(entities: Array<GroupScopedJs<DecryptedHealthElementJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedHealthElementJs>>>
 
 	public fun getHealthElement(groupId: String, entityId: String):
 			Promise<GroupScopedJs<DecryptedHealthElementJs>?>

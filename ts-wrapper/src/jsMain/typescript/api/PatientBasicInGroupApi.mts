@@ -4,6 +4,7 @@ import {EntityAccessInformation} from '../crypto/entities/EntityAccessInformatio
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {EncryptedPatient, Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface PatientBasicInGroupApi {
@@ -39,13 +40,15 @@ export interface PatientBasicInGroupApi {
 	 *
 	 *  In-group version of [PatientBasicFlavourlessApi.deletePatientById]
 	 */
-	deletePatientById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deletePatientById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavourlessApi.deletePatientsByIds]
 	 */
-	deletePatientsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deletePatientsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -63,13 +66,15 @@ export interface PatientBasicInGroupApi {
 	 *
 	 *  In-group version of [PatientBasicFlavourlessApi.deletePatient]
 	 */
-	deletePatient(patient: GroupScoped<Patient>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deletePatient(patient: GroupScoped<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavourlessApi.deletePatients]
 	 */
-	deletePatients(patients: Array<GroupScoped<Patient>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deletePatients(patients: Array<GroupScoped<Patient>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -87,43 +92,50 @@ export interface PatientBasicInGroupApi {
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.createPatient]
 	 */
-	createPatient(patient: GroupScoped<EncryptedPatient>): Promise<GroupScoped<EncryptedPatient>>;
+	createPatient(patient: GroupScoped<EncryptedPatient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.createPatients]
 	 */
-	createPatients(patients: Array<GroupScoped<EncryptedPatient>>): Promise<Array<GroupScoped<EncryptedPatient>>>;
+	createPatients(patients: Array<GroupScoped<EncryptedPatient>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedPatient>>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatient]
 	 */
-	undeletePatient(patient: GroupScoped<Patient>): Promise<GroupScoped<EncryptedPatient>>;
+	undeletePatient(patient: GroupScoped<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatients]
 	 */
-	undeletePatients(patients: Array<GroupScoped<Patient>>): Promise<Array<GroupScoped<EncryptedPatient>>>;
+	undeletePatients(patients: Array<GroupScoped<Patient>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedPatient>>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.modifyPatient]
 	 */
-	modifyPatient(entity: GroupScoped<EncryptedPatient>): Promise<GroupScoped<EncryptedPatient>>;
+	modifyPatient(entity: GroupScoped<EncryptedPatient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatientById]
 	 */
-	undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<EncryptedPatient>>;
+	undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedPatient>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatientsByIds]
 	 */
-	undeletePatientsByIds(patientIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<EncryptedPatient>>>;
+	undeletePatientsByIds(patientIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedPatient>>>;
 
 	/**
 	 *
@@ -149,6 +161,7 @@ export interface PatientBasicInGroupApi {
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.modifyPatients]
 	 */
-	modifyPatients(patients: Array<GroupScoped<EncryptedPatient>>): Promise<Array<GroupScoped<EncryptedPatient>>>;
+	modifyPatients(patients: Array<GroupScoped<EncryptedPatient>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedPatient>>>;
 
 }

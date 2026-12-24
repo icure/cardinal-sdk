@@ -5,7 +5,6 @@ skipped otherwise.
 import unittest
 
 from cardinal_sdk import CardinalSdk
-from cardinal_sdk.model import ShareAllPatientDataOptionsTag
 
 from cardinal_test_case import CardinalTestCase
 from cardinal_test_env import SECONDARY_USER_PREFIX, sdk_for, secondary_user
@@ -61,20 +60,6 @@ class SharingTest(CardinalTestCase):
 		retrieved_by_delegate = self.delegate_sdk.patient.get_patient_blocking(created.id)
 		self.assertIsNotNone(retrieved_by_delegate)
 		self.assertEqual("Shared note", retrieved_by_delegate.note)
-
-	def test_share_all_data_of_patient(self):
-		patient = self.create_patient()
-		health_element = self.create_health_element(patient, "Bulk shared diagnosis")
-
-		result = self.sdk.patient.share_all_data_of_patient_blocking(
-			patient.id,
-			{self.delegate_id: {ShareAllPatientDataOptionsTag.All}},
-		)
-		self.assertEqual(patient.id, result.patient.id)
-
-		retrieved_by_delegate = self.delegate_sdk.health_element.get_health_element_blocking(health_element.id)
-		self.assertIsNotNone(retrieved_by_delegate)
-		self.assertEqual("Bulk shared diagnosis", retrieved_by_delegate.descr)
 
 	async def test_share_health_element_async(self):
 		created = self.create_health_element(self.create_patient(), "Async shared diagnosis")

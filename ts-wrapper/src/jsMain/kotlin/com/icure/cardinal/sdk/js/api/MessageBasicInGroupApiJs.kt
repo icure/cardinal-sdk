@@ -32,21 +32,21 @@ public external interface MessageBasicInGroupApiJs {
 	public fun filterMessagesBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedMessageJs>>>
 
-	public fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
 
 	public fun purgeMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deleteMessage(message: GroupScopedJs<MessageJs>):
+	public fun deleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic):
 			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>):
+	public fun deleteMessages(messages: Array<GroupScopedJs<MessageJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeMessage(message: GroupScopedJs<MessageJs>): Promise<Unit>
@@ -57,28 +57,28 @@ public external interface MessageBasicInGroupApiJs {
 	public fun getDataOwnersWithAccessTo(message: GroupScopedJs<MessageJs>):
 			Promise<EntityAccessInformationJs>
 
-	public fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>):
+	public fun createMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedMessageJs>>
 
-	public fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>):
+	public fun createMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedMessageJs>>>
 
-	public fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
+	public fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<EncryptedMessageJs>>
+
+	public fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<EncryptedMessageJs>>>
+
+	public fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedMessageJs>>
 
-	public fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+	public fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedMessageJs>>>
 
-	public fun undeleteMessage(message: GroupScopedJs<MessageJs>):
+	public fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedMessageJs>>
 
-	public fun undeleteMessages(messages: Array<GroupScopedJs<EncryptedMessageJs>>):
-			Promise<Array<GroupScopedJs<EncryptedMessageJs>>>
-
-	public fun modifyMessage(entity: GroupScopedJs<EncryptedMessageJs>):
-			Promise<GroupScopedJs<EncryptedMessageJs>>
-
-	public fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>):
+	public fun modifyMessages(entities: Array<GroupScopedJs<EncryptedMessageJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedMessageJs>>>
 
 	public fun getMessage(groupId: String, entityId: String):

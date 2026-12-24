@@ -1181,6 +1181,25 @@ class EntityReferenceInGroup:
 			group_id=deserialized_dict.get("groupId"),
 		)
 
+class AnonymousDataOwnerNotificationMode(Enum):
+	Nothing = "None"
+	Required = "Required"
+	Available = "Available"
+
+	def __serialize__(self) -> Any:
+		return self.value
+
+	@classmethod
+	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'AnonymousDataOwnerNotificationMode':
+		if data == "None":
+			return AnonymousDataOwnerNotificationMode.Nothing
+		elif data == "Required":
+			return AnonymousDataOwnerNotificationMode.Required
+		elif data == "Available":
+			return AnonymousDataOwnerNotificationMode.Available
+		else:
+			raise Exception(f"{data} is not a valid value for AnonymousDataOwnerNotificationMode enum.")
+
 @dataclass
 class EntityAccessInformation:
 	permissions_by_data_owner_id: dict['EntityReferenceInGroup', 'AccessLevel']
@@ -1236,6 +1255,7 @@ class HealthElementShareOptions:
 class SubscriptionEventType(Enum):
 	Create = "Create"
 	Update = "Update"
+	SecurityMetadataUpdate = "SecurityMetadataUpdate"
 
 	def __serialize__(self) -> Any:
 		return self.value
@@ -1246,6 +1266,8 @@ class SubscriptionEventType(Enum):
 			return SubscriptionEventType.Create
 		elif data == "Update":
 			return SubscriptionEventType.Update
+		elif data == "SecurityMetadataUpdate":
+			return SubscriptionEventType.SecurityMetadataUpdate
 		else:
 			raise Exception(f"{data} is not a valid value for SubscriptionEventType enum.")
 
@@ -7318,181 +7340,6 @@ class PatientDelegateOptions:
 			share_secret_id=deserialized_dict["shareSecretId"],
 		)
 
-class ShareAllPatientDataOptionsTag(Enum):
-	All = "All"
-	MedicalInformation = "MedicalInformation"
-	FinancialInformation = "FinancialInformation"
-
-	def __serialize__(self) -> Any:
-		return self.value
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsTag':
-		if data == "All":
-			return ShareAllPatientDataOptionsTag.All
-		elif data == "MedicalInformation":
-			return ShareAllPatientDataOptionsTag.MedicalInformation
-		elif data == "FinancialInformation":
-			return ShareAllPatientDataOptionsTag.FinancialInformation
-		else:
-			raise Exception(f"{data} is not a valid value for Tag enum.")
-
-class ShareAllPatientDataOptionsShareableEntity(Enum):
-	CalendarItem = "CalendarItem"
-	Contact = "Contact"
-	Classification = "Classification"
-	Document = "Document"
-	Form = "Form"
-	HealthElement = "HealthElement"
-	Invoice = "Invoice"
-	Patient = "Patient"
-
-	def __serialize__(self) -> Any:
-		return self.value
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsShareableEntity':
-		if data == "CalendarItem":
-			return ShareAllPatientDataOptionsShareableEntity.CalendarItem
-		elif data == "Contact":
-			return ShareAllPatientDataOptionsShareableEntity.Contact
-		elif data == "Classification":
-			return ShareAllPatientDataOptionsShareableEntity.Classification
-		elif data == "Document":
-			return ShareAllPatientDataOptionsShareableEntity.Document
-		elif data == "Form":
-			return ShareAllPatientDataOptionsShareableEntity.Form
-		elif data == "HealthElement":
-			return ShareAllPatientDataOptionsShareableEntity.HealthElement
-		elif data == "Invoice":
-			return ShareAllPatientDataOptionsShareableEntity.Invoice
-		elif data == "Patient":
-			return ShareAllPatientDataOptionsShareableEntity.Patient
-		else:
-			raise Exception(f"{data} is not a valid value for ShareableEntity enum.")
-
-@dataclass
-class ShareAllPatientDataOptionsEntityResult:
-	modified: int
-	success: Optional[bool] = None
-	error: Optional['ShareAllPatientDataOptionsSharePatientDataError'] = None
-
-	def __serialize__(self) -> Any:
-		return {
-			"success": self.success,
-			"error": serialize_share_all_patient_data_options_share_patient_data_error(self.error) if self.error is not None else None,
-			"modified": self.modified,
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsEntityResult':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			success=deserialized_dict.get("success"),
-			error=deserialize_share_all_patient_data_options_share_patient_data_error(deserialized_dict.get("error")) if deserialized_dict.get("error") is not None else None,
-			modified=deserialized_dict["modified"],
-		)
-
-@dataclass
-class ShareAllPatientDataOptionsResult:
-	patient: 'EncryptedPatient'
-	statuses: dict['ShareAllPatientDataOptionsShareableEntity', 'ShareAllPatientDataOptionsEntityResult']
-
-	def __serialize__(self) -> Any:
-		return {
-			"patient": self.patient.__serialize__(),
-			"statuses": {k0.__serialize__(): v0.__serialize__() for k0, v0 in self.statuses.items()},
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsResult':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			patient=EncryptedPatient._deserialize(deserialized_dict["patient"]),
-			statuses=dict(map(lambda kv0: (ShareAllPatientDataOptionsShareableEntity._deserialize(kv0[0]), ShareAllPatientDataOptionsEntityResult._deserialize(kv0[1])), deserialized_dict["statuses"].items())),
-		)
-
-type ShareAllPatientDataOptionsSharePatientDataError = Union['ShareAllPatientDataOptionsBulkShareFailure', 'ShareAllPatientDataOptionsFailedRequest']
-
-def serialize_share_all_patient_data_options_share_patient_data_error(share_all_patient_data_options_share_patient_data_error: ShareAllPatientDataOptionsSharePatientDataError) -> Any:
-	if isinstance(share_all_patient_data_options_share_patient_data_error, ShareAllPatientDataOptionsBulkShareFailure):
-		serialized_entity = share_all_patient_data_options_share_patient_data_error.__serialize__()
-		serialized_entity.update({"kotlinType": "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.BulkShareFailure"})
-		return serialized_entity
-	elif isinstance(share_all_patient_data_options_share_patient_data_error, ShareAllPatientDataOptionsFailedRequest):
-		serialized_entity = share_all_patient_data_options_share_patient_data_error.__serialize__()
-		serialized_entity.update({"kotlinType": "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.FailedRequest"})
-		return serialized_entity
-	else:
-		raise Exception(f"{type(share_all_patient_data_options_share_patient_data_error)} is not a known subclass of SharePatientDataError")
-
-def deserialize_share_all_patient_data_options_share_patient_data_error(data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsSharePatientDataError':
-	deserialized_dict: dict[str, JsonElement]
-	if isinstance(data, str):
-		deserialized_dict = json.loads(data)
-	else:
-		deserialized_dict = data
-	qualifier = deserialized_dict.get("kotlinType")
-	if qualifier is None:
-		raise Exception("Missing qualifier: kotlinType")
-	if qualifier == "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.BulkShareFailure":
-		return ShareAllPatientDataOptionsBulkShareFailure._deserialize(deserialized_dict)
-	elif qualifier == "com.icure.cardinal.sdk.crypto.entities.ShareAllPatientDataOptions.FailedRequest":
-		return ShareAllPatientDataOptionsFailedRequest._deserialize(deserialized_dict)
-	else:
-		raise Exception(f"{qualifier} is not a known subclass of SharePatientDataError")
-
-@dataclass
-class ShareAllPatientDataOptionsBulkShareFailure:
-	errors: list['FailedRequestDetails']
-	message: str
-
-	def __serialize__(self) -> Any:
-		return {
-			"errors": [x0.__serialize__() for x0 in self.errors],
-			"message": self.message,
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsBulkShareFailure':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			errors=[FailedRequestDetails._deserialize(x0) for x0 in deserialized_dict["errors"]],
-			message=deserialized_dict["message"],
-		)
-
-@dataclass
-class ShareAllPatientDataOptionsFailedRequest:
-	description: str
-
-	def __serialize__(self) -> Any:
-		return {
-			"description": self.description,
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'ShareAllPatientDataOptionsFailedRequest':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			description=deserialized_dict["description"],
-		)
-
 @dataclass
 class PatientShareOptions:
 	requested_permissions: 'RequestedPermission' = field(default_factory=lambda: RequestedPermission.MaxWrite)
@@ -11119,44 +10966,6 @@ class ReceiptBlobType(Enum):
 			raise Exception(f"{data} is not a valid value for ReceiptBlobType enum.")
 
 @dataclass
-class FailedRequestDetails:
-	entity_id: str
-	delegate_reference: 'EntityReferenceInGroup'
-	updated_for_migration: bool
-	code: Optional[int]
-	reason: Optional[str]
-	request: Optional['DelegateShareOptions']
-	should_retry: bool
-
-	def __serialize__(self) -> Any:
-		return {
-			"entityId": self.entity_id,
-			"delegateReference": self.delegate_reference.__serialize__(),
-			"updatedForMigration": self.updated_for_migration,
-			"code": self.code,
-			"reason": self.reason,
-			"request": self.request.__serialize__() if self.request is not None else None,
-			"shouldRetry": self.should_retry,
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'FailedRequestDetails':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			entity_id=deserialized_dict["entityId"],
-			delegate_reference=EntityReferenceInGroup._deserialize(deserialized_dict["delegateReference"]),
-			updated_for_migration=deserialized_dict["updatedForMigration"],
-			code=deserialized_dict.get("code"),
-			reason=deserialized_dict.get("reason"),
-			request=DelegateShareOptions._deserialize(deserialized_dict.get("request")) if deserialized_dict.get("request") is not None else None,
-			should_retry=deserialized_dict["shouldRetry"],
-		)
-
-@dataclass
 class PropertyTypeStub:
 	identifier: Optional[str] = None
 	type: Optional['TypedValuesType'] = None
@@ -12478,35 +12287,6 @@ class DatabaseSynchronizationTarget(Enum):
 			return DatabaseSynchronizationTarget.Patient
 		else:
 			raise Exception(f"{data} is not a valid value for Target enum.")
-
-@dataclass
-class DelegateShareOptions:
-	share_secret_ids: set[str]
-	share_encryption_keys: set['HexString']
-	share_owning_entity_ids: set[str]
-	requested_permissions: 'RequestedPermission'
-
-	def __serialize__(self) -> Any:
-		return {
-			"shareSecretIds": [x0 for x0 in self.share_secret_ids],
-			"shareEncryptionKeys": [x0 for x0 in self.share_encryption_keys],
-			"shareOwningEntityIds": [x0 for x0 in self.share_owning_entity_ids],
-			"requestedPermissions": self.requested_permissions.__serialize__(),
-		}
-
-	@classmethod
-	def _deserialize(cls, data: Union[str, dict[str, JsonElement]]) -> 'DelegateShareOptions':
-		deserialized_dict: dict[str, JsonElement]
-		if isinstance(data, str):
-			deserialized_dict = json.loads(data)
-		else:
-			deserialized_dict = data
-		return cls(
-			share_secret_ids={x0 for x0 in deserialized_dict["shareSecretIds"]},
-			share_encryption_keys={x0 for x0 in deserialized_dict["shareEncryptionKeys"]},
-			share_owning_entity_ids={x0 for x0 in deserialized_dict["shareOwningEntityIds"]},
-			requested_permissions=RequestedPermission._deserialize(deserialized_dict["requestedPermissions"]),
-		)
 
 class TypedValuesType(Enum):
 	Boolean = "BOOLEAN"

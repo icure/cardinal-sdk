@@ -21,6 +21,7 @@ import com.icure.cardinal.sdk.model.User
 import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -33,19 +34,32 @@ interface CalendarItemBasicFlavourlessApi {
 	 * Deletes a calendarItem. If you don't have write access to the calendarItem the method will fail.
 	 * @param entityId id of the calendarItem.
 	 * @param rev the latest known rev of the calendarItem to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted calendarItem.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteCalendarItemById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deleteCalendarItemById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many calendarItems. Ids that don't correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the calendarItems to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted calendarItems. If some entities couldn't be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteCalendarItemsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deleteCalendarItemsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a calendarItem.
@@ -66,22 +80,37 @@ interface CalendarItemBasicFlavourlessApi {
 	/**
 	 * Deletes a calendarItem. If you don't have write access to the calendarItem the method will fail.
 	 * @param calendarItem the calendarItem to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted calendarItem.
 	 * @throws RevisionConflictException if the provided calendarItem doesn't match the latest known revision
 	 */
-	suspend fun deleteCalendarItem(calendarItem: CalendarItem): StoredDocumentIdentifier =
-		deleteCalendarItemById(calendarItem.id, requireNotNull(calendarItem.rev) { "Can't delete a calendarItem that has no rev" })
+	suspend fun deleteCalendarItem(
+		calendarItem: CalendarItem,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deleteCalendarItemById(calendarItem.id, requireNotNull(calendarItem.rev) { "Can't delete a calendarItem that has no rev" }, notificationMode)
 
 	/**
 	 * Deletes many calendarItems. Ignores calendarItem for which you don't have write access or that don't match the latest revision.
 	 * @param calendarItems the calendarItems to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted calendarItems. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteCalendarItems(calendarItems: List<CalendarItem>): List<StoredDocumentIdentifier> =
-		deleteCalendarItemsByIds(calendarItems.map { calendarItem ->
-			calendarItem.toStoredDocumentIdentifier()
-		})
+	suspend fun deleteCalendarItems(
+		calendarItems: List<CalendarItem>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deleteCalendarItemsByIds(
+			calendarItems.map { calendarItem ->
+				calendarItem.toStoredDocumentIdentifier()
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a calendarItem.
@@ -118,12 +147,20 @@ interface CalendarItemBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItemById]
 	 */
-	suspend fun deleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deleteCalendarItemById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItemsByIds]
 	 */
-	 suspend fun deleteCalendarItemsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deleteCalendarItemsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.purgeCalendarItemById]
@@ -138,14 +175,22 @@ interface CalendarItemBasicFlavourlessInGroupApi {
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItem]
 	 */
-	suspend fun deleteCalendarItem(calendarItem: GroupScoped<CalendarItem>): GroupScoped<StoredDocumentIdentifier> =
-		deleteCalendarItemById(calendarItem.toStoredDocumentIdentifier())
+	suspend fun deleteCalendarItem(
+		calendarItem: GroupScoped<CalendarItem>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deleteCalendarItemById(calendarItem.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.deleteCalendarItems]
 	 */
-	suspend fun deleteCalendarItems(calendarItems: List<GroupScoped<CalendarItem>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deleteCalendarItemsByIds(calendarItems.toStoredDocumentIdentifier())
+	suspend fun deleteCalendarItems(
+		calendarItems: List<GroupScoped<CalendarItem>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deleteCalendarItemsByIds(calendarItems.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavourlessApi.purgeCalendarItem]
@@ -171,18 +216,30 @@ interface CalendarItemBasicFlavouredApi<E : CalendarItem> {
 	/**
 	 * Create a new calendar item. The provided calendar item must have the encryption metadata initialized.
 	 * @param entity a calendar item with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created calendar item with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createCalendarItem(entity: E): E
+	suspend fun createCalendarItem(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Create a batch of new calendarItems. All the provided calendarItems must have the encryption metadata initialized.
 	 * @param entities the calendarItems with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created calendarItems with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata was not initialized in any of the entities.
 	 */
-	suspend fun createCalendarItems(entities: List<E>): List<E>
+	suspend fun createCalendarItems(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Book a calendar item while checking that there is availability for it in its agenda.
@@ -194,63 +251,106 @@ interface CalendarItemBasicFlavouredApi<E : CalendarItem> {
 	 * is no double-booking.
 	 * This method can't be used with kraken-lite instances.
 	 * @param entity a calendar item with initialized encryption metadata and booking details.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created calendar item with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata or booking details of the input was not initialized.
 	 * @throws com.icure.cardinal.sdk.exceptions.MissingAvailabilityException if there is no availability for the calendar item.
 	 */
-	suspend fun bookCalendarItemCheckingAvailability(entity: E): E
+	suspend fun bookCalendarItemCheckingAvailability(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a calendarItem that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteCalendarItemById(id: String, rev: String): E
+	suspend fun undeleteCalendarItemById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a batch of calendarItems that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the calendarItems to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored calendarItems. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteCalendarItemsByIds(entityIds: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeleteCalendarItemsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a calendarItem that was marked as deleted.
 	 * @param calendarItem the calendarItem to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored calendarItem.
 	 * @throws RevisionConflictException if the provided calendarItem doesn't match the latest known revision
 	 */
-	suspend fun undeleteCalendarItem(calendarItem: CalendarItem): E =
-		undeleteCalendarItemById(calendarItem.id, requireNotNull(calendarItem.rev) { "Can't delete a calendarItem that has no rev" })
+	suspend fun undeleteCalendarItem(
+		calendarItem: CalendarItem,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E =
+		undeleteCalendarItemById(calendarItem.id, requireNotNull(calendarItem.rev) { "Can't delete a calendarItem that has no rev" }, notificationMode)
 
 	/**
 	 * Restores a batch of calendarItems that were marked as deleted.
 	 * @param calendarItems the calendarItems to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored calendarItems. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteCalendarItems(calendarItems: List<CalendarItem>): List<E> =
-		undeleteCalendarItemsByIds(calendarItems.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteCalendarItems(
+		calendarItems: List<CalendarItem>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeleteCalendarItemsByIds(calendarItems.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a calendar item. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a calendar item with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the calendar item updated with the provided content and a new revision.
 	 */
-	suspend fun modifyCalendarItem(entity: E): E
+	suspend fun modifyCalendarItem(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies a batch of calendarItems.
 	 * Flavoured method-
 	 * @param entities the updated calendarItems.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar items of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated calendarItems with their new revisions. If some entities couldn't be updated (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be updated and will not appear in this list.
 	 */
-	suspend fun modifyCalendarItems(entities: List<E>): List<E>
+	suspend fun modifyCalendarItems(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a calendar item by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -278,44 +378,76 @@ interface CalendarItemBasicFlavouredInGroupApi<E : CalendarItem> {
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.createCalendarItem].
 	 */
-	suspend fun createCalendarItem(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun createCalendarItem(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.createCalendarItems].
 	 */
-	suspend fun createCalendarItems(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createCalendarItems(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItemById]
 	 */
-	suspend fun undeleteCalendarItemById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeleteCalendarItemById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItemsByIds]
 	 */
-	suspend fun undeleteCalendarItemsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeleteCalendarItemsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItem]
 	 */
-	suspend fun undeleteCalendarItem(calendarItem: GroupScoped<CalendarItem>): GroupScoped<E> =
-		undeleteCalendarItemById(calendarItem.toStoredDocumentIdentifier())
+	suspend fun undeleteCalendarItem(
+		calendarItem: GroupScoped<CalendarItem>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeleteCalendarItemById(calendarItem.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.undeleteCalendarItems]
 	 */
-	suspend fun undeleteCalendarItems(calendarItems: List<GroupScoped<E>>): List<GroupScoped<E>> =
-		undeleteCalendarItemsByIds(calendarItems.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteCalendarItems(
+		calendarItems: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeleteCalendarItemsByIds(calendarItems.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.modifyCalendarItem]
 	 */
-	suspend fun modifyCalendarItem(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyCalendarItem(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.modifyCalendarItems]
 	 */
-	suspend fun modifyCalendarItems(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyCalendarItems(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [CalendarItemBasicFlavouredApi.getCalendarItem]
@@ -340,13 +472,17 @@ interface CalendarItemFlavouredApi<E : CalendarItem> : CalendarItemBasicFlavoure
 	 * @param options specifies how the calendar item will be shared. By default, all data available to the current user
 	 * will be shared, and the delegate will have the same permissions as the current user on the calendar item. Refer
 	 * to the documentation of [CalendarItemShareOptions] for more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated calendar item
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		calendarItem: E,
 		@DefaultValue("null")
-		options: CalendarItemShareOptions? = null
+		options: CalendarItemShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -358,11 +494,15 @@ interface CalendarItemFlavouredApi<E : CalendarItem> : CalendarItemBasicFlavoure
 	 * @param calendarItem the calendar item to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated calendar item.
 	 */
 	suspend fun shareWithMany(
 		calendarItem: E,
-		delegates: Map<String, CalendarItemShareOptions>
+		delegates: Map<String, CalendarItemShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -372,9 +512,17 @@ interface CalendarItemFlavouredApi<E : CalendarItem> : CalendarItemBasicFlavoure
 	 * @param patient the patient which will be linked to the calendar item.
 	 * @param shareLinkWithDelegates data owners other than the current data owner which will also be able to decrypt the id of the newly linked
 	 * patient. If any of these data owners do not already have access to the calendar item, they will be granted read access (no write).
+	 * @param notificationMode whether to notify the anonymous data owners with access to the calendar item of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated calendar item.
 	 */
-	suspend fun linkToPatient(calendarItem: CalendarItem, patient: Patient, shareLinkWithDelegates: Set<String>): E
+	suspend fun linkToPatient(
+		calendarItem: CalendarItem,
+		patient: Patient,
+		shareLinkWithDelegates: Set<String>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Get an iterator that iterates through all calendarItems matching the provided filter, executing multiple requests to
@@ -415,7 +563,9 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 		delegate: EntityReferenceInGroup,
 		calendarItem: GroupScoped<E>,
 		@DefaultValue("null")
-		options: CalendarItemShareOptions? = null
+		options: CalendarItemShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -423,7 +573,9 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 	 */
 	suspend fun shareWithMany(
 		calendarItem: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, CalendarItemShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -433,6 +585,8 @@ interface CalendarItemFlavouredInGroupApi<E : CalendarItem> : CalendarItemBasicF
 		calendarItem: GroupScoped<CalendarItem>,
 		patient: GroupScoped<Patient>,
 		shareLinkWithDelegates: Set<EntityReferenceInGroup>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**

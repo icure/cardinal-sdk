@@ -5,6 +5,7 @@ import com.icure.cardinal.sdk.auth.services.JwtBasedAuthProvider
 import com.icure.cardinal.sdk.crypto.BasicInternalCryptoApi
 import com.icure.cardinal.sdk.crypto.InternalCryptoServices
 import com.icure.cardinal.sdk.crypto.entities.SdkBoundGroup
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationModes
 import com.icure.utils.InternalIcureApi
 import kotlinx.coroutines.Job
 import kotlinx.serialization.json.Json
@@ -20,6 +21,7 @@ internal interface BasicApiConfiguration {
 	val crypto: BasicInternalCryptoApi
 	val encryption: EntitiesEncryptedFieldsManifests
 	val rawApiConfig: RawApiConfig
+	val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes
 
 	fun requireWebSocketAuthProvider(): JwtBasedAuthProvider =
 		webSocketAuthProvider ?: throw UnsupportedOperationException("Your chosen authentication method does not support websocket subscriptions")
@@ -48,6 +50,7 @@ internal data class ApiConfigurationImpl(
 	override val rawApiConfig: RawApiConfig,
 	val boundGroup: SdkBoundGroup?,
 	override val entityEncodingJson: Json,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes,
 ) : ApiConfiguration {
 	override fun getBoundGroup(coroutineContext: CoroutineContext): SdkBoundGroup? =
 		boundGroup
@@ -60,7 +63,8 @@ internal data class BasicApiConfigurationImpl(
 	override val crypto: BasicInternalCryptoApi,
 	override val encryption: EntitiesEncryptedFieldsManifests,
 	override val rawApiConfig: RawApiConfig,
-	val boundGroup: SdkBoundGroup?
+	val boundGroup: SdkBoundGroup?,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes,
 ) : BasicApiConfiguration {
 	override fun getBoundGroup(coroutineContext: CoroutineContext): SdkBoundGroup? =
 		boundGroup
@@ -73,7 +77,8 @@ internal data class UnboundBasicApiConfigurationImpl(
 	override val crypto: BasicInternalCryptoApi,
 	override val encryption: EntitiesEncryptedFieldsManifests,
 	override val rawApiConfig: RawApiConfig,
-	val boundGroupProvider: (CoroutineContext) -> SdkBoundGroup?
+	val boundGroupProvider: (CoroutineContext) -> SdkBoundGroup?,
+	override val defaultAnonymousDataOwnerNotificationModes: AnonymousDataOwnerNotificationModes,
 ) : BasicApiConfiguration {
 	override fun getBoundGroup(coroutineContext: CoroutineContext): SdkBoundGroup? =
 		boundGroupProvider(coroutineContext)

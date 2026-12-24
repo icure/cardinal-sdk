@@ -37,7 +37,9 @@ import io.ktor.utils.io.core.toByteArray
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.toList
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import com.icure.cardinal.sdk.utils.Serialization
 import kotlin.reflect.KProperty1
 
 @InternalIcureApi
@@ -46,6 +48,11 @@ class BaseExchangeDataManagerImpl(
 	private val cryptoService: CryptoService,
 	private val sdkBoundGroup: SdkBoundGroup?
 ) : BaseExchangeDataManager {
+	private companion object {
+		// Recipients are only usable by SDK 3.x
+		const val MODIFIED_AFTER_RECIPIENTS = "[null]"
+	}
+
 	override suspend fun getAllExchangeDataForDataOwner(dataOwnerId: String, inGroup: String?): List<ExchangeData> {
 		val targetReferenceString = EntityReferenceInGroup(dataOwnerId, null)
 			.asReferenceStringInGroup(inGroup, sdkBoundGroup)
@@ -68,6 +75,39 @@ class BaseExchangeDataManagerImpl(
 				// TODO Temporary, to allow still usage of new cardinal sdk without using inter-group sharing also on older kraken versions
 				raw.getExchangeDataByParticipant(
 					dataOwnerId = targetReferenceString,
+					startDocumentId = next?.startKeyDocId,
+				).successBody()
+			}
+		}.toList()
+	}
+
+	override suspend fun getExchangeDataForDataOwnerModifiedAfter(
+		dataOwnerId: String,
+		inGroup: String?,
+		since: Long,
+	): List<ExchangeData> {
+		val targetReferenceString = EntityReferenceInGroup(dataOwnerId, null)
+			.asReferenceStringInGroup(inGroup, sdkBoundGroup)
+		// The recipients (and since) must be the same for every page.
+		val recipients = MODIFIED_AFTER_RECIPIENTS
+		val resolvedGroup = sdkBoundGroup.resolve(inGroup)
+		return exhaustPaginatedRequest { next ->
+			val startKey = next?.startKey?.let { Serialization.json.encodeToString(JsonElement.serializer(), it) }
+			if (resolvedGroup != null) {
+				raw.getExchangeDataByParticipantModifiedAfter(
+					dataOwnerId = targetReferenceString,
+					recipients = recipients,
+					since = since,
+					startKey = startKey,
+					startDocumentId = next?.startKeyDocId,
+					groupId = resolvedGroup,
+				).successBody()
+			} else {
+				raw.getExchangeDataByParticipantModifiedAfter(
+					dataOwnerId = targetReferenceString,
+					recipients = recipients,
+					since = since,
+					startKey = startKey,
 					startDocumentId = next?.startKeyDocId,
 				).successBody()
 			}

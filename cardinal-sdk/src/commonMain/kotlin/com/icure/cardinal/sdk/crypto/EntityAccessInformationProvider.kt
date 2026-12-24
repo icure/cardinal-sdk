@@ -47,4 +47,17 @@ interface EntityAccessInformationProvider {
 		entity: HasEncryptionMetadata,
 		entityType: EntityWithEncryptionMetadataTypeName
 	): EntityAccessInformation
+
+	/**
+	 * Bulk version of [getDataOwnersWithAccessTo], for entities of the same type in the same group. Implementations that
+	 * need to retrieve information from the backend to de-anonymize the delegations do it once for all entities.
+	 *
+	 * @return the access information by entity id.
+	 */
+	suspend fun getDataOwnersWithAccessToMany(
+		entityGroupId: String?,
+		entities: Collection<HasEncryptionMetadata>,
+		entityType: EntityWithEncryptionMetadataTypeName
+	): Map<String, EntityAccessInformation> =
+		entities.associate { it.id to getDataOwnersWithAccessTo(entityGroupId, it, entityType) }
 }

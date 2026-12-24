@@ -37,6 +37,7 @@ import com.icure.cardinal.sdk.model.EncryptedHealthElement
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.HealthElement
 import com.icure.cardinal.sdk.model.StoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
 import kotlin.Array
@@ -136,54 +137,82 @@ internal class HealthElementBasicApiImplJs(
 			)
 		}
 
-		override fun deleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.deleteHealthElementById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.deleteHealthElementById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override
-				fun deleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.deleteHealthElementsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+				fun deleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.deleteHealthElementsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
 		override fun purgeHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
@@ -231,53 +260,81 @@ internal class HealthElementBasicApiImplJs(
 			)
 		}
 
-		override fun deleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>):
-				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-			val healthElementConverted: GroupScoped<HealthElement> = groupScoped_fromJs(
-				healthElement,
-				{ x1: HealthElementJs ->
-					healthElement_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.deleteHealthElement(
-				healthElementConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: StoredDocumentIdentifier ->
-					storedDocumentIdentifier_toJs(x1)
-				},
-			)
+		override fun deleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>, options: dynamic):
+				Promise<GroupScopedJs<StoredDocumentIdentifierJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val healthElementConverted: GroupScoped<HealthElement> = groupScoped_fromJs(
+					healthElement,
+					{ x1: HealthElementJs ->
+						healthElement_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.deleteHealthElement(
+					healthElementConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: StoredDocumentIdentifier ->
+						storedDocumentIdentifier_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun deleteHealthElements(healthElements: Array<GroupScopedJs<HealthElementJs>>):
-				Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> = GlobalScope.promise {
-			val healthElementsConverted: List<GroupScoped<HealthElement>> = arrayToList(
-				healthElements,
-				"healthElements",
-				{ x1: GroupScopedJs<HealthElementJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: HealthElementJs ->
-							healthElement_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.deleteHealthElements(
-				healthElementsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<StoredDocumentIdentifier> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: StoredDocumentIdentifier ->
-							storedDocumentIdentifier_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun deleteHealthElements(healthElements: Array<GroupScopedJs<HealthElementJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val healthElementsConverted: List<GroupScoped<HealthElement>> = arrayToList(
+					healthElements,
+					"healthElements",
+					{ x1: GroupScopedJs<HealthElementJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: HealthElementJs ->
+								healthElement_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.deleteHealthElements(
+					healthElementsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<StoredDocumentIdentifier> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: StoredDocumentIdentifier ->
+								storedDocumentIdentifier_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
 		override fun purgeHealthElement(healthElement: GroupScopedJs<HealthElementJs>): Promise<Unit> =
@@ -338,202 +395,314 @@ internal class HealthElementBasicApiImplJs(
 			entityAccessInformation_toJs(result)
 		}
 
-		override fun createHealthElement(entity: GroupScopedJs<EncryptedHealthElementJs>):
-				Promise<GroupScopedJs<EncryptedHealthElementJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<EncryptedHealthElement> = groupScoped_fromJs(
-				entity,
-				{ x1: EncryptedHealthElementJs ->
-					healthElement_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.createHealthElement(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedHealthElement ->
-					healthElement_toJs(x1)
-				},
-			)
+		override fun createHealthElement(entity: GroupScopedJs<EncryptedHealthElementJs>,
+				options: dynamic): Promise<GroupScopedJs<EncryptedHealthElementJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<EncryptedHealthElement> = groupScoped_fromJs(
+					entity,
+					{ x1: EncryptedHealthElementJs ->
+						healthElement_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.createHealthElement(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedHealthElement ->
+						healthElement_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun createHealthElements(entities: Array<GroupScopedJs<EncryptedHealthElementJs>>):
-				Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedHealthElementJs ->
-							healthElement_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.createHealthElements(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedHealthElement> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedHealthElement ->
-							healthElement_toJs(x2)
-						},
-					)
-				},
-			)
+		override fun createHealthElements(entities: Array<GroupScopedJs<EncryptedHealthElementJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedHealthElementJs ->
+								healthElement_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.createHealthElements(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedHealthElement> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedHealthElement ->
+								healthElement_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun undeleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-				Promise<GroupScopedJs<EncryptedHealthElementJs>> = GlobalScope.promise {
-			val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
-				entityId,
-				{ x1: StoredDocumentIdentifierJs ->
-					storedDocumentIdentifier_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.undeleteHealthElementById(
-				entityIdConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedHealthElement ->
-					healthElement_toJs(x1)
-				},
-			)
-		}
-
-		override
-				fun undeleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-				Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> = GlobalScope.promise {
-			val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
-				entityIds,
-				"entityIds",
-				{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: StoredDocumentIdentifierJs ->
-							storedDocumentIdentifier_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.undeleteHealthElementsByIds(
-				entityIdsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedHealthElement> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedHealthElement ->
-							healthElement_toJs(x2)
-						},
-					)
-				},
-			)
-		}
-
-		override fun undeleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>):
-				Promise<GroupScopedJs<EncryptedHealthElementJs>> = GlobalScope.promise {
-			val healthElementConverted: GroupScoped<HealthElement> = groupScoped_fromJs(
-				healthElement,
-				{ x1: HealthElementJs ->
-					healthElement_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.undeleteHealthElement(
-				healthElementConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedHealthElement ->
-					healthElement_toJs(x1)
-				},
-			)
+		override fun undeleteHealthElementById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+				options: dynamic): Promise<GroupScopedJs<EncryptedHealthElementJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdConverted: GroupScoped<StoredDocumentIdentifier> = groupScoped_fromJs(
+					entityId,
+					{ x1: StoredDocumentIdentifierJs ->
+						storedDocumentIdentifier_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.undeleteHealthElementById(
+					entityIdConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedHealthElement ->
+						healthElement_toJs(x1)
+					},
+				)
+			}
 		}
 
 		override
-				fun undeleteHealthElements(healthElements: Array<GroupScopedJs<EncryptedHealthElementJs>>):
-				Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> = GlobalScope.promise {
-			val healthElementsConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
-				healthElements,
-				"healthElements",
-				{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedHealthElementJs ->
-							healthElement_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.undeleteHealthElements(
-				healthElementsConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedHealthElement> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedHealthElement ->
-							healthElement_toJs(x2)
-						},
-					)
-				},
-			)
+				fun undeleteHealthElementsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityIdsConverted: List<GroupScoped<StoredDocumentIdentifier>> = arrayToList(
+					entityIds,
+					"entityIds",
+					{ x1: GroupScopedJs<StoredDocumentIdentifierJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: StoredDocumentIdentifierJs ->
+								storedDocumentIdentifier_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.undeleteHealthElementsByIds(
+					entityIdsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedHealthElement> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedHealthElement ->
+								healthElement_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
-		override fun modifyHealthElement(entity: GroupScopedJs<EncryptedHealthElementJs>):
-				Promise<GroupScopedJs<EncryptedHealthElementJs>> = GlobalScope.promise {
-			val entityConverted: GroupScoped<EncryptedHealthElement> = groupScoped_fromJs(
-				entity,
-				{ x1: EncryptedHealthElementJs ->
-					healthElement_fromJs(x1)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.modifyHealthElement(
-				entityConverted,
-			)
-			groupScoped_toJs(
-				result,
-				{ x1: EncryptedHealthElement ->
-					healthElement_toJs(x1)
-				},
-			)
+		override fun undeleteHealthElement(healthElement: GroupScopedJs<HealthElementJs>,
+				options: dynamic): Promise<GroupScopedJs<EncryptedHealthElementJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val healthElementConverted: GroupScoped<HealthElement> = groupScoped_fromJs(
+					healthElement,
+					{ x1: HealthElementJs ->
+						healthElement_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.undeleteHealthElement(
+					healthElementConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedHealthElement ->
+						healthElement_toJs(x1)
+					},
+				)
+			}
 		}
 
-		override fun modifyHealthElements(entities: Array<GroupScopedJs<EncryptedHealthElementJs>>):
-				Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> = GlobalScope.promise {
-			val entitiesConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
-				entities,
-				"entities",
-				{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
-					groupScoped_fromJs(
-						x1,
-						{ x2: EncryptedHealthElementJs ->
-							healthElement_fromJs(x2)
-						},
-					)
-				},
-			)
-			val result = healthElementBasicApi.inGroup.modifyHealthElements(
-				entitiesConverted,
-			)
-			listToArray(
-				result,
-				{ x1: GroupScoped<EncryptedHealthElement> ->
-					groupScoped_toJs(
-						x1,
-						{ x2: EncryptedHealthElement ->
-							healthElement_toJs(x2)
-						},
-					)
-				},
-			)
+		override
+				fun undeleteHealthElements(healthElements: Array<GroupScopedJs<EncryptedHealthElementJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val healthElementsConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
+					healthElements,
+					"healthElements",
+					{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedHealthElementJs ->
+								healthElement_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.undeleteHealthElements(
+					healthElementsConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedHealthElement> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedHealthElement ->
+								healthElement_toJs(x2)
+							},
+						)
+					},
+				)
+			}
+		}
+
+		override fun modifyHealthElement(entity: GroupScopedJs<EncryptedHealthElementJs>,
+				options: dynamic): Promise<GroupScopedJs<EncryptedHealthElementJs>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entityConverted: GroupScoped<EncryptedHealthElement> = groupScoped_fromJs(
+					entity,
+					{ x1: EncryptedHealthElementJs ->
+						healthElement_fromJs(x1)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.modifyHealthElement(
+					entityConverted,
+					notificationModeConverted,
+				)
+				groupScoped_toJs(
+					result,
+					{ x1: EncryptedHealthElement ->
+						healthElement_toJs(x1)
+					},
+				)
+			}
+		}
+
+		override fun modifyHealthElements(entities: Array<GroupScopedJs<EncryptedHealthElementJs>>,
+				options: dynamic): Promise<Array<GroupScopedJs<EncryptedHealthElementJs>>> {
+			val _options = options ?: js("{}")
+			return GlobalScope.promise {
+				val entitiesConverted: List<GroupScoped<EncryptedHealthElement>> = arrayToList(
+					entities,
+					"entities",
+					{ x1: GroupScopedJs<EncryptedHealthElementJs> ->
+						groupScoped_fromJs(
+							x1,
+							{ x2: EncryptedHealthElementJs ->
+								healthElement_fromJs(x2)
+							},
+						)
+					},
+				)
+				val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+						convertingOptionOrDefaultNullable(
+					_options,
+					"notificationMode",
+					null
+				) { notificationMode: String? ->
+					notificationMode?.let { nonNull1 ->
+						AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+					}
+				}
+				val result = healthElementBasicApi.inGroup.modifyHealthElements(
+					entitiesConverted,
+					notificationModeConverted,
+				)
+				listToArray(
+					result,
+					{ x1: GroupScoped<EncryptedHealthElement> ->
+						groupScoped_toJs(
+							x1,
+							{ x2: EncryptedHealthElement ->
+								healthElement_toJs(x2)
+							},
+						)
+					},
+				)
+			}
 		}
 
 		override fun getHealthElement(groupId: String, entityId: String):
@@ -642,35 +811,66 @@ internal class HealthElementBasicApiImplJs(
 		)
 	}
 
-	override fun deleteHealthElementById(entityId: String, rev: String):
-			Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {
-		val entityIdConverted: String = entityId
-		val revConverted: String = rev
-		val result = healthElementBasicApi.deleteHealthElementById(
-			entityIdConverted,
-			revConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteHealthElementById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdConverted: String = entityId
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.deleteHealthElementById(
+				entityIdConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.deleteHealthElementsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.deleteHealthElementsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeHealthElementById(id: String, rev: String): Promise<Unit> = GlobalScope.promise {
@@ -703,33 +903,61 @@ internal class HealthElementBasicApiImplJs(
 		)
 	}
 
-	override fun deleteHealthElement(healthElement: HealthElementJs):
-			Promise<StoredDocumentIdentifierJs> = GlobalScope.promise {
-		val healthElementConverted: HealthElement = healthElement_fromJs(healthElement)
-		val result = healthElementBasicApi.deleteHealthElement(
-			healthElementConverted,
-		)
-		storedDocumentIdentifier_toJs(result)
+	override fun deleteHealthElement(healthElement: HealthElementJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val healthElementConverted: HealthElement = healthElement_fromJs(healthElement)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.deleteHealthElement(
+				healthElementConverted,
+				notificationModeConverted,
+			)
+			storedDocumentIdentifier_toJs(result)
+		}
 	}
 
-	override fun deleteHealthElements(healthElements: Array<HealthElementJs>):
-			Promise<Array<StoredDocumentIdentifierJs>> = GlobalScope.promise {
-		val healthElementsConverted: List<HealthElement> = arrayToList(
-			healthElements,
-			"healthElements",
-			{ x1: HealthElementJs ->
-				healthElement_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.deleteHealthElements(
-			healthElementsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: StoredDocumentIdentifier ->
-				storedDocumentIdentifier_toJs(x1)
-			},
-		)
+	override fun deleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val healthElementsConverted: List<HealthElement> = arrayToList(
+				healthElements,
+				"healthElements",
+				{ x1: HealthElementJs ->
+					healthElement_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.deleteHealthElements(
+				healthElementsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: StoredDocumentIdentifier ->
+					storedDocumentIdentifier_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun purgeHealthElement(healthElement: HealthElementJs): Promise<Unit> =
@@ -770,122 +998,237 @@ internal class HealthElementBasicApiImplJs(
 		entityAccessInformation_toJs(result)
 	}
 
-	override fun createHealthElement(entity: EncryptedHealthElementJs):
-			Promise<EncryptedHealthElementJs> = GlobalScope.promise {
-		val entityConverted: EncryptedHealthElement = healthElement_fromJs(entity)
-		val result = healthElementBasicApi.createHealthElement(
-			entityConverted,
-		)
-		healthElement_toJs(result)
+	override fun createHealthElement(entity: EncryptedHealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedHealthElement = healthElement_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.createHealthElement(
+				entityConverted,
+				notificationModeConverted,
+			)
+			healthElement_toJs(result)
+		}
 	}
 
-	override fun createHealthElements(entities: Array<EncryptedHealthElementJs>):
-			Promise<Array<EncryptedHealthElementJs>> = GlobalScope.promise {
-		val entitiesConverted: List<EncryptedHealthElement> = arrayToList(
-			entities,
-			"entities",
-			{ x1: EncryptedHealthElementJs ->
-				healthElement_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.createHealthElements(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedHealthElement ->
-				healthElement_toJs(x1)
-			},
-		)
+	override fun createHealthElements(entities: Array<EncryptedHealthElementJs>, options: dynamic):
+			Promise<Array<EncryptedHealthElementJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<EncryptedHealthElement> = arrayToList(
+				entities,
+				"entities",
+				{ x1: EncryptedHealthElementJs ->
+					healthElement_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.createHealthElements(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedHealthElement ->
+					healthElement_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteHealthElementById(id: String, rev: String): Promise<EncryptedHealthElementJs>
-			= GlobalScope.promise {
-		val idConverted: String = id
-		val revConverted: String = rev
-		val result = healthElementBasicApi.undeleteHealthElementById(
-			idConverted,
-			revConverted,
-		)
-		healthElement_toJs(result)
+	override fun undeleteHealthElementById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedHealthElementJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val idConverted: String = id
+			val revConverted: String = rev
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.undeleteHealthElementById(
+				idConverted,
+				revConverted,
+				notificationModeConverted,
+			)
+			healthElement_toJs(result)
+		}
 	}
 
-	override fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<EncryptedHealthElementJs>> = GlobalScope.promise {
-		val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
-			entityIds,
-			"entityIds",
-			{ x1: StoredDocumentIdentifierJs ->
-				storedDocumentIdentifier_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.undeleteHealthElementsByIds(
-			entityIdsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedHealthElement ->
-				healthElement_toJs(x1)
-			},
-		)
+	override fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<EncryptedHealthElementJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityIdsConverted: List<StoredDocumentIdentifier> = arrayToList(
+				entityIds,
+				"entityIds",
+				{ x1: StoredDocumentIdentifierJs ->
+					storedDocumentIdentifier_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.undeleteHealthElementsByIds(
+				entityIdsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedHealthElement ->
+					healthElement_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun undeleteHealthElement(healthElement: HealthElementJs):
-			Promise<EncryptedHealthElementJs> = GlobalScope.promise {
-		val healthElementConverted: HealthElement = healthElement_fromJs(healthElement)
-		val result = healthElementBasicApi.undeleteHealthElement(
-			healthElementConverted,
-		)
-		healthElement_toJs(result)
+	override fun undeleteHealthElement(healthElement: HealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val healthElementConverted: HealthElement = healthElement_fromJs(healthElement)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.undeleteHealthElement(
+				healthElementConverted,
+				notificationModeConverted,
+			)
+			healthElement_toJs(result)
+		}
 	}
 
-	override fun undeleteHealthElements(healthElements: Array<HealthElementJs>):
-			Promise<Array<EncryptedHealthElementJs>> = GlobalScope.promise {
-		val healthElementsConverted: List<HealthElement> = arrayToList(
-			healthElements,
-			"healthElements",
-			{ x1: HealthElementJs ->
-				healthElement_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.undeleteHealthElements(
-			healthElementsConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedHealthElement ->
-				healthElement_toJs(x1)
-			},
-		)
+	override fun undeleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic):
+			Promise<Array<EncryptedHealthElementJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val healthElementsConverted: List<HealthElement> = arrayToList(
+				healthElements,
+				"healthElements",
+				{ x1: HealthElementJs ->
+					healthElement_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.undeleteHealthElements(
+				healthElementsConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedHealthElement ->
+					healthElement_toJs(x1)
+				},
+			)
+		}
 	}
 
-	override fun modifyHealthElement(entity: EncryptedHealthElementJs):
-			Promise<EncryptedHealthElementJs> = GlobalScope.promise {
-		val entityConverted: EncryptedHealthElement = healthElement_fromJs(entity)
-		val result = healthElementBasicApi.modifyHealthElement(
-			entityConverted,
-		)
-		healthElement_toJs(result)
+	override fun modifyHealthElement(entity: EncryptedHealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entityConverted: EncryptedHealthElement = healthElement_fromJs(entity)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.modifyHealthElement(
+				entityConverted,
+				notificationModeConverted,
+			)
+			healthElement_toJs(result)
+		}
 	}
 
-	override fun modifyHealthElements(entities: Array<EncryptedHealthElementJs>):
-			Promise<Array<EncryptedHealthElementJs>> = GlobalScope.promise {
-		val entitiesConverted: List<EncryptedHealthElement> = arrayToList(
-			entities,
-			"entities",
-			{ x1: EncryptedHealthElementJs ->
-				healthElement_fromJs(x1)
-			},
-		)
-		val result = healthElementBasicApi.modifyHealthElements(
-			entitiesConverted,
-		)
-		listToArray(
-			result,
-			{ x1: EncryptedHealthElement ->
-				healthElement_toJs(x1)
-			},
-		)
+	override fun modifyHealthElements(entities: Array<EncryptedHealthElementJs>, options: dynamic):
+			Promise<Array<EncryptedHealthElementJs>> {
+		val _options = options ?: js("{}")
+		return GlobalScope.promise {
+			val entitiesConverted: List<EncryptedHealthElement> = arrayToList(
+				entities,
+				"entities",
+				{ x1: EncryptedHealthElementJs ->
+					healthElement_fromJs(x1)
+				},
+			)
+			val notificationModeConverted: AnonymousDataOwnerNotificationMode? =
+					convertingOptionOrDefaultNullable(
+				_options,
+				"notificationMode",
+				null
+			) { notificationMode: String? ->
+				notificationMode?.let { nonNull1 ->
+					AnonymousDataOwnerNotificationMode.valueOf(nonNull1)
+				}
+			}
+			val result = healthElementBasicApi.modifyHealthElements(
+				entitiesConverted,
+				notificationModeConverted,
+			)
+			listToArray(
+				result,
+				{ x1: EncryptedHealthElement ->
+					healthElement_toJs(x1)
+				},
+			)
+		}
 	}
 
 	override fun getHealthElement(entityId: String): Promise<EncryptedHealthElementJs?> =

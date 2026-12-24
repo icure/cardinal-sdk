@@ -1,6 +1,6 @@
 # auto-generated file
 import json
-from cardinal_sdk.model import EncryptedPatient, DecryptedPatient, deserialize_patient, Patient, serialize_patient, EntityReferenceInGroup, User, AccessLevel, PatientDelegateOptions, ShareAllPatientDataOptionsTag, ShareAllPatientDataOptionsResult, StoredDocumentIdentifier, EntityAccessInformation, PatientShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
+from cardinal_sdk.model import EncryptedPatient, DecryptedPatient, deserialize_patient, Patient, serialize_patient, EntityReferenceInGroup, User, AccessLevel, PatientDelegateOptions, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, EntityAccessInformation, PatientShareOptions, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -310,39 +310,6 @@ class PatientApi:
 		if result_info.failure is not None:
 			raise interpret_kt_error(result_info.failure)
 
-	async def share_all_data_of_patient_async(self, patient_id: str, delegates_with_share_type: dict[str, set[ShareAllPatientDataOptionsTag]]) -> ShareAllPatientDataOptionsResult:
-		def do_decode(raw_result):
-			return ShareAllPatientDataOptionsResult._deserialize(raw_result)
-		payload = {
-			"patientId": patient_id,
-			"delegatesWithShareType": {k0: [x1.__serialize__() for x1 in v0] for k0, v0 in delegates_with_share_type.items()},
-		}
-		return await execute_async_method_job(
-			self.cardinal_sdk._executor,
-			True,
-			do_decode,
-			symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.shareAllDataOfPatientAsync,
-			self.cardinal_sdk._native,
-			json.dumps(payload).encode('utf-8'),
-		)
-
-	def share_all_data_of_patient_blocking(self, patient_id: str, delegates_with_share_type: dict[str, set[ShareAllPatientDataOptionsTag]]) -> ShareAllPatientDataOptionsResult:
-		payload = {
-			"patientId": patient_id,
-			"delegatesWithShareType": {k0: [x1.__serialize__() for x1 in v0] for k0, v0 in delegates_with_share_type.items()},
-		}
-		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.shareAllDataOfPatientBlocking(
-			self.cardinal_sdk._native,
-			json.dumps(payload).encode('utf-8'),
-		)
-		result_info = create_result_from_json(cast(call_result, c_char_p).value.decode('utf-8'))
-		symbols.DisposeString(call_result)
-		if result_info.failure is not None:
-			raise interpret_kt_error(result_info.failure)
-		else:
-			return_value = ShareAllPatientDataOptionsResult._deserialize(result_info.success)
-			return return_value
-
 	async def get_confidential_secret_ids_of_async(self, patient: Patient) -> set[str]:
 		def do_decode(raw_result):
 			return {x1 for x1 in raw_result}
@@ -502,12 +469,13 @@ class PatientApi:
 			return_value = EncryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def delete_patient_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_patient_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -518,10 +486,11 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patient_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_patient_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.deletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -535,11 +504,12 @@ class PatientApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_patients_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_patients_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -550,9 +520,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patients_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_patients_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.deletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -627,11 +598,12 @@ class PatientApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_patient_async(self, patient: Patient) -> StoredDocumentIdentifier:
+	async def delete_patient_async(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -642,9 +614,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patient_blocking(self, patient: Patient) -> StoredDocumentIdentifier:
+	def delete_patient_blocking(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.deletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -658,11 +631,12 @@ class PatientApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_patients_async(self, patients: list[Patient]) -> list[StoredDocumentIdentifier]:
+	async def delete_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -673,9 +647,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patients_blocking(self, patients: list[Patient]) -> list[StoredDocumentIdentifier]:
+	def delete_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.deletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -779,13 +754,14 @@ class PatientApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate_id: str, patient: DecryptedPatient, options: Optional[PatientShareOptions] = None) -> DecryptedPatient:
+	async def share_with_async(self, delegate_id: str, patient: DecryptedPatient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		def do_decode(raw_result):
 			return DecryptedPatient._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"patient": patient.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -796,11 +772,12 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, patient: DecryptedPatient, options: Optional[PatientShareOptions] = None) -> DecryptedPatient:
+	def share_with_blocking(self, delegate_id: str, patient: DecryptedPatient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		payload = {
 			"delegateId": delegate_id,
 			"patient": patient.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -814,12 +791,13 @@ class PatientApi:
 			return_value = DecryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, patient: DecryptedPatient, delegates: dict[str, PatientShareOptions]) -> DecryptedPatient:
+	async def share_with_many_async(self, patient: DecryptedPatient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		def do_decode(raw_result):
 			return DecryptedPatient._deserialize(raw_result)
 		payload = {
 			"patient": patient.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -830,10 +808,11 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: DecryptedPatient, delegates: dict[str, PatientShareOptions]) -> DecryptedPatient:
+	def share_with_many_blocking(self, patient: DecryptedPatient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		payload = {
 			"patient": patient.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -962,11 +941,12 @@ class PatientApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: DecryptedPatient) -> DecryptedPatient:
+	async def create_patient_async(self, patient: DecryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		def do_decode(raw_result):
 			return DecryptedPatient._deserialize(raw_result)
 		payload = {
 			"patient": patient.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -977,9 +957,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: DecryptedPatient) -> DecryptedPatient:
+	def create_patient_blocking(self, patient: DecryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		payload = {
 			"patient": patient.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -993,11 +974,12 @@ class PatientApi:
 			return_value = DecryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def create_patients_async(self, patients: list[DecryptedPatient]) -> list[DecryptedPatient]:
+	async def create_patients_async(self, patients: list[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		def do_decode(raw_result):
 			return [DecryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1008,9 +990,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[DecryptedPatient]) -> list[DecryptedPatient]:
+	def create_patients_blocking(self, patients: list[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1024,11 +1007,12 @@ class PatientApi:
 			return_value = [DecryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: Patient) -> Patient:
+	async def undelete_patient_async(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1039,9 +1023,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: Patient) -> Patient:
+	def undelete_patient_blocking(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -1055,11 +1040,12 @@ class PatientApi:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[Patient]) -> list[DecryptedPatient]:
+	async def undelete_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		def do_decode(raw_result):
 			return [DecryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1070,9 +1056,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[Patient]) -> list[DecryptedPatient]:
+	def undelete_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1086,11 +1073,12 @@ class PatientApi:
 			return_value = [DecryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: DecryptedPatient) -> DecryptedPatient:
+	async def modify_patient_async(self, entity: DecryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		def do_decode(raw_result):
 			return DecryptedPatient._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1101,9 +1089,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: DecryptedPatient) -> DecryptedPatient:
+	def modify_patient_blocking(self, entity: DecryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -1117,12 +1106,13 @@ class PatientApi:
 			return_value = DecryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_patient_by_id_async(self, id: str, rev: str) -> DecryptedPatient:
+	async def undelete_patient_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		def do_decode(raw_result):
 			return DecryptedPatient._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1133,10 +1123,11 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, id: str, rev: str) -> DecryptedPatient:
+	def undelete_patient_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> DecryptedPatient:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1150,11 +1141,12 @@ class PatientApi:
 			return_value = DecryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier]) -> list[DecryptedPatient]:
+	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		def do_decode(raw_result):
 			return [DecryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1165,9 +1157,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier]) -> list[DecryptedPatient]:
+	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1276,11 +1269,12 @@ class PatientApi:
 			return_value = [DecryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[DecryptedPatient]) -> list[DecryptedPatient]:
+	async def modify_patients_async(self, patients: list[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		def do_decode(raw_result):
 			return [DecryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1291,9 +1285,10 @@ class PatientApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[DecryptedPatient]) -> list[DecryptedPatient]:
+	def modify_patients_blocking(self, patients: list[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[DecryptedPatient]:
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.modifyPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1392,13 +1387,14 @@ class PatientApiEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, patient: EncryptedPatient, options: Optional[PatientShareOptions] = None) -> EncryptedPatient:
+	async def share_with_async(self, delegate_id: str, patient: EncryptedPatient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		def do_decode(raw_result):
 			return EncryptedPatient._deserialize(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"patient": patient.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1409,11 +1405,12 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, patient: EncryptedPatient, options: Optional[PatientShareOptions] = None) -> EncryptedPatient:
+	def share_with_blocking(self, delegate_id: str, patient: EncryptedPatient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		payload = {
 			"delegateId": delegate_id,
 			"patient": patient.__serialize__(),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1427,12 +1424,13 @@ class PatientApiEncrypted:
 			return_value = EncryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, patient: EncryptedPatient, delegates: dict[str, PatientShareOptions]) -> EncryptedPatient:
+	async def share_with_many_async(self, patient: EncryptedPatient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		def do_decode(raw_result):
 			return EncryptedPatient._deserialize(raw_result)
 		payload = {
 			"patient": patient.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1443,10 +1441,11 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: EncryptedPatient, delegates: dict[str, PatientShareOptions]) -> EncryptedPatient:
+	def share_with_many_blocking(self, patient: EncryptedPatient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		payload = {
 			"patient": patient.__serialize__(),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -1575,11 +1574,12 @@ class PatientApiEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: EncryptedPatient) -> EncryptedPatient:
+	async def create_patient_async(self, patient: EncryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		def do_decode(raw_result):
 			return EncryptedPatient._deserialize(raw_result)
 		payload = {
 			"patient": patient.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1590,9 +1590,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: EncryptedPatient) -> EncryptedPatient:
+	def create_patient_blocking(self, patient: EncryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		payload = {
 			"patient": patient.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -1606,11 +1607,12 @@ class PatientApiEncrypted:
 			return_value = EncryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def create_patients_async(self, patients: list[EncryptedPatient]) -> list[EncryptedPatient]:
+	async def create_patients_async(self, patients: list[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		def do_decode(raw_result):
 			return [EncryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1621,9 +1623,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[EncryptedPatient]) -> list[EncryptedPatient]:
+	def create_patients_blocking(self, patients: list[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1637,11 +1640,12 @@ class PatientApiEncrypted:
 			return_value = [EncryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: Patient) -> Patient:
+	async def undelete_patient_async(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1652,9 +1656,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: Patient) -> Patient:
+	def undelete_patient_blocking(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -1668,11 +1673,12 @@ class PatientApiEncrypted:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[Patient]) -> list[EncryptedPatient]:
+	async def undelete_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		def do_decode(raw_result):
 			return [EncryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1683,9 +1689,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[Patient]) -> list[EncryptedPatient]:
+	def undelete_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1699,11 +1706,12 @@ class PatientApiEncrypted:
 			return_value = [EncryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: EncryptedPatient) -> EncryptedPatient:
+	async def modify_patient_async(self, entity: EncryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		def do_decode(raw_result):
 			return EncryptedPatient._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1714,9 +1722,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: EncryptedPatient) -> EncryptedPatient:
+	def modify_patient_blocking(self, entity: EncryptedPatient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -1730,12 +1739,13 @@ class PatientApiEncrypted:
 			return_value = EncryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_patient_by_id_async(self, id: str, rev: str) -> EncryptedPatient:
+	async def undelete_patient_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		def do_decode(raw_result):
 			return EncryptedPatient._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1746,10 +1756,11 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, id: str, rev: str) -> EncryptedPatient:
+	def undelete_patient_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedPatient:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1763,11 +1774,12 @@ class PatientApiEncrypted:
 			return_value = EncryptedPatient._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier]) -> list[EncryptedPatient]:
+	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		def do_decode(raw_result):
 			return [EncryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1778,9 +1790,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier]) -> list[EncryptedPatient]:
+	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1889,11 +1902,12 @@ class PatientApiEncrypted:
 			return_value = [EncryptedPatient._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[EncryptedPatient]) -> list[EncryptedPatient]:
+	async def modify_patients_async(self, patients: list[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		def do_decode(raw_result):
 			return [EncryptedPatient._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1904,9 +1918,10 @@ class PatientApiEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[EncryptedPatient]) -> list[EncryptedPatient]:
+	def modify_patients_blocking(self, patients: list[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedPatient]:
 		payload = {
 			"patients": [x0.__serialize__() for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.encrypted.modifyPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -1959,13 +1974,14 @@ class PatientApiTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate_id: str, patient: Patient, options: Optional[PatientShareOptions] = None) -> Patient:
+	async def share_with_async(self, delegate_id: str, patient: Patient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"delegateId": delegate_id,
 			"patient": serialize_patient(patient),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1976,11 +1992,12 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate_id: str, patient: Patient, options: Optional[PatientShareOptions] = None) -> Patient:
+	def share_with_blocking(self, delegate_id: str, patient: Patient, options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"delegateId": delegate_id,
 			"patient": serialize_patient(patient),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -1994,12 +2011,13 @@ class PatientApiTryAndRecover:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def share_with_many_async(self, patient: Patient, delegates: dict[str, PatientShareOptions]) -> Patient:
+	async def share_with_many_async(self, patient: Patient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2010,10 +2028,11 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: Patient, delegates: dict[str, PatientShareOptions]) -> Patient:
+	def share_with_many_blocking(self, patient: Patient, delegates: dict[str, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"patient": serialize_patient(patient),
 			"delegates": {k0: v0.__serialize__() for k0, v0 in delegates.items()},
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -2142,11 +2161,12 @@ class PatientApiTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: Patient) -> Patient:
+	async def create_patient_async(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2157,9 +2177,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: Patient) -> Patient:
+	def create_patient_blocking(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -2173,11 +2194,12 @@ class PatientApiTryAndRecover:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def create_patients_async(self, patients: list[Patient]) -> list[Patient]:
+	async def create_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		def do_decode(raw_result):
 			return [deserialize_patient(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2188,9 +2210,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[Patient]) -> list[Patient]:
+	def create_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -2204,11 +2227,12 @@ class PatientApiTryAndRecover:
 			return_value = [deserialize_patient(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: Patient) -> Patient:
+	async def undelete_patient_async(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2219,9 +2243,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: Patient) -> Patient:
+	def undelete_patient_blocking(self, patient: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"patient": serialize_patient(patient),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -2235,11 +2260,12 @@ class PatientApiTryAndRecover:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[Patient]) -> list[Patient]:
+	async def undelete_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		def do_decode(raw_result):
 			return [deserialize_patient(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2250,9 +2276,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[Patient]) -> list[Patient]:
+	def undelete_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -2266,11 +2293,12 @@ class PatientApiTryAndRecover:
 			return_value = [deserialize_patient(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: Patient) -> Patient:
+	async def modify_patient_async(self, entity: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"entity": serialize_patient(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2281,9 +2309,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: Patient) -> Patient:
+	def modify_patient_blocking(self, entity: Patient, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"entity": serialize_patient(entity),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -2297,12 +2326,13 @@ class PatientApiTryAndRecover:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def undelete_patient_by_id_async(self, id: str, rev: str) -> Patient:
+	async def undelete_patient_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		def do_decode(raw_result):
 			return deserialize_patient(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2313,10 +2343,11 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, id: str, rev: str) -> Patient:
+	def undelete_patient_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> Patient:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2330,11 +2361,12 @@ class PatientApiTryAndRecover:
 			return_value = deserialize_patient(result_info.success)
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier]) -> list[Patient]:
+	async def undelete_patients_by_ids_async(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		def do_decode(raw_result):
 			return [deserialize_patient(x1) for x1 in raw_result]
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2345,9 +2377,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier]) -> list[Patient]:
+	def undelete_patients_by_ids_blocking(self, ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		payload = {
 			"ids": [x0.__serialize__() for x0 in ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -2456,11 +2489,12 @@ class PatientApiTryAndRecover:
 			return_value = [deserialize_patient(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[Patient]) -> list[Patient]:
+	async def modify_patients_async(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		def do_decode(raw_result):
 			return [deserialize_patient(x1) for x1 in raw_result]
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2471,9 +2505,10 @@ class PatientApiTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[Patient]) -> list[Patient]:
+	def modify_patients_blocking(self, patients: list[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[Patient]:
 		payload = {
 			"patients": [serialize_patient(x0) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.tryAndRecover.modifyPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -2888,11 +2923,12 @@ class PatientApiInGroup:
 			return_value = [x1 for x1 in result_info.success]
 			return return_value
 
-	async def delete_patient_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_patient_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2903,9 +2939,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patient_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_patient_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.deletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -2919,11 +2956,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_patients_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_patients_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -2934,9 +2972,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patients_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_patients_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.deletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3009,11 +3048,12 @@ class PatientApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_patient_async(self, patient: GroupScoped[Patient]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_patient_async(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3024,9 +3064,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patient_blocking(self, patient: GroupScoped[Patient]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_patient_blocking(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.deletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -3040,11 +3081,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3055,9 +3097,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.deletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3130,13 +3173,14 @@ class PatientApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[DecryptedPatient], options: Optional[PatientShareOptions] = None) -> GroupScoped[DecryptedPatient]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[DecryptedPatient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3147,11 +3191,12 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[DecryptedPatient], options: Optional[PatientShareOptions] = None) -> GroupScoped[DecryptedPatient]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[DecryptedPatient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3165,12 +3210,13 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedPatient._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, patient: GroupScoped[DecryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[DecryptedPatient]:
+	async def share_with_many_async(self, patient: GroupScoped[DecryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3181,10 +3227,11 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: GroupScoped[DecryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[DecryptedPatient]:
+	def share_with_many_blocking(self, patient: GroupScoped[DecryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3317,11 +3364,12 @@ class PatientApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: GroupScoped[DecryptedPatient]) -> GroupScoped[DecryptedPatient]:
+	async def create_patient_async(self, patient: GroupScoped[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3332,9 +3380,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: GroupScoped[DecryptedPatient]) -> GroupScoped[DecryptedPatient]:
+	def create_patient_blocking(self, patient: GroupScoped[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -3348,11 +3397,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedPatient._deserialize(x1))
 			return return_value
 
-	async def create_patients_async(self, patients: list[GroupScoped[DecryptedPatient]]) -> list[GroupScoped[DecryptedPatient]]:
+	async def create_patients_async(self, patients: list[GroupScoped[DecryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3363,9 +3413,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[GroupScoped[DecryptedPatient]]) -> list[GroupScoped[DecryptedPatient]]:
+	def create_patients_blocking(self, patients: list[GroupScoped[DecryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3379,11 +3430,12 @@ class PatientApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: GroupScoped[Patient]) -> GroupScoped[DecryptedPatient]:
+	async def undelete_patient_async(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3394,9 +3446,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: GroupScoped[Patient]) -> GroupScoped[DecryptedPatient]:
+	def undelete_patient_blocking(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -3410,11 +3463,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[DecryptedPatient]]:
+	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3425,9 +3479,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[DecryptedPatient]]:
+	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3441,11 +3496,12 @@ class PatientApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: GroupScoped[DecryptedPatient]) -> GroupScoped[DecryptedPatient]:
+	async def modify_patient_async(self, entity: GroupScoped[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3456,9 +3512,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: GroupScoped[DecryptedPatient]) -> GroupScoped[DecryptedPatient]:
+	def modify_patient_blocking(self, entity: GroupScoped[DecryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -3472,11 +3529,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedPatient]:
+	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: DecryptedPatient._deserialize(x1))
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3487,9 +3545,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[DecryptedPatient]:
+	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[DecryptedPatient]:
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -3503,11 +3562,12 @@ class PatientApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: DecryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedPatient]]:
+	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3518,9 +3578,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[DecryptedPatient]]:
+	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -3635,11 +3696,12 @@ class PatientApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[GroupScoped[DecryptedPatient]]) -> list[GroupScoped[DecryptedPatient]]:
+	async def modify_patients_async(self, patients: list[GroupScoped[DecryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: DecryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3650,9 +3712,10 @@ class PatientApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[GroupScoped[DecryptedPatient]]) -> list[GroupScoped[DecryptedPatient]]:
+	def modify_patients_blocking(self, patients: list[GroupScoped[DecryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[DecryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.modifyPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3672,13 +3735,14 @@ class PatientApiInGroupEncrypted:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[EncryptedPatient], options: Optional[PatientShareOptions] = None) -> GroupScoped[EncryptedPatient]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[EncryptedPatient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3689,11 +3753,12 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[EncryptedPatient], options: Optional[PatientShareOptions] = None) -> GroupScoped[EncryptedPatient]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[EncryptedPatient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -3707,12 +3772,13 @@ class PatientApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedPatient._deserialize(x1))
 			return return_value
 
-	async def share_with_many_async(self, patient: GroupScoped[EncryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[EncryptedPatient]:
+	async def share_with_many_async(self, patient: GroupScoped[EncryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3723,10 +3789,11 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: GroupScoped[EncryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[EncryptedPatient]:
+	def share_with_many_blocking(self, patient: GroupScoped[EncryptedPatient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -3859,11 +3926,12 @@ class PatientApiInGroupEncrypted:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: GroupScoped[EncryptedPatient]) -> GroupScoped[EncryptedPatient]:
+	async def create_patient_async(self, patient: GroupScoped[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3874,9 +3942,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: GroupScoped[EncryptedPatient]) -> GroupScoped[EncryptedPatient]:
+	def create_patient_blocking(self, patient: GroupScoped[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -3890,11 +3959,12 @@ class PatientApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedPatient._deserialize(x1))
 			return return_value
 
-	async def create_patients_async(self, patients: list[GroupScoped[EncryptedPatient]]) -> list[GroupScoped[EncryptedPatient]]:
+	async def create_patients_async(self, patients: list[GroupScoped[EncryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3905,9 +3975,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[GroupScoped[EncryptedPatient]]) -> list[GroupScoped[EncryptedPatient]]:
+	def create_patients_blocking(self, patients: list[GroupScoped[EncryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3921,11 +3992,12 @@ class PatientApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: GroupScoped[Patient]) -> GroupScoped[EncryptedPatient]:
+	async def undelete_patient_async(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3936,9 +4008,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: GroupScoped[Patient]) -> GroupScoped[EncryptedPatient]:
+	def undelete_patient_blocking(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -3952,11 +4025,12 @@ class PatientApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[EncryptedPatient]]:
+	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3967,9 +4041,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[EncryptedPatient]]:
+	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -3983,11 +4058,12 @@ class PatientApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: GroupScoped[EncryptedPatient]) -> GroupScoped[EncryptedPatient]:
+	async def modify_patient_async(self, entity: GroupScoped[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -3998,9 +4074,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: GroupScoped[EncryptedPatient]) -> GroupScoped[EncryptedPatient]:
+	def modify_patient_blocking(self, entity: GroupScoped[EncryptedPatient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -4014,11 +4091,12 @@ class PatientApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedPatient]:
+	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedPatient._deserialize(x1))
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4029,9 +4107,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedPatient]:
+	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedPatient]:
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4045,11 +4124,12 @@ class PatientApiInGroupEncrypted:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedPatient._deserialize(x1))
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedPatient]]:
+	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4060,9 +4140,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedPatient]]:
+	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4177,11 +4258,12 @@ class PatientApiInGroupEncrypted:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[GroupScoped[EncryptedPatient]]) -> list[GroupScoped[EncryptedPatient]]:
+	async def modify_patients_async(self, patients: list[GroupScoped[EncryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedPatient._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4192,9 +4274,10 @@ class PatientApiInGroupEncrypted:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[GroupScoped[EncryptedPatient]]) -> list[GroupScoped[EncryptedPatient]]:
+	def modify_patients_blocking(self, patients: list[GroupScoped[EncryptedPatient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedPatient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.encrypted.modifyPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -4214,13 +4297,14 @@ class PatientApiInGroupTryAndRecover:
 	def __init__(self, cardinal_sdk):
 		self.cardinal_sdk = cardinal_sdk
 
-	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[Patient], options: Optional[PatientShareOptions] = None) -> GroupScoped[Patient]:
+	async def share_with_async(self, delegate: EntityReferenceInGroup, patient: GroupScoped[Patient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4231,11 +4315,12 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[Patient], options: Optional[PatientShareOptions] = None) -> GroupScoped[Patient]:
+	def share_with_blocking(self, delegate: EntityReferenceInGroup, patient: GroupScoped[Patient], options: Optional[PatientShareOptions] = None, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"delegate": delegate.__serialize__(),
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"options": options.__serialize__() if options is not None else None,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.shareWithBlocking(
 			self.cardinal_sdk._native,
@@ -4249,12 +4334,13 @@ class PatientApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_patient(x1))
 			return return_value
 
-	async def share_with_many_async(self, patient: GroupScoped[Patient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[Patient]:
+	async def share_with_many_async(self, patient: GroupScoped[Patient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4265,10 +4351,11 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def share_with_many_blocking(self, patient: GroupScoped[Patient], delegates: dict[EntityReferenceInGroup, PatientShareOptions]) -> GroupScoped[Patient]:
+	def share_with_many_blocking(self, patient: GroupScoped[Patient], delegates: dict[EntityReferenceInGroup, PatientShareOptions], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
 			"delegates": [{ "k": k0.__serialize__(), "v": v0.__serialize__() } for k0, v0 in delegates.items()],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.shareWithManyBlocking(
 			self.cardinal_sdk._native,
@@ -4401,11 +4488,12 @@ class PatientApiInGroupTryAndRecover:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def create_patient_async(self, patient: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	async def create_patient_async(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4416,9 +4504,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patient_blocking(self, patient: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	def create_patient_blocking(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.createPatientBlocking(
 			self.cardinal_sdk._native,
@@ -4432,11 +4521,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_patient(x1))
 			return return_value
 
-	async def create_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	async def create_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4447,9 +4537,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	def create_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.createPatientsBlocking(
 			self.cardinal_sdk._native,
@@ -4463,11 +4554,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_patient_async(self, patient: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	async def undelete_patient_async(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4478,9 +4570,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_blocking(self, patient: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	def undelete_patient_blocking(self, patient: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"patient": patient.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.undeletePatientBlocking(
 			self.cardinal_sdk._native,
@@ -4494,11 +4587,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_patient(x1))
 			return return_value
 
-	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	async def undelete_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4509,9 +4603,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	def undelete_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.undeletePatientsBlocking(
 			self.cardinal_sdk._native,
@@ -4525,11 +4620,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patient_async(self, entity: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	async def modify_patient_async(self, entity: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4540,9 +4636,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patient_blocking(self, entity: GroupScoped[Patient]) -> GroupScoped[Patient]:
+	def modify_patient_blocking(self, entity: GroupScoped[Patient], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: serialize_patient(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.modifyPatientBlocking(
 			self.cardinal_sdk._native,
@@ -4556,11 +4653,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_patient(x1))
 			return return_value
 
-	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Patient]:
+	async def undelete_patient_by_id_async(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: deserialize_patient(x1))
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4571,9 +4669,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[Patient]:
+	def undelete_patient_by_id_blocking(self, patient_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[Patient]:
 		payload = {
 			"patientId": patient_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.undeletePatientByIdBlocking(
 			self.cardinal_sdk._native,
@@ -4587,11 +4686,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: deserialize_patient(x1))
 			return return_value
 
-	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Patient]]:
+	async def undelete_patients_by_ids_async(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in raw_result]
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4602,9 +4702,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[Patient]]:
+	def undelete_patients_by_ids_blocking(self, patient_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		payload = {
 			"patientIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in patient_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.undeletePatientsByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -4719,11 +4820,12 @@ class PatientApiInGroupTryAndRecover:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_patients_async(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	async def modify_patients_async(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: deserialize_patient(x2)) for x1 in raw_result]
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -4734,9 +4836,10 @@ class PatientApiInGroupTryAndRecover:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_patients_blocking(self, patients: list[GroupScoped[Patient]]) -> list[GroupScoped[Patient]]:
+	def modify_patients_blocking(self, patients: list[GroupScoped[Patient]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[Patient]]:
 		payload = {
 			"patients": [x0.__serialize__(lambda x1: serialize_patient(x1)) for x0 in patients],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.PatientApi.inGroup.tryAndRecover.modifyPatientsBlocking(
 			self.cardinal_sdk._native,

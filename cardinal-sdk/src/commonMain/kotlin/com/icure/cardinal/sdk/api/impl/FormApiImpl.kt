@@ -783,7 +783,7 @@ private class FormApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(form: GroupScoped<Form>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(form.groupId, form.entity).mapNullGroupTo(form.groupId)
+			doDecryptPatientIdOf(form.groupId, form.entity).mapNullGroupToBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Form>,
@@ -882,7 +882,7 @@ private class FormApiImpl(
 					groupId = patientGroup,
 					id = patient.id,
 					secretIds = crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
 						EntityWithEncryptionMetadataTypeName.Patient,
 						secretId

@@ -85,21 +85,21 @@ public external interface ContactInGroupApiJs {
 	public fun matchServicesBySorted(groupId: String, filter: SortableFilterOptionsJs<ServiceJs>):
 			Promise<Array<String>>
 
-	public fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
 
 	public fun purgeContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deleteContact(contact: GroupScopedJs<ContactJs>):
+	public fun deleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic):
 			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>):
+	public fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeContact(contact: GroupScopedJs<ContactJs>): Promise<Unit>
@@ -119,9 +119,11 @@ public external interface ContactInGroupApiJs {
 		options: dynamic,
 	): Promise<GroupScopedJs<DecryptedContactJs>>
 
-	public fun shareWithMany(contact: GroupScopedJs<DecryptedContactJs>,
-			delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>):
-			Promise<GroupScopedJs<DecryptedContactJs>>
+	public fun shareWithMany(
+		contact: GroupScopedJs<DecryptedContactJs>,
+		delegates: Array<EntityReferenceInGroupToContactShareOptionsMapObject_delegate_shareOptions>,
+		options: dynamic,
+	): Promise<GroupScopedJs<DecryptedContactJs>>
 
 	public fun filterContactsBy(groupId: String, filter: FilterOptionsJs<ContactJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>>
@@ -129,28 +131,28 @@ public external interface ContactInGroupApiJs {
 	public fun filterContactsBySorted(groupId: String, filter: SortableFilterOptionsJs<ContactJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedContactJs>>>
 
-	public fun createContact(entity: GroupScopedJs<DecryptedContactJs>):
+	public fun createContact(entity: GroupScopedJs<DecryptedContactJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedContactJs>>
 
-	public fun createContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>):
+	public fun createContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedContactJs>>>
 
-	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
+	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<DecryptedContactJs>>
+
+	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedContactJs>>>
+
+	public fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedContactJs>>
 
-	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+	public fun undeleteContacts(contacts: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedContactJs>>>
 
-	public fun undeleteContact(contact: GroupScopedJs<ContactJs>):
+	public fun modifyContact(entity: GroupScopedJs<DecryptedContactJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedContactJs>>
 
-	public fun undeleteContacts(contacts: Array<GroupScopedJs<DecryptedContactJs>>):
-			Promise<Array<GroupScopedJs<DecryptedContactJs>>>
-
-	public fun modifyContact(entity: GroupScopedJs<DecryptedContactJs>):
-			Promise<GroupScopedJs<DecryptedContactJs>>
-
-	public fun modifyContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>):
+	public fun modifyContacts(entities: Array<GroupScopedJs<DecryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedContactJs>>>
 
 	public fun getContact(groupId: String, entityId: String):

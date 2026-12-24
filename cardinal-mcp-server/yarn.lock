@@ -228,7 +228,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@icure/cardinal-mcp-server@workspace:."
   dependencies:
-    "@icure/cardinal-sdk": "npm:^2.18.0"
+    "@icure/cardinal-sdk": "npm:^2.19.0"
     "@modelcontextprotocol/sdk": "npm:^1.26.0"
     "@types/node": "npm:^22.0.0"
     tsx: "npm:^4.0.0"
@@ -240,13 +240,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@icure/cardinal-sdk@npm:^2.18.0":
-  version: 2.18.0
-  resolution: "@icure/cardinal-sdk@npm:2.18.0"
+"@icure/cardinal-sdk@npm:^2.19.0":
+  version: 2.19.0
+  resolution: "@icure/cardinal-sdk@npm:2.19.0"
   dependencies:
     "@js-joda/core": "npm:3.2.0"
     ws: "npm:8.18.0"
-  checksum: 10c0/e6bf70f2714a25685f118a8833cf768ae7d54d6216217ecbef5a9d46358c4c4480c2bc60e3de6d0a75d85cce0d285d154e7ff6cf616c4a9940e4b06d292ac746
+  checksum: 10c0/1c575c8c572e469d2c6139abd49106945f86c90799045dddf1f8fe983d859da35fd1d148255b876462735f4bee7540540169ef0fe673bdfc53ea29cbcf2148a1
   languageName: node
   linkType: hard
 

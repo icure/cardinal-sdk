@@ -34,6 +34,7 @@ import com.icure.cardinal.sdk.model.EncryptedContact
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Patient
@@ -50,6 +51,10 @@ import com.icure.cardinal.sdk.model.embed.Service
 import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
+import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
 import com.icure.cardinal.sdk.options.ApiConfiguration
@@ -57,6 +62,7 @@ import com.icure.cardinal.sdk.options.BasicApiConfiguration
 import com.icure.cardinal.sdk.serialization.ContactAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.ServiceAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -360,52 +366,129 @@ private abstract class AbstractContactBasicFlavouredApi<E : Contact, S : Service
 	protected val flavour: ContactExtendedFlavouredApi<E, S>
 ) : ContactExtendedFlavouredApi<E, S> by flavour {
 
-	protected suspend fun doCreateContact(groupId: String?, entity: E): E {
+	protected suspend fun doCreateContact(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForCreation(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.createContact(c = encrypted)
-		} else {
-			rawApi.createContactInGroup(groupId = groupId, contactDto = encrypted)
-		}.successBody().let {
-			maybeDecrypt(groupId, it)
-		}
-	}
-
-	protected suspend fun doCreateContacts(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { contacts ->
-		val encrypted = validateAndMaybeEncrypt(groupId, contacts)
-		if (groupId == null) {
-			rawApi.createContacts(contactDtos = encrypted)
-		} else {
-			rawApi.createContactsInGroup(groupId = groupId, contactDtos = encrypted)
-		}.successBody().let {
-			maybeDecrypt(groupId, it)
-		}
-	}
-
-	protected suspend fun doUndeleteContact(groupId: String?, id: String, rev: String): E =
-		if (groupId == null) {
-			rawApi.undeleteContact(contactId = id, rev = rev)
-		} else {
-			rawApi.undeleteContactInGroup(groupId = groupId, contactId = id, rev = rev)
-		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
-
-	protected suspend fun doUndeleteContacts(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<E> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Contact, notificationMode)
+		return if (notify == null) {
 			if (groupId == null) {
-				rawApi.undeleteContacts(contactIds = ListOfIdsAndRev(ids))
+				rawApi.createContact(c = encrypted)
 			} else {
-				rawApi.undeleteContactsInGroup(groupId = groupId, contactIds = ListOfIdsAndRev(ids))
+				rawApi.createContactInGroup(groupId = groupId, contactDto = encrypted)
+			}
+		} else {
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.createContactWithNotifications(contact = body)
+			} else {
+				rawApi.createContactInGroupWithNotifications(groupId = groupId, contact = body)
+			}
+		}.successBody().let {
+			maybeDecrypt(groupId, it)
+		}
+	}
+
+	protected suspend fun doCreateContacts(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { contacts ->
+		val encrypted = validateAndMaybeEncrypt(groupId, contacts)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Contact, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.createContacts(contactDtos = encrypted)
+			} else {
+				rawApi.createContactsInGroup(groupId = groupId, contactDtos = encrypted)
+			}
+		} else {
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.createContactsWithNotifications(contacts = body)
+			} else {
+				rawApi.createContactsInGroupWithNotifications(groupId = groupId, contacts = body)
+			}
+		}.successBody().let {
+			maybeDecrypt(groupId, it)
+		}
+	}
+
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Contact, notificationMode) { ids ->
+			if (groupId == null) {
+				rawApi.getContacts(contactIds = ListOfIds(ids))
+			} else {
+				rawApi.getContactsInGroup(groupId = groupId, contactIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doUndeleteContact(
+		groupId: String?,
+		id: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(id), notificationMode)[id]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.undeleteContact(contactId = id, rev = rev)
+			} else {
+				rawApi.undeleteContactInGroup(groupId = groupId, contactId = id, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = id, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.undeleteContactWithNotifications(contact = body)
+			} else {
+				rawApi.undeleteContactInGroupWithNotifications(groupId = groupId, contact = body)
+			}
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	}
+
+	protected suspend fun doUndeleteContacts(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.undeleteContacts(contactIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.undeleteContactsInGroup(groupId = groupId, contactIds = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.undeleteContactsWithNotifications(contacts = body)
+				} else {
+					rawApi.undeleteContactsInGroupWithNotifications(groupId = groupId, contacts = body)
+				}
 			}.successBody().let { maybeDecrypt(entitiesGroupId = groupId, entities = it) }
 		}
 
-	protected suspend fun doModifyContact(groupId: String?, entity: E): E {
+	protected suspend fun doModifyContact(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForModification(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.modifyContact(contactDto = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Contact, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.modifyContact(contactDto = encrypted)
+			} else {
+				rawApi.modifyContactInGroup(groupId = groupId, contactDto = encrypted)
+			}
 		} else {
-			rawApi.modifyContactInGroup(groupId = groupId, contactDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.modifyContactWithNotifications(contact = body)
+			} else {
+				rawApi.modifyContactInGroupWithNotifications(groupId = groupId, contact = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -413,13 +496,24 @@ private abstract class AbstractContactBasicFlavouredApi<E : Contact, S : Service
 
 	protected suspend fun doModifyContacts(
 		groupId: String?,
-		entities: List<E>
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): List<E> = skipRequestOnEmptyList(entities) { contacts ->
 		val encrypted = validateAndMaybeEncrypt(groupId, contacts)
-		return if (groupId == null) {
-			rawApi.modifyContacts(contactDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Contact, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.modifyContacts(contactDtos = encrypted)
+			} else {
+				rawApi.modifyContactsInGroup(groupId = groupId, contactDtos = encrypted)
+			}
 		} else {
-			rawApi.modifyContactsInGroup(groupId = groupId, contactDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.modifyContactsWithNotifications(contacts = body)
+			} else {
+				rawApi.modifyContactsInGroupWithNotifications(groupId = groupId, contacts = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -469,23 +563,29 @@ private class ContactBasicFlavouredApiImpl<E : Contact, S : Service>(
 	flavour: ContactExtendedFlavouredApi<E, S>
 ) : ContactBasicFlavouredApi<E, S>, AbstractContactBasicFlavouredApi<E, S>(rawApi, config, flavour) {
 
-	override suspend fun createContact(entity: E): E = doCreateContact(groupId = null, entity = entity)
+	override suspend fun createContact(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doCreateContact(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun createContacts(entities: List<E>): List<E> {
+	override suspend fun createContacts(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForCreation(entities)
-		return doCreateContacts(groupId = null, entities = entities)
+		return doCreateContacts(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
-	override suspend fun undeleteContactById(id: String, rev: String): E = doUndeleteContact(groupId = null, id = id, rev = rev)
+	override suspend fun undeleteContactById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doUndeleteContact(groupId = null, id = id, rev = rev, notificationMode = notificationMode)
 
-	override suspend fun undeleteContactsByIds(entityIds: List<StoredDocumentIdentifier>): List<E> =
-		doUndeleteContacts(groupId = null, entityIds = entityIds)
+	override suspend fun undeleteContactsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		doUndeleteContacts(groupId = null, entityIds = entityIds, notificationMode = notificationMode)
 
-	override suspend fun modifyContact(entity: E): E = doModifyContact(groupId = null, entity = entity)
+	override suspend fun modifyContact(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doModifyContact(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun modifyContacts(entities: List<E>): List<E> {
+	override suspend fun modifyContacts(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForModification(entities)
-		return doModifyContacts(groupId = null, entities = entities)
+		return doModifyContacts(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
 	override suspend fun getContact(entityId: String): E? = doGetContact(groupId = null, entityId = entityId)
@@ -504,35 +604,53 @@ private class ContactBasicFlavouredInGroupApiImpl<E : Contact, S : Service>(
 	flavour: ContactExtendedFlavouredApi<E, S>
 ) : ContactBasicFlavouredInGroupApi<E, S>, AbstractContactBasicFlavouredApi<E, S>(rawApi, config, flavour) {
 
-	override suspend fun createContact(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doCreateContact(groupId = groupId, entity = it)
+	override suspend fun createContact(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doCreateContact(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun createContacts(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun createContacts(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForCreationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doCreateContacts(groupId = groupId, entities = entities)
+			doCreateContacts(groupId = groupId, entities = entities, notificationMode = notificationMode)
 		}
 	}
 
-	override suspend fun undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E> =
+	override suspend fun undeleteContactById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> =
 		groupScopedWith(entityId) { groupId, entity ->
-			doUndeleteContact(groupId = groupId, id = entity.id, rev = entity.rev)
+			doUndeleteContact(groupId = groupId, id = entity.id, rev = entity.rev, notificationMode = notificationMode)
 		}
 
-	override suspend fun undeleteContactsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>> =
+	override suspend fun undeleteContactsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doUndeleteContacts(groupId = groupId, entityIds = chunk)
+			doUndeleteContacts(groupId = groupId, entityIds = chunk, notificationMode = notificationMode)
 		}
 
-	override suspend fun modifyContact(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doModifyContact(groupId = groupId, entity = it)
+	override suspend fun modifyContact(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doModifyContact(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun modifyContacts(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun modifyContacts(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForModificationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doModifyContacts(groupId = groupId, entities = chunk)
+			doModifyContacts(groupId = groupId, entities = chunk, notificationMode = notificationMode)
 		}
 	}
 
@@ -563,25 +681,51 @@ private abstract class AbstractContactFlavouredApi<E : Contact, S : Service>(
 	protected suspend fun doShareWithMany(
 		groupId: String?,
 		contact: E,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>
-	): E =
-		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
-			groupId,
-			contact,
-			EntityWithEncryptionMetadataTypeName.Contact,
-			delegates,
-			true,
-			{ doGetContact(groupId, it) ?: throw NotFoundException("Contact $it not found") },
-			{
-				maybeDecrypt(
-					groupId,
-					if (groupId == null)
-						rawApi.bulkShare(request = it).successBody()
-					else
-						rawApi.bulkShare(request = it, groupId = groupId).successBody()
-				)
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = groupId,
+			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			mode = notificationMode,
+			entities = listOf(contact),
+			newDelegates = mapOf(contact.id to delegates.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+			entityGroupId = groupId,
+			entity = contact,
+			entityType = EntityWithEncryptionMetadataTypeName.Contact,
+			delegates = delegates,
+			autoRetry = true,
+			getUpdatedEntity = {
+				notifications.updated(doGetContact(groupId, it) ?: throw NotFoundException("Contact $it not found"))
+			},
+			doRequestBulkShareOrUpdate = { request ->
+				maybeDecrypt(groupId, doBulkShare(groupId, request, notifications.dataOwnersToNotify(request)))
 			}
 		).updatedEntityOrThrow()
+	}
+
+	private suspend fun doBulkShare(
+		groupId: String?,
+		request: BulkShareOrUpdateMetadataParams,
+		notify: Map<String, Set<String>>,
+	): List<EntityBulkShareResult<EncryptedContact>> =
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.bulkShare(request = request)
+			} else {
+				rawApi.bulkShare(request = request, groupId = groupId)
+			}
+		} else {
+			val body = BulkShareWithNotifications(request = request, notify = notify)
+			if (groupId == null) {
+				rawApi.bulkShareWithNotifications(bulkShare = body)
+			} else {
+				rawApi.bulkShareInGroupWithNotifications(groupId = groupId, bulkShare = body)
+			}
+		}.successBody()
 
 	protected suspend inline fun <T : Any> doFilterContactsBy(
 		groupId: String?,
@@ -614,11 +758,16 @@ private  class ContactFlavouredApiImpl<E : Contact, S : Service>(
 		delegateId: String,
 		contact: E,
 		options: ContactShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(contact, mapOf(delegateId to (options ?: ContactShareOptions())))
+		shareWithMany(contact, mapOf(delegateId to (options ?: ContactShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(contact: E, delegates: Map<String, ContactShareOptions>): E =
-		doShareWithMany(groupId = null, contact, delegates.keyAsLocalDataOwnerReferences())
+	override suspend fun shareWithMany(
+		contact: E,
+		delegates: Map<String, ContactShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
+		doShareWithMany(groupId = null, contact, delegates.keyAsLocalDataOwnerReferences(), notificationMode)
 
 	override suspend fun filterContactsBy(filter: FilterOptions<Contact>): PaginatedListIterator<E> =
 		doFilterContactsBy(groupId = null, filter = filter) { it }
@@ -654,15 +803,17 @@ private  class ContactFlavouredInGroupApiImpl<E : Contact, S : Service>(
 	override suspend fun shareWith(
 		delegate: EntityReferenceInGroup,
 		contact: GroupScoped<E>,
-		options: ContactShareOptions?
+		options: ContactShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		shareWithMany(contact, mapOf(delegate to (options ?: ContactShareOptions())))
+		shareWithMany(contact, mapOf(delegate to (options ?: ContactShareOptions())), notificationMode)
 
 	override suspend fun shareWithMany(
 		contact: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, ContactShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> = groupScopedWith(contact) { groupId, entity ->
-		doShareWithMany(groupId = groupId, contact = entity, delegates = delegates)
+		doShareWithMany(groupId = groupId, contact = entity, delegates = delegates, notificationMode = notificationMode)
 	}
 
 	override suspend fun filterContactsBy(groupId: String, filter: FilterOptions<Contact>): PaginatedListIterator<GroupScoped<E>> =
@@ -680,19 +831,62 @@ private abstract class AbstractContactBasicFlavourless(
 	protected val config: BasicApiConfiguration,
 ) {
 
-	protected suspend fun doDeleteContact(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
-		if (groupId == null) {
-			rawApi.deleteContact(contactId = entityId, rev = rev)
-		} else {
-			rawApi.deleteContactInGroup(groupId = groupId, contactId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
-
-	protected suspend fun doDeleteContacts(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Contact, notificationMode) { ids ->
 			if (groupId == null) {
-				rawApi.deleteContactsWithRev(contactIds = ListOfIdsAndRev(ids))
+				rawApi.getContacts(contactIds = ListOfIds(ids))
 			} else {
-				rawApi.deleteContactsInGroup(groupId = groupId, contactIds = ListOfIdsAndRev(ids))
+				rawApi.getContactsInGroup(groupId = groupId, contactIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doDeleteContact(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.deleteContact(contactId = entityId, rev = rev)
+			} else {
+				rawApi.deleteContactInGroup(groupId = groupId, contactId = entityId, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.deleteContactWithNotifications(contact = body)
+			} else {
+				rawApi.deleteContactInGroupWithNotifications(groupId = groupId, contact = body)
+			}
+		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	}
+
+	protected suspend fun doDeleteContacts(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.deleteContactsWithRev(contactIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.deleteContactsInGroup(groupId = groupId, contactIds = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.deleteContactsWithNotifications(contacts = body)
+				} else {
+					rawApi.deleteContactsInGroupWithNotifications(groupId = groupId, contacts = body)
+				}
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
@@ -734,11 +928,18 @@ private class ContactBasicFlavourlessApiImpl(
 	config: BasicApiConfiguration,
 ) : AbstractContactBasicFlavourless(rawApi, config), ContactBasicFlavourlessApi {
 
-	override suspend fun deleteContactById(entityId: String, rev: String): StoredDocumentIdentifier =
-		doDeleteContact(groupId = null, entityId, rev)
+	override suspend fun deleteContactById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier =
+		doDeleteContact(groupId = null, entityId, rev, notificationMode)
 
-	override suspend fun deleteContactsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		doDeleteContacts(groupId = null, entityIds)
+	override suspend fun deleteContactsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		doDeleteContacts(groupId = null, entityIds, notificationMode)
 
 	override suspend fun purgeContactById(id: String, rev: String) {
 		doPurgeContact(groupId = null, entityId = id, rev = rev)
@@ -763,14 +964,20 @@ private class ContactBasicFlavourlessInGroupApiImpl(
 	rawApi: RawContactApi,
 	config: BasicApiConfiguration,
 ) : AbstractContactBasicFlavourless(rawApi, config), ContactBasicFlavourlessInGroupApi {
-	override suspend fun deleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
+	override suspend fun deleteContactById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, entity ->
-			doDeleteContact(groupId = groupId, entityId = entity.id, rev = entity.rev)
+			doDeleteContact(groupId = groupId, entityId = entity.id, rev = entity.rev, notificationMode = notificationMode)
 		}
 
-	override suspend fun deleteContactsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>> =
+	override suspend fun deleteContactsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doDeleteContacts(groupId, entities)
+			doDeleteContacts(groupId, entities, notificationMode)
 		}
 
 	override suspend fun purgeContactById(entityId: GroupScoped<StoredDocumentIdentifier>) {
@@ -900,10 +1107,10 @@ private class ContactApiImpl(
 			)
 
 		override suspend fun decryptPatientIdOf(contact: GroupScoped<Contact>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOf(contact.groupId, contact.entity).mapNullGroupTo(contact.groupId)
+			doDecryptPatientIdOf(contact.groupId, contact.entity).mapNullGroupToBoundGroup(config)
 
 		override suspend fun decryptPatientIdOfService(service: GroupScoped<Service>): Set<EntityReferenceInGroup> =
-			doDecryptPatientIdOfService(service.groupId, service.entity).mapNullGroupTo(service.groupId)
+			doDecryptPatientIdOfService(service.groupId, service.entity).mapNullGroupToBoundGroup(config)
 
 		override suspend fun createDelegationDeAnonymizationMetadata(
 			entity: GroupScoped<Contact>,
@@ -1014,7 +1221,7 @@ private class ContactApiImpl(
 					patientGroup,
 					patient.id,
 					crypto.entity.resolveSecretIdOption(
-						entityGroupId,
+						patientGroup,
 						patient,
 						EntityWithEncryptionMetadataTypeName.Patient,
 						secretId

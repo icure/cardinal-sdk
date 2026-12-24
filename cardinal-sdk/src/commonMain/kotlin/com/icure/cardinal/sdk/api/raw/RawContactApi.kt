@@ -3,6 +3,7 @@ package com.icure.cardinal.sdk.api.raw
 import com.icure.cardinal.sdk.model.Contact
 import com.icure.cardinal.sdk.model.EncryptedContact
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.PaginatedList
@@ -17,6 +18,8 @@ import com.icure.cardinal.sdk.model.embed.EncryptedService
 import com.icure.cardinal.sdk.model.embed.Service
 import com.icure.cardinal.sdk.model.filter.AbstractFilter
 import com.icure.cardinal.sdk.model.filter.chain.FilterChain
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.utils.InternalIcureApi
@@ -36,6 +39,8 @@ public interface RawContactApi {
 	suspend fun getEmptyContent(): HttpResponse<EncryptedContent>
 
 	suspend fun createContact(c: EncryptedContact): HttpResponse<EncryptedContact>
+
+	public suspend fun createContactWithNotifications(contact: EntityWithNotifications<EncryptedContact>): HttpResponse<EncryptedContact>
 
 	suspend fun getContact(contactId: String): HttpResponse<EncryptedContact>
 
@@ -75,6 +80,8 @@ public interface RawContactApi {
 
 	suspend fun deleteContacts(contactIds: ListOfIds): HttpResponse<List<DocIdentifier>>
 
+	public suspend fun deleteContactsWithNotifications(contacts: List<EntityWithNotifications<IdWithRev>>): HttpResponse<List<DocIdentifier>>
+
 	suspend fun deleteContactsWithRev(contactIds: ListOfIdsAndRev): HttpResponse<List<DocIdentifier>>
 
 	suspend fun deleteContact(
@@ -82,12 +89,20 @@ public interface RawContactApi {
 		rev: String? = null,
 	): HttpResponse<DocIdentifier>
 
+	suspend fun deleteContactWithNotifications(contact: EntityWithNotifications<IdWithRev>): HttpResponse<DocIdentifier>
+
 	suspend fun undeleteContact(
 		contactId: String,
 		rev: String,
 	): HttpResponse<EncryptedContact>
 
+	suspend fun undeleteContactWithNotifications(contact: EntityWithNotifications<IdWithRev>): HttpResponse<EncryptedContact>
+
 	suspend fun undeleteContacts(contactIds: ListOfIdsAndRev): HttpResponse<List<EncryptedContact>>
+
+	public suspend fun undeleteContactsWithNotifications(
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<EncryptedContact>>
 
 	suspend fun purgeContact(
 		contactId: String,
@@ -98,9 +113,19 @@ public interface RawContactApi {
 
 	suspend fun modifyContact(contactDto: EncryptedContact): HttpResponse<EncryptedContact>
 
+	public suspend fun modifyContactWithNotifications(contact: EntityWithNotifications<EncryptedContact>): HttpResponse<EncryptedContact>
+
 	suspend fun modifyContacts(contactDtos: List<EncryptedContact>): HttpResponse<List<EncryptedContact>>
 
+	public suspend fun modifyContactsWithNotifications(
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>>
+
 	suspend fun createContacts(contactDtos: List<EncryptedContact>): HttpResponse<List<EncryptedContact>>
+
+	public suspend fun createContactsWithNotifications(
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
+	): HttpResponse<List<EncryptedContact>>
 
 	suspend fun filterContactsBy(
 		startDocumentId: String? = null,
@@ -145,7 +170,11 @@ public interface RawContactApi {
 
 	suspend fun bulkShare(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>>
 
+	suspend fun bulkShareWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>>
+
 	suspend fun bulkShareMinimal(request: BulkShareOrUpdateMetadataParams): HttpResponse<List<EntityBulkShareResult<Nothing>>>
+
+	suspend fun bulkShareMinimalWithNotifications(bulkShare: BulkShareWithNotifications): HttpResponse<List<EntityBulkShareResult<Nothing>>>
 
 	suspend fun getConflictingEntitiesIds(): HttpResponse<List<String>>
 
@@ -168,9 +197,19 @@ public interface RawContactApi {
 		contactDto: EncryptedContact,
 	): HttpResponse<EncryptedContact>
 
+	suspend fun createContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<EncryptedContact>,
+	): HttpResponse<EncryptedContact>
+
 	suspend fun createContactsInGroup(
 		groupId: String,
 		contactDtos: List<EncryptedContact>,
+	): HttpResponse<List<EncryptedContact>>
+
+	suspend fun createContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
 	): HttpResponse<List<EncryptedContact>>
 
 	suspend fun modifyContactInGroup(
@@ -178,9 +217,19 @@ public interface RawContactApi {
 		contactDto: EncryptedContact,
 	): HttpResponse<EncryptedContact>
 
+	suspend fun modifyContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<EncryptedContact>,
+	): HttpResponse<EncryptedContact>
+
 	suspend fun modifyContactsInGroup(
 		groupId: String,
 		contactDtos: List<EncryptedContact>,
+	): HttpResponse<List<EncryptedContact>>
+
+	suspend fun modifyContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<EncryptedContact>>,
 	): HttpResponse<List<EncryptedContact>>
 
 	suspend fun getContactInGroup(
@@ -204,6 +253,16 @@ public interface RawContactApi {
 		contactIds: ListOfIdsAndRev,
 	): HttpResponse<List<DocIdentifier>>
 
+	suspend fun deleteContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<DocIdentifier>
+
+	suspend fun deleteContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<IdWithRev>>,
+	): HttpResponse<List<DocIdentifier>>
+
 	suspend fun undeleteContactInGroup(
 		groupId: String,
 		contactId: String,
@@ -213,6 +272,16 @@ public interface RawContactApi {
 	suspend fun undeleteContactsInGroup(
 		groupId: String,
 		contactIds: ListOfIdsAndRev,
+	): HttpResponse<List<EncryptedContact>>
+
+	suspend fun undeleteContactInGroupWithNotifications(
+		groupId: String,
+		contact: EntityWithNotifications<IdWithRev>,
+	): HttpResponse<EncryptedContact>
+
+	suspend fun undeleteContactsInGroupWithNotifications(
+		groupId: String,
+		contacts: List<EntityWithNotifications<IdWithRev>>,
 	): HttpResponse<List<EncryptedContact>>
 
 	suspend fun purgeContactInGroup(
@@ -229,6 +298,11 @@ public interface RawContactApi {
 	suspend fun bulkShare(
 		request: BulkShareOrUpdateMetadataParams,
 		groupId: String,
+	): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>>
+
+	suspend fun bulkShareInGroupWithNotifications(
+		groupId: String,
+		bulkShare: BulkShareWithNotifications,
 	): HttpResponse<List<EntityBulkShareResult<EncryptedContact>>>
 
 	suspend fun matchContactsInGroupBy(

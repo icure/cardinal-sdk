@@ -18,6 +18,7 @@ import com.icure.cardinal.sdk.py.utils.toPyResultAsyncCallback
 import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.serialization.PaginatedListIteratorWithSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
 import kotlin.Byte
@@ -356,6 +357,7 @@ public fun getCalendarItemsOccupancyByPeriodAndAgendaIdAsync(
 @Serializable
 private class DeleteCalendarItemByIdParams(
 	public val entityId: GroupScoped<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -365,6 +367,7 @@ public fun deleteCalendarItemByIdBlocking(sdk: CardinalBaseApis, params: String)
 	runBlocking {
 		sdk.calendarItem.inGroup.deleteCalendarItemById(
 			decodedParams.entityId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(StoredDocumentIdentifier.serializer()))
@@ -384,6 +387,7 @@ public fun deleteCalendarItemByIdAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.deleteCalendarItemById(
 				decodedParams.entityId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(StoredDocumentIdentifier.serializer()),
 				resultCallback)
@@ -393,6 +397,7 @@ public fun deleteCalendarItemByIdAsync(
 @Serializable
 private class DeleteCalendarItemsByIdsParams(
 	public val entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -403,6 +408,7 @@ public fun deleteCalendarItemsByIdsBlocking(sdk: CardinalBaseApis, params: Strin
 	runBlocking {
 		sdk.calendarItem.inGroup.deleteCalendarItemsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())))
@@ -423,6 +429,7 @@ public fun deleteCalendarItemsByIdsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.deleteCalendarItemsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())),
 				resultCallback)
@@ -505,6 +512,7 @@ public fun purgeCalendarItemsByIdsAsync(
 @Serializable
 private class DeleteCalendarItemParams(
 	public val calendarItem: GroupScoped<CalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -514,6 +522,7 @@ public fun deleteCalendarItemBlocking(sdk: CardinalBaseApis, params: String): St
 	runBlocking {
 		sdk.calendarItem.inGroup.deleteCalendarItem(
 			decodedParams.calendarItem,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(StoredDocumentIdentifier.serializer()))
@@ -533,6 +542,7 @@ public fun deleteCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.deleteCalendarItem(
 				decodedParams.calendarItem,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(StoredDocumentIdentifier.serializer()),
 				resultCallback)
@@ -542,6 +552,7 @@ public fun deleteCalendarItemAsync(
 @Serializable
 private class DeleteCalendarItemsParams(
 	public val calendarItems: List<GroupScoped<CalendarItem>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -551,6 +562,7 @@ public fun deleteCalendarItemsBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.calendarItem.inGroup.deleteCalendarItems(
 			decodedParams.calendarItems,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())))
@@ -570,6 +582,7 @@ public fun deleteCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.deleteCalendarItems(
 				decodedParams.calendarItems,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(StoredDocumentIdentifier.serializer())),
 				resultCallback)
@@ -690,6 +703,7 @@ public fun getDataOwnersWithAccessToAsync(
 @Serializable
 private class CreateCalendarItemParams(
 	public val entity: GroupScoped<EncryptedCalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -699,6 +713,7 @@ public fun createCalendarItemBlocking(sdk: CardinalBaseApis, params: String): St
 	runBlocking {
 		sdk.calendarItem.inGroup.createCalendarItem(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedCalendarItem.serializer()))
@@ -718,6 +733,7 @@ public fun createCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.createCalendarItem(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedCalendarItem.serializer()),
 				resultCallback)
@@ -727,6 +743,7 @@ public fun createCalendarItemAsync(
 @Serializable
 private class CreateCalendarItemsParams(
 	public val entities: List<GroupScoped<EncryptedCalendarItem>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -736,6 +753,7 @@ public fun createCalendarItemsBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.calendarItem.inGroup.createCalendarItems(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())))
@@ -755,6 +773,7 @@ public fun createCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.createCalendarItems(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())),
 				resultCallback)
@@ -764,6 +783,7 @@ public fun createCalendarItemsAsync(
 @Serializable
 private class UndeleteCalendarItemByIdParams(
 	public val entityId: GroupScoped<StoredDocumentIdentifier>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -774,6 +794,7 @@ public fun undeleteCalendarItemByIdBlocking(sdk: CardinalBaseApis, params: Strin
 	runBlocking {
 		sdk.calendarItem.inGroup.undeleteCalendarItemById(
 			decodedParams.entityId,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedCalendarItem.serializer()))
@@ -794,6 +815,7 @@ public fun undeleteCalendarItemByIdAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.undeleteCalendarItemById(
 				decodedParams.entityId,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedCalendarItem.serializer()),
 				resultCallback)
@@ -803,6 +825,7 @@ public fun undeleteCalendarItemByIdAsync(
 @Serializable
 private class UndeleteCalendarItemsByIdsParams(
 	public val entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -813,6 +836,7 @@ public fun undeleteCalendarItemsByIdsBlocking(sdk: CardinalBaseApis, params: Str
 	runBlocking {
 		sdk.calendarItem.inGroup.undeleteCalendarItemsByIds(
 			decodedParams.entityIds,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())))
@@ -833,6 +857,7 @@ public fun undeleteCalendarItemsByIdsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.undeleteCalendarItemsByIds(
 				decodedParams.entityIds,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())),
 				resultCallback)
@@ -842,6 +867,7 @@ public fun undeleteCalendarItemsByIdsAsync(
 @Serializable
 private class UndeleteCalendarItemParams(
 	public val calendarItem: GroupScoped<CalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -851,6 +877,7 @@ public fun undeleteCalendarItemBlocking(sdk: CardinalBaseApis, params: String): 
 	runBlocking {
 		sdk.calendarItem.inGroup.undeleteCalendarItem(
 			decodedParams.calendarItem,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedCalendarItem.serializer()))
@@ -870,6 +897,7 @@ public fun undeleteCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.undeleteCalendarItem(
 				decodedParams.calendarItem,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedCalendarItem.serializer()),
 				resultCallback)
@@ -879,6 +907,7 @@ public fun undeleteCalendarItemAsync(
 @Serializable
 private class UndeleteCalendarItemsParams(
 	public val calendarItems: List<GroupScoped<EncryptedCalendarItem>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -888,6 +917,7 @@ public fun undeleteCalendarItemsBlocking(sdk: CardinalBaseApis, params: String):
 	runBlocking {
 		sdk.calendarItem.inGroup.undeleteCalendarItems(
 			decodedParams.calendarItems,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())))
@@ -907,6 +937,7 @@ public fun undeleteCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.undeleteCalendarItems(
 				decodedParams.calendarItems,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())),
 				resultCallback)
@@ -916,6 +947,7 @@ public fun undeleteCalendarItemsAsync(
 @Serializable
 private class ModifyCalendarItemParams(
 	public val entity: GroupScoped<EncryptedCalendarItem>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -925,6 +957,7 @@ public fun modifyCalendarItemBlocking(sdk: CardinalBaseApis, params: String): St
 	runBlocking {
 		sdk.calendarItem.inGroup.modifyCalendarItem(
 			decodedParams.entity,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(GroupScoped.serializer(EncryptedCalendarItem.serializer()))
@@ -944,6 +977,7 @@ public fun modifyCalendarItemAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.modifyCalendarItem(
 				decodedParams.entity,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(GroupScoped.serializer(EncryptedCalendarItem.serializer()),
 				resultCallback)
@@ -953,6 +987,7 @@ public fun modifyCalendarItemAsync(
 @Serializable
 private class ModifyCalendarItemsParams(
 	public val entities: List<GroupScoped<EncryptedCalendarItem>>,
+	public val notificationMode: AnonymousDataOwnerNotificationMode? = null,
 )
 
 @OptIn(InternalIcureApi::class)
@@ -962,6 +997,7 @@ public fun modifyCalendarItemsBlocking(sdk: CardinalBaseApis, params: String): S
 	runBlocking {
 		sdk.calendarItem.inGroup.modifyCalendarItems(
 			decodedParams.entities,
+			decodedParams.notificationMode,
 		)
 	}
 }.toPyString(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())))
@@ -981,6 +1017,7 @@ public fun modifyCalendarItemsAsync(
 		kotlin.runCatching {
 			sdk.calendarItem.inGroup.modifyCalendarItems(
 				decodedParams.entities,
+				decodedParams.notificationMode,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(GroupScoped.serializer(EncryptedCalendarItem.serializer())),
 				resultCallback)

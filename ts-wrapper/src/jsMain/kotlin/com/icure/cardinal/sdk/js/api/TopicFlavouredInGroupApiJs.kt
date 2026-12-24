@@ -25,9 +25,11 @@ public external interface TopicFlavouredInGroupApiJs<E : TopicJs> {
 		options: dynamic,
 	): Promise<GroupScopedJs<E>>
 
-	public fun shareWithMany(topic: GroupScopedJs<E>,
-			delegates: Array<EntityReferenceInGroupToTopicShareOptionsMapObject_delegate_shareOptions>):
-			Promise<GroupScopedJs<E>>
+	public fun shareWithMany(
+		topic: GroupScopedJs<E>,
+		delegates: Array<EntityReferenceInGroupToTopicShareOptionsMapObject_delegate_shareOptions>,
+		options: dynamic,
+	): Promise<GroupScopedJs<E>>
 
 	public fun filterTopicsBy(groupId: String, filter: FilterOptionsJs<TopicJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
@@ -35,23 +37,27 @@ public external interface TopicFlavouredInGroupApiJs<E : TopicJs> {
 	public fun filterTopicsBySorted(groupId: String, filter: SortableFilterOptionsJs<TopicJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
 
-	public fun createTopic(entity: GroupScopedJs<E>): Promise<GroupScopedJs<E>>
+	public fun createTopic(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun createTopics(entities: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
-
-	public fun undeleteTopicById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<E>>
-
-	public fun undeleteTopicsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+	public fun createTopics(entities: Array<GroupScopedJs<E>>, options: dynamic):
 			Promise<Array<GroupScopedJs<E>>>
 
-	public fun undeleteTopic(topic: GroupScopedJs<TopicJs>): Promise<GroupScopedJs<E>>
+	public fun undeleteTopicById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun undeleteTopics(topics: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteTopicsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<E>>>
 
-	public fun modifyTopic(entity: GroupScopedJs<E>): Promise<GroupScopedJs<E>>
+	public fun undeleteTopic(topic: GroupScopedJs<TopicJs>, options: dynamic):
+			Promise<GroupScopedJs<E>>
 
-	public fun modifyTopics(entities: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteTopics(topics: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
+
+	public fun modifyTopic(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
+
+	public fun modifyTopics(entities: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
 
 	public fun getTopic(groupId: String, entityId: String): Promise<GroupScopedJs<E>?>
 

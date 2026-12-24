@@ -25,13 +25,17 @@ public external interface CalendarItemFlavouredApiJs<E : CalendarItemJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(calendarItem: E, delegates: Record<String, CalendarItemShareOptionsJs>):
-			Promise<E>
+	public fun shareWithMany(
+		calendarItem: E,
+		delegates: Record<String, CalendarItemShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
 	public fun linkToPatient(
 		calendarItem: CalendarItemJs,
 		patient: PatientJs,
 		shareLinkWithDelegates: Array<String>,
+		options: dynamic,
 	): Promise<E>
 
 	public fun filterCalendarItemsBy(filter: FilterOptionsJs<CalendarItemJs>):
@@ -40,24 +44,29 @@ public external interface CalendarItemFlavouredApiJs<E : CalendarItemJs> {
 	public fun filterCalendarItemsBySorted(filter: SortableFilterOptionsJs<CalendarItemJs>):
 			Promise<PaginatedListIteratorJs<E>>
 
-	public fun createCalendarItem(entity: E): Promise<E>
+	public fun createCalendarItem(entity: E, options: dynamic): Promise<E>
 
-	public fun createCalendarItems(entities: Array<E>): Promise<Array<E>>
+	public fun createCalendarItems(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
-	public fun bookCalendarItemCheckingAvailability(entity: E): Promise<E>
+	public fun bookCalendarItemCheckingAvailability(entity: E, options: dynamic): Promise<E>
 
-	public fun undeleteCalendarItemById(id: String, rev: String): Promise<E>
+	public fun undeleteCalendarItemById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun undeleteCalendarItemsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<E>>
+
+	public fun undeleteCalendarItem(calendarItem: CalendarItemJs, options: dynamic): Promise<E>
+
+	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>, options: dynamic):
 			Promise<Array<E>>
 
-	public fun undeleteCalendarItem(calendarItem: CalendarItemJs): Promise<E>
+	public fun modifyCalendarItem(entity: E, options: dynamic): Promise<E>
 
-	public fun undeleteCalendarItems(calendarItems: Array<CalendarItemJs>): Promise<Array<E>>
-
-	public fun modifyCalendarItem(entity: E): Promise<E>
-
-	public fun modifyCalendarItems(entities: Array<E>): Promise<Array<E>>
+	public fun modifyCalendarItems(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
 	public fun getCalendarItem(entityId: String): Promise<E?>
 

@@ -46,21 +46,21 @@ public external interface ContactBasicInGroupApiJs {
 	public fun filterServicesBySorted(groupId: String, filter: BaseSortableFilterOptionsJs<ServiceJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<EncryptedServiceJs>>>
 
-	public fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
 
 	public fun purgeContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deleteContact(contact: GroupScopedJs<ContactJs>):
+	public fun deleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic):
 			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>):
+	public fun deleteContacts(contacts: Array<GroupScopedJs<ContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgeContact(contact: GroupScopedJs<ContactJs>): Promise<Unit>
@@ -74,28 +74,28 @@ public external interface ContactBasicInGroupApiJs {
 	public fun getDataOwnersWithAccessToService(service: GroupScopedJs<ServiceJs>):
 			Promise<EntityAccessInformationJs>
 
-	public fun createContact(entity: GroupScopedJs<EncryptedContactJs>):
+	public fun createContact(entity: GroupScopedJs<EncryptedContactJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedContactJs>>
 
-	public fun createContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>):
+	public fun createContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedContactJs>>>
 
-	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
+	public fun undeleteContactById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<EncryptedContactJs>>
+
+	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<EncryptedContactJs>>>
+
+	public fun undeleteContact(contact: GroupScopedJs<ContactJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedContactJs>>
 
-	public fun undeleteContactsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+	public fun undeleteContacts(contacts: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedContactJs>>>
 
-	public fun undeleteContact(contact: GroupScopedJs<ContactJs>):
+	public fun modifyContact(entity: GroupScopedJs<EncryptedContactJs>, options: dynamic):
 			Promise<GroupScopedJs<EncryptedContactJs>>
 
-	public fun undeleteContacts(contacts: Array<GroupScopedJs<EncryptedContactJs>>):
-			Promise<Array<GroupScopedJs<EncryptedContactJs>>>
-
-	public fun modifyContact(entity: GroupScopedJs<EncryptedContactJs>):
-			Promise<GroupScopedJs<EncryptedContactJs>>
-
-	public fun modifyContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>):
+	public fun modifyContacts(entities: Array<GroupScopedJs<EncryptedContactJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<EncryptedContactJs>>>
 
 	public fun getContact(groupId: String, entityId: String):

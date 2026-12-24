@@ -65,6 +65,13 @@ export function parseParams(rawParams: string): ParamInfo[] {
 	return params;
 }
 
+/** Names of the members of an object-literal type (`{ a?: X; b: Y; }`); empty for index signatures and any other type. */
+export function objectTypeMembers(type: string): string[] {
+	const text = type.trim();
+	if (!text.startsWith("{") || matchingBracket(text, 0, "{", "}") !== text.length - 1) return [];
+	return splitMembers(text.slice(1, -1)).flatMap(member => member.match(/^\s*(\w+)\??\s*:/)?.[1] ?? []);
+}
+
 /** Splits on `sep` outside of `()`, `{}`, `[]` and `<>`; the `>` of a `=>` arrow is not a closing bracket. */
 export function splitTopLevel(str: string, sep: string): string[] {
 	const parts: string[] = [];

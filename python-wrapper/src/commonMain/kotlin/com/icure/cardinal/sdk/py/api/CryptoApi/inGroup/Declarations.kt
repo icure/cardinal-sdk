@@ -10,6 +10,7 @@ import com.icure.cardinal.sdk.py.utils.toPyString
 import com.icure.cardinal.sdk.py.utils.toPyStringAsyncCallback
 import com.icure.cardinal.sdk.utils.Serialization.fullLanguageInteropJson
 import com.icure.utils.InternalIcureApi
+import kotlin.Boolean
 import kotlin.Byte
 import kotlin.OptIn
 import kotlin.String
@@ -104,5 +105,41 @@ public fun getAccessControlKeysAsync(
 				decodedParams.entityType,
 			)
 		}.toPyStringAsyncCallback(ListSerializer(String.serializer()), resultCallback)
+	}
+}.failureToPyStringAsyncCallback(resultCallback)
+
+@Serializable
+private class CheckForNewExchangeDataParams(
+	public val groupId: String?,
+)
+
+@OptIn(InternalIcureApi::class)
+public fun checkForNewExchangeDataBlocking(sdk: CardinalApis, params: String): String =
+		kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<CheckForNewExchangeDataParams>(params)
+	runBlocking {
+		sdk.crypto.inGroup.checkForNewExchangeData(
+			decodedParams.groupId,
+		)
+	}
+}.toPyString(Boolean.serializer())
+
+@OptIn(
+	ExperimentalForeignApi::class,
+	InternalIcureApi::class,
+)
+public fun checkForNewExchangeDataAsync(
+	sdk: CardinalApis,
+	params: String,
+	resultCallback: CPointer<CFunction<(CValues<ByteVarOf<Byte>>?,
+			CValues<ByteVarOf<Byte>>?) -> Unit>>,
+): COpaquePointer? = kotlin.runCatching {
+	val decodedParams = fullLanguageInteropJson.decodeFromString<CheckForNewExchangeDataParams>(params)
+	GlobalScope.launch {
+		kotlin.runCatching {
+			sdk.crypto.inGroup.checkForNewExchangeData(
+				decodedParams.groupId,
+			)
+		}.toPyStringAsyncCallback(Boolean.serializer(), resultCallback)
 	}
 }.failureToPyStringAsyncCallback(resultCallback)

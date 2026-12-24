@@ -35,9 +35,13 @@ public external interface MessageBasicApiJs {
 	public fun filterMessagesBySorted(filter: BaseSortableFilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<EncryptedMessageJs>>
 
-	public fun deleteMessageById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deleteMessageById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun deleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessageById(id: String, rev: String): Promise<Unit>
@@ -45,9 +49,10 @@ public external interface MessageBasicApiJs {
 	public fun purgeMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteMessage(message: MessageJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteMessage(message: MessageJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteMessages(messages: Array<MessageJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeMessage(message: MessageJs): Promise<Unit>
 
@@ -55,24 +60,32 @@ public external interface MessageBasicApiJs {
 
 	public fun getDataOwnersWithAccessTo(message: MessageJs): Promise<EntityAccessInformationJs>
 
-	public fun createMessage(entity: EncryptedMessageJs): Promise<EncryptedMessageJs>
+	public fun createMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs>
 
-	public fun createMessages(entities: Array<EncryptedMessageJs>): Promise<Array<EncryptedMessageJs>>
-
-	public fun createMessageInTopic(entity: EncryptedMessageJs): Promise<EncryptedMessageJs>
-
-	public fun undeleteMessageById(id: String, rev: String): Promise<EncryptedMessageJs>
-
-	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun createMessages(entities: Array<EncryptedMessageJs>, options: dynamic):
 			Promise<Array<EncryptedMessageJs>>
 
-	public fun undeleteMessage(message: MessageJs): Promise<EncryptedMessageJs>
+	public fun createMessageInTopic(entity: EncryptedMessageJs, options: dynamic):
+			Promise<EncryptedMessageJs>
 
-	public fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<EncryptedMessageJs>>
+	public fun undeleteMessageById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedMessageJs>
 
-	public fun modifyMessage(entity: EncryptedMessageJs): Promise<EncryptedMessageJs>
+	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>>
 
-	public fun modifyMessages(entities: Array<EncryptedMessageJs>): Promise<Array<EncryptedMessageJs>>
+	public fun undeleteMessage(message: MessageJs, options: dynamic): Promise<EncryptedMessageJs>
+
+	public fun undeleteMessages(messages: Array<MessageJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>>
+
+	public fun modifyMessage(entity: EncryptedMessageJs, options: dynamic): Promise<EncryptedMessageJs>
+
+	public fun modifyMessages(entities: Array<EncryptedMessageJs>, options: dynamic):
+			Promise<Array<EncryptedMessageJs>>
 
 	public fun getMessage(entityId: String): Promise<EncryptedMessageJs?>
 
@@ -83,6 +96,7 @@ public external interface MessageBasicApiJs {
 		time: Double?,
 		readStatus: Boolean,
 		userId: String?,
+		options: dynamic,
 	): Promise<Array<EncryptedMessageJs>>
 
 	public fun subscribeToEvents(

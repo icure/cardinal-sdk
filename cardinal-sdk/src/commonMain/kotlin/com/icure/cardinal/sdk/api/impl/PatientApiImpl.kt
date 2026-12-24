@@ -47,6 +47,7 @@ import com.icure.cardinal.sdk.model.EncryptedPatient
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
 import com.icure.cardinal.sdk.model.IcureStub
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
 import com.icure.cardinal.sdk.model.Patient
@@ -59,6 +60,8 @@ import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.publicKeysSpki
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
 import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
 import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.requests.RequestedPermission
@@ -70,6 +73,7 @@ import com.icure.cardinal.sdk.options.EntitiesEncryptedFieldsManifests
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.serialization.PatientAbstractFilterSerializer
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -148,6 +152,35 @@ private suspend fun RawPatientApi.doMatchPatientsBySorted(
 	filter: SortableFilterOptions<Patient>
 ): List<String> = doMatchPatientsBy(config = config, groupId = groupId, filter = filter)
 
+@OptIn(InternalIcureApi::class)
+private suspend fun RawPatientApi.doBulkShare(
+	groupId: String?,
+	request: BulkShareOrUpdateMetadataParams,
+	notify: Map<String, Set<String>>,
+): List<EntityBulkShareResult<EncryptedPatient>> =
+	if (notify.isEmpty()) {
+		if (groupId == null) {
+			bulkShare(request = request)
+		} else {
+			bulkShare(request = request, groupId = groupId)
+		}
+	} else {
+		val body = BulkShareWithNotifications(request = request, notify = notify)
+		if (groupId == null) {
+			bulkShareWithNotifications(bulkShare = body)
+		} else {
+			bulkShareInGroupWithNotifications(groupId = groupId, bulkShare = body)
+		}
+	}.successBody()
+
+@OptIn(InternalIcureApi::class)
+private suspend fun RawPatientApi.getEncryptedPatients(groupId: String?, ids: List<String>): List<EncryptedPatient> =
+	if (groupId == null) {
+		getPatients(patientIds = ListOfIds(ids))
+	} else {
+		getPatientsInGroup(groupId = groupId, patientIds = ListOfIds(ids))
+	}.successBody()
+
 @InternalIcureApi
 private abstract class AbstractPatientBasicFlavouredApi<E : Patient>(
 	protected val rawApi: RawPatientApi,
@@ -155,62 +188,143 @@ private abstract class AbstractPatientBasicFlavouredApi<E : Patient>(
 	protected val flavour: FlavouredApi<EncryptedPatient, E>
 ) : FlavouredApi<EncryptedPatient, E> by flavour  {
 
-	protected suspend fun doCreatePatient(groupId: String?, patient: E): E {
+	protected suspend fun doCreatePatient(groupId: String?, patient: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForCreation(patient)
 		val encrypted = validateAndMaybeEncrypt(groupId, patient)
-		return if (groupId == null) {
-			rawApi.createPatient(p = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Patient, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.createPatient(p = encrypted)
+			} else {
+				rawApi.createPatientInGroup(groupId = groupId, patientDto = encrypted)
+			}
 		} else {
-			rawApi.createPatientInGroup(groupId = groupId, patientDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.createPatientWithNotifications(patient = body)
+			} else {
+				rawApi.createPatientInGroupWithNotifications(groupId = groupId, patientDto = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
 	protected suspend fun doCreatePatients(
 		groupId: String?,
-		patients: List<E>
+		patients: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): List<E> = skipRequestOnEmptyList(patients) { entities ->
 		val encrypted = validateAndMaybeEncrypt(groupId, entities)
-		if (groupId == null) {
-			rawApi.createPatientsFull(patientDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Patient, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.createPatientsFull(patientDtos = encrypted)
+			} else {
+				rawApi.createPatientsInGroupFull(groupId = groupId, patientDtos = encrypted)
+			}
 		} else {
-			rawApi.createPatientsInGroupFull(groupId = groupId, patientDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.createPatientsWithNotificationsFull(patients = body)
+			} else {
+				rawApi.createPatientsInGroupFullWithNotifications(groupId = groupId, patientDtos = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doUndeletePatient(groupId: String?, entityId: String, rev: String): E =
-		if (groupId == null) {
-			rawApi.undeletePatient(patientId = entityId, rev = rev)
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Patient, notificationMode) { ids ->
+			rawApi.getEncryptedPatients(groupId, ids)
+		}
+
+	protected suspend fun doUndeletePatient(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.undeletePatient(patientId = entityId, rev = rev)
+			} else {
+				rawApi.undeletePatientInGroup(groupId = groupId, patientId = entityId, rev = rev)
+			}
 		} else {
-			rawApi.undeletePatientInGroup(groupId = groupId, patientId = entityId, rev = rev)
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.undeletePatientWithNotifications(patient = body)
+			} else {
+				rawApi.undeletePatientInGroupWithNotifications(groupId = groupId, patient = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	}
 
-	protected suspend fun doUndeletePatients(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
-		if (groupId == null) {
-			rawApi.undeletePatients(ids = ListOfIdsAndRev(ids))
+	protected suspend fun doUndeletePatients(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.undeletePatients(ids = ListOfIdsAndRev(ids))
+			} else {
+				rawApi.undeletePatientsInGroup(groupId = groupId, ids = ListOfIdsAndRev(ids))
+			}
 		} else {
-			rawApi.undeletePatientsInGroup(groupId = groupId, ids = ListOfIdsAndRev(ids))
+			val body = ids.idsWithNotifications(notify)
+			if (groupId == null) {
+				rawApi.undeletePatientsWithNotifications(patients = body)
+			} else {
+				rawApi.undeletePatientsInGroupWithNotifications(groupId = groupId, patients = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doModifyPatient(groupId: String?, entity: E): E {
+	protected suspend fun doModifyPatient(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForModification(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.modifyPatient(patientDto = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Patient, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.modifyPatient(patientDto = encrypted)
+			} else {
+				rawApi.modifyPatientInGroup(groupId = groupId, patientDto = encrypted)
+			}
 		} else {
-			rawApi.modifyPatientInGroup(groupId = groupId, patientDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.modifyPatientWithNotifications(patient = body)
+			} else {
+				rawApi.modifyPatientInGroupWithNotifications(groupId = groupId, patientDto = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
 	}
 
 	protected suspend fun doModifyPatients(
 		groupId: String?,
-		patients: List<E>
+		patients: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): List<E> = skipRequestOnEmptyList(patients) { entities ->
 		val encrypted = validateAndMaybeEncrypt(groupId, entities)
-		if (groupId == null) {
-			rawApi.modifyPatientsFull(patientDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Patient, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.modifyPatientsFull(patientDtos = encrypted)
+			} else {
+				rawApi.modifyPatientsInGroupFull(groupId = groupId, patientDtos = encrypted)
+			}
 		} else {
-			rawApi.modifyPatientsInGroupFull(groupId = groupId, patientDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.modifyPatientsWithNotificationsFull(patients = body)
+			} else {
+				rawApi.modifyPatientsInGroupFullWithNotifications(groupId = groupId, patientDtos = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
@@ -270,23 +384,29 @@ private class PatientBasicFlavouredApiImpl<E : Patient>(
 	flavour: FlavouredApi<EncryptedPatient, E>
 ) : PatientBasicFlavouredApi<E>, AbstractPatientBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createPatient(patient: E): E = doCreatePatient(groupId = null, patient = patient)
+	override suspend fun createPatient(patient: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doCreatePatient(groupId = null, patient = patient, notificationMode = notificationMode)
 
-	override suspend fun createPatients(patients: List<E>): List<E> {
+	override suspend fun createPatients(patients: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForCreation(patients)
-		return doCreatePatients(groupId = null, patients = patients)
+		return doCreatePatients(groupId = null, patients = patients, notificationMode = notificationMode)
 	}
 
-	override suspend fun undeletePatientById(id: String, rev: String): E = doUndeletePatient(groupId = null, entityId = id, rev = rev)
+	override suspend fun undeletePatientById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doUndeletePatient(groupId = null, entityId = id, rev = rev, notificationMode = notificationMode)
 
-	override suspend fun undeletePatientsByIds(ids: List<StoredDocumentIdentifier>): List<E> =
-		doUndeletePatients(groupId = null, entityIds = ids)
+	override suspend fun undeletePatientsByIds(
+		ids: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		doUndeletePatients(groupId = null, entityIds = ids, notificationMode = notificationMode)
 
-	override suspend fun modifyPatient(entity: E): E = doModifyPatient(groupId = null, entity = entity)
+	override suspend fun modifyPatient(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doModifyPatient(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun modifyPatients(patients: List<E>): List<E> {
+	override suspend fun modifyPatients(patients: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForModification(patients)
-		return doModifyPatients(groupId = null, patients = patients)
+		return doModifyPatients(groupId = null, patients = patients, notificationMode = notificationMode)
 	}
 
 	override suspend fun getPatient(entityId: String): E? = doGetPatient(groupId = null, entityId = entityId)
@@ -320,35 +440,53 @@ private class PatientBasicFlavouredInGroupApiImpl<E : Patient>(
 	flavour: FlavouredApi<EncryptedPatient, E>
 ) : PatientBasicFlavouredInGroupApi<E>, AbstractPatientBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createPatient(patient: GroupScoped<E>): GroupScoped<E> = groupScopedWith(patient) { groupId, it ->
-		doCreatePatient(groupId = groupId, patient = it)
+	override suspend fun createPatient(
+		patient: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(patient) { groupId, it ->
+		doCreatePatient(groupId = groupId, patient = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun createPatients(patients: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun createPatients(
+		patients: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForCreationInGroup(patients)
 		return patients.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doCreatePatients(groupId = groupId, patients = chunk)
+			doCreatePatients(groupId = groupId, patients = chunk, notificationMode = notificationMode)
 		}
 	}
 
-	override suspend fun undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E> =
+	override suspend fun undeletePatientById(
+		patientId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> =
 		groupScopedWith(patientId) { groupId, it ->
-			doUndeletePatient(groupId = groupId, entityId = it.id, rev = it.rev)
+			doUndeletePatient(groupId = groupId, entityId = it.id, rev = it.rev, notificationMode = notificationMode)
 		}
 
-	override suspend fun undeletePatientsByIds(patientIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>> =
+	override suspend fun undeletePatientsByIds(
+		patientIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> =
 		patientIds.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doUndeletePatients(groupId = groupId, entityIds = chunk)
+			doUndeletePatients(groupId = groupId, entityIds = chunk, notificationMode = notificationMode)
 		}
 
-	override suspend fun modifyPatient(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doModifyPatient(groupId = groupId, entity = it)
+	override suspend fun modifyPatient(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doModifyPatient(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun modifyPatients(patients: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun modifyPatients(
+		patients: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForModificationInGroup(patients)
 		return patients.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doModifyPatients(groupId = groupId, patients = chunk)
+			doModifyPatients(groupId = groupId, patients = chunk, notificationMode = notificationMode)
 		}
 	}
 
@@ -376,36 +514,51 @@ private abstract class AbstractPatientFlavouredApi<E : Patient>(
 	protected suspend fun doShareWithMany(
 		groupId: String?,
 		patient: E,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>
-	): E =
-		config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
-			groupId,
-			patient,
-			EntityWithEncryptionMetadataTypeName.Patient,
-			delegates,
-			true,
-			{ doGetPatient(groupId, it) ?: throw NotFoundException("Patient $it not found") },
-			{
-				maybeDecrypt(
-					groupId,
-					if (groupId == null)
-						rawApi.bulkShare(request = it).successBody()
-					else
-						rawApi.bulkShare(request = it, groupId = groupId).successBody()
-				)
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = groupId,
+			entityType = EntityWithEncryptionMetadataTypeName.Patient,
+			mode = notificationMode,
+			entities = listOf(patient),
+			newDelegates = mapOf(patient.id to delegates.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+			entityGroupId = groupId,
+			entity = patient,
+			entityType = EntityWithEncryptionMetadataTypeName.Patient,
+			delegates = delegates,
+			autoRetry = true,
+			getUpdatedEntity = {
+				notifications.updated(doGetPatient(groupId, it) ?: throw NotFoundException("Patient $it not found"))
+			},
+			doRequestBulkShareOrUpdate = { request ->
+				maybeDecrypt(groupId, rawApi.doBulkShare(groupId, request, notifications.dataOwnersToNotify(request)))
 			}
 		).updatedEntityOrThrow()
+	}
 
 	protected suspend fun doInitializeConfidentialSecretId(groupId: String?, patient: E): E {
 		requireNotNull(patient.rev) {
 			"Patient must be created before confidential secret id initialisation"
 		}
+		// Not a user-facing write: uses the default notification mode of the sdk.
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = groupId,
+			entityType = EntityWithEncryptionMetadataTypeName.Patient,
+			mode = null,
+			entities = listOf(patient),
+			newDelegates = emptyMap(),
+		)
 		return config.crypto.entity.initializeConfidentialSecretId(
 			groupId,
 			patient,
 			EntityWithEncryptionMetadataTypeName.Patient,
-			{ doGetPatient(groupId, it) ?: throw NotFoundException("Patient $it not found") },
-			{ maybeDecrypt(null, rawApi.bulkShare(request = it).successBody()) }
+			{ notifications.updated(doGetPatient(groupId, it) ?: throw NotFoundException("Patient $it not found")) },
+			{ request -> maybeDecrypt(groupId, rawApi.doBulkShare(groupId, request, notifications.dataOwnersToNotify(request))) }
 		) ?: patient
 	}
 
@@ -424,11 +577,16 @@ private class PatientFlavouredApiImpl<E : Patient>(
 		delegateId: String,
 		patient: E,
 		options: PatientShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(patient, mapOf(delegateId to (options ?: PatientShareOptions())))
+		shareWithMany(patient, mapOf(delegateId to (options ?: PatientShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(patient: E, delegates: Map<String, PatientShareOptions>): E =
-		doShareWithMany(null, patient, delegates.keyAsLocalDataOwnerReferences())
+	override suspend fun shareWithMany(
+		patient: E,
+		delegates: Map<String, PatientShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
+		doShareWithMany(null, patient, delegates.keyAsLocalDataOwnerReferences(), notificationMode)
 
 	override suspend fun initializeConfidentialSecretId(patient: E): E =
 		doInitializeConfidentialSecretId(groupId = null, patient = patient)
@@ -455,15 +613,17 @@ private class PatientFlavouredInGroupApiImpl<E : Patient>(
 	override suspend fun shareWith(
 		delegate: EntityReferenceInGroup,
 		patient: GroupScoped<E>,
-		options: PatientShareOptions?
+		options: PatientShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		shareWithMany(patient, mapOf(delegate to (options ?: PatientShareOptions())))
+		shareWithMany(patient, mapOf(delegate to (options ?: PatientShareOptions())), notificationMode)
 
 	override suspend fun shareWithMany(
 		patient: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, PatientShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> =
-		GroupScoped(doShareWithMany(patient.groupId, patient.entity, delegates), patient.groupId)
+		GroupScoped(doShareWithMany(patient.groupId, patient.entity, delegates, notificationMode), patient.groupId)
 
 	override suspend fun initializeConfidentialSecretId(patient: GroupScoped<E>): GroupScoped<E> = groupScopedWith(patient) { groupId, entity ->
 		doInitializeConfidentialSecretId(groupId = groupId, patient = entity)
@@ -488,19 +648,58 @@ private abstract class AbstractPatientBasicFlavourless(
 	private val config: BasicApiConfiguration
 ) {
 
-	protected suspend fun doDeletePatient(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
-		if (groupId == null) {
-			rawApi.deletePatient(patientId = entityId, rev = rev)
-		} else {
-			rawApi.deletePatientInGroup(groupId = groupId, patientId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Patient, notificationMode) { ids ->
+			rawApi.getEncryptedPatients(groupId, ids)
+		}
 
-	protected suspend fun doDeletePatients(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+	protected suspend fun doDeletePatient(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
 			if (groupId == null) {
-				rawApi.deletePatientsWithRev(patientIds = ListOfIdsAndRev(ids))
+				rawApi.deletePatient(patientId = entityId, rev = rev)
 			} else {
-				rawApi.deletePatientsWithRevInGroup(groupId = groupId, patientIds = ListOfIdsAndRev(ids))
+				rawApi.deletePatientInGroup(groupId = groupId, patientId = entityId, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.deletePatientWithNotifications(patient = body)
+			} else {
+				rawApi.deletePatientInGroupWithNotifications(groupId = groupId, patient = body)
+			}
+		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	}
+
+	protected suspend fun doDeletePatients(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.deletePatientsWithRev(patientIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.deletePatientsWithRevInGroup(groupId = groupId, patientIds = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.deletePatientsWithNotifications(patients = body)
+				} else {
+					rawApi.deletePatientsInGroupWithNotifications(groupId = groupId, patients = body)
+				}
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
@@ -531,11 +730,18 @@ private class PatientBasicFlavourlessApiImpl(
 	config: BasicApiConfiguration
 ) : AbstractPatientBasicFlavourless(rawApi, config), PatientBasicFlavourlessApi {
 
-	override suspend fun deletePatientById(entityId: String, rev: String): StoredDocumentIdentifier =
-		doDeletePatient(groupId = null, entityId, rev)
+	override suspend fun deletePatientById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier =
+		doDeletePatient(groupId = null, entityId, rev, notificationMode)
 
-	override suspend fun deletePatientsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		doDeletePatients(groupId = null, entityIds)
+	override suspend fun deletePatientsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		doDeletePatients(groupId = null, entityIds, notificationMode)
 
 	override suspend fun purgePatientById(id: String, rev: String) {
 		doPurgePatient(groupId = null, entityId = id, rev = rev)
@@ -553,14 +759,20 @@ private class PatientBasicFlavourlessInGroupApiImpl(
 	rawApi: RawPatientApi,
 	config: BasicApiConfiguration
 ) : AbstractPatientBasicFlavourless(rawApi, config), PatientBasicFlavourlessInGroupApi {
-	override suspend fun deletePatientById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
+	override suspend fun deletePatientById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
-			doDeletePatient(groupId, it.id, it.rev)
+			doDeletePatient(groupId, it.id, it.rev, notificationMode)
 		}
 
-	override suspend fun deletePatientsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>> =
+	override suspend fun deletePatientsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doDeletePatients(groupId, entities)
+			doDeletePatients(groupId, entities, notificationMode)
 		}
 
 	override suspend fun purgePatientById(entityId: GroupScoped<StoredDocumentIdentifier>) {
@@ -1152,31 +1364,43 @@ private class PatientApiImpl(
 					secretIds = setOf(config.crypto.primitives.strongRandom.randomUUID()),
 					createUnknownSecretIds = true
 				)
+				val shareDelegates = (mapOf(
+					(alternateRootDelegateId ?: self.id) to SimpleDelegateShareOptionsImpl(
+						shareEncryptionKey = ShareMetadataBehaviour.IfAvailable,
+						shareOwningEntityIds = ShareMetadataBehaviour.Never,
+						shareSecretIds = secretIdShareOptions,
+						requestedPermissions = RequestedPermission.Root
+					)
+				) + sharingWith.mapValues { (_, accessLevel) ->
+					SimpleDelegateShareOptionsImpl(
+						shareEncryptionKey = ShareMetadataBehaviour.Never,
+						shareOwningEntityIds = ShareMetadataBehaviour.Never,
+						shareSecretIds = secretIdShareOptions,
+						requestedPermissions = when (accessLevel) {
+							AccessLevel.Read -> RequestedPermission.FullRead
+							AccessLevel.Write -> RequestedPermission.FullWrite
+						}
+					)
+				}).keyAsLocalDataOwnerReferences()
+				// Not a user-facing write: uses the default notification mode of the sdk.
+				val notifications = ShareNotifications(
+					config = config,
+					entityGroupId = null,
+					entityType = EntityWithEncryptionMetadataTypeName.Patient,
+					mode = null,
+					entities = listOf(self),
+					newDelegates = mapOf(self.id to shareDelegates.keys),
+				)
 				val shareResult = config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
 					entityGroupId = null,
 					entity = self,
 					entityType = EntityWithEncryptionMetadataTypeName.Patient,
-					delegates = (mapOf(
-						(alternateRootDelegateId ?: self.id) to SimpleDelegateShareOptionsImpl(
-							shareEncryptionKey = ShareMetadataBehaviour.IfAvailable,
-							shareOwningEntityIds = ShareMetadataBehaviour.Never,
-							shareSecretIds = secretIdShareOptions,
-							requestedPermissions = RequestedPermission.Root
-						)
-					) + sharingWith.mapValues { (_, accessLevel) ->
-						SimpleDelegateShareOptionsImpl(
-							shareEncryptionKey = ShareMetadataBehaviour.Never,
-							shareOwningEntityIds = ShareMetadataBehaviour.Never,
-							shareSecretIds = secretIdShareOptions,
-							requestedPermissions = when (accessLevel) {
-								AccessLevel.Read -> RequestedPermission.FullRead
-								AccessLevel.Write -> RequestedPermission.FullWrite
-							}
-						)
-					}).keyAsLocalDataOwnerReferences(),
+					delegates = shareDelegates,
 					autoRetry = false, // Will retry with the updated entity: maybe no need to update metadata after all
 					getUpdatedEntity = { throw UnsupportedOperationException("No retry") },
-					doRequestBulkShareOrUpdate = { rawApi.bulkShare(request = it).successBody() },
+					doRequestBulkShareOrUpdate = { request ->
+						rawApi.doBulkShare(groupId = null, request = request, notify = notifications.dataOwnersToNotify(request))
+					},
 				)
 				if (shareResult is SimpleShareResult.Failure && shareResult.errorsDetails.all { it.shouldRetry }) {
 					val updatedSelf = rawApi.getPatient(patientId = self.id).successBody()

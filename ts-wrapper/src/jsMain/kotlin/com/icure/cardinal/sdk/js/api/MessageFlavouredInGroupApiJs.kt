@@ -25,9 +25,11 @@ public external interface MessageFlavouredInGroupApiJs<E : MessageJs> {
 		options: dynamic,
 	): Promise<GroupScopedJs<E>>
 
-	public fun shareWithMany(message: GroupScopedJs<E>,
-			delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>):
-			Promise<GroupScopedJs<E>>
+	public fun shareWithMany(
+		message: GroupScopedJs<E>,
+		delegates: Array<EntityReferenceInGroupToMessageShareOptionsMapObject_delegate_shareOptions>,
+		options: dynamic,
+	): Promise<GroupScopedJs<E>>
 
 	public fun filterMessagesBy(groupId: String, filter: FilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
@@ -35,23 +37,27 @@ public external interface MessageFlavouredInGroupApiJs<E : MessageJs> {
 	public fun filterMessagesBySorted(groupId: String, filter: SortableFilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<E>>>
 
-	public fun createMessage(entity: GroupScopedJs<E>): Promise<GroupScopedJs<E>>
+	public fun createMessage(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun createMessages(entities: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
-
-	public fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<E>>
-
-	public fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
+	public fun createMessages(entities: Array<GroupScopedJs<E>>, options: dynamic):
 			Promise<Array<GroupScopedJs<E>>>
 
-	public fun undeleteMessage(message: GroupScopedJs<MessageJs>): Promise<GroupScopedJs<E>>
+	public fun undeleteMessageById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<E>>
 
-	public fun undeleteMessages(messages: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteMessagesByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<E>>>
 
-	public fun modifyMessage(entity: GroupScopedJs<E>): Promise<GroupScopedJs<E>>
+	public fun undeleteMessage(message: GroupScopedJs<MessageJs>, options: dynamic):
+			Promise<GroupScopedJs<E>>
 
-	public fun modifyMessages(entities: Array<GroupScopedJs<E>>): Promise<Array<GroupScopedJs<E>>>
+	public fun undeleteMessages(messages: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
+
+	public fun modifyMessage(entity: GroupScopedJs<E>, options: dynamic): Promise<GroupScopedJs<E>>
+
+	public fun modifyMessages(entities: Array<GroupScopedJs<E>>, options: dynamic):
+			Promise<Array<GroupScopedJs<E>>>
 
 	public fun getMessage(groupId: String, entityId: String): Promise<GroupScopedJs<E>?>
 

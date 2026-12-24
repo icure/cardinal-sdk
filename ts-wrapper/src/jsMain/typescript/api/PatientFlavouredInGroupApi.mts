@@ -5,6 +5,7 @@ import {EntityReferenceInGroup} from '../model/EntityReferenceInGroup.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {Patient} from '../model/Patient.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 
 
@@ -15,14 +16,15 @@ export interface PatientFlavouredInGroupApi<E extends Patient> {
 	 *  In-group version of [PatientFlavouredApi.shareWith]
 	 */
 	shareWith(delegate: EntityReferenceInGroup, patient: GroupScoped<E>,
-			options?: { options?: PatientShareOptions | undefined }): Promise<GroupScoped<E>>;
+			options?: { options?: PatientShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientFlavouredApi.shareWithMany]
 	 */
 	shareWithMany(patient: GroupScoped<E>,
-			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: PatientShareOptions }, 'delegate'>): Promise<GroupScoped<E>>;
+			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: PatientShareOptions }, 'delegate'>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
@@ -48,43 +50,50 @@ export interface PatientFlavouredInGroupApi<E extends Patient> {
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.createPatient]
 	 */
-	createPatient(patient: GroupScoped<E>): Promise<GroupScoped<E>>;
+	createPatient(patient: GroupScoped<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.createPatients]
 	 */
-	createPatients(patients: Array<GroupScoped<E>>): Promise<Array<GroupScoped<E>>>;
+	createPatients(patients: Array<GroupScoped<E>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatient]
 	 */
-	undeletePatient(patient: GroupScoped<Patient>): Promise<GroupScoped<E>>;
+	undeletePatient(patient: GroupScoped<Patient>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatients]
 	 */
-	undeletePatients(patients: Array<GroupScoped<Patient>>): Promise<Array<GroupScoped<E>>>;
+	undeletePatients(patients: Array<GroupScoped<Patient>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.modifyPatient]
 	 */
-	modifyPatient(entity: GroupScoped<E>): Promise<GroupScoped<E>>;
+	modifyPatient(entity: GroupScoped<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatientById]
 	 */
-	undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<E>>;
+	undeletePatientById(patientId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<E>>;
 
 	/**
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.undeletePatientsByIds]
 	 */
-	undeletePatientsByIds(patientIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<E>>>;
+	undeletePatientsByIds(patientIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 	/**
 	 *
@@ -109,6 +118,7 @@ export interface PatientFlavouredInGroupApi<E extends Patient> {
 	 *
 	 *  In-group version of [PatientBasicFlavouredApi.modifyPatients]
 	 */
-	modifyPatients(patients: Array<GroupScoped<E>>): Promise<Array<GroupScoped<E>>>;
+	modifyPatients(patients: Array<GroupScoped<E>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<E>>>;
 
 }

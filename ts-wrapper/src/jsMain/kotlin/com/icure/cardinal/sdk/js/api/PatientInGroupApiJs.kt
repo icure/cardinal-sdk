@@ -69,21 +69,21 @@ public external interface PatientInGroupApiJs {
 	public fun matchPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
 			Promise<Array<String>>
 
-	public fun deletePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
+	public fun deletePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deletePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
+	public fun deletePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgePatientById(entityId: GroupScopedJs<StoredDocumentIdentifierJs>): Promise<Unit>
 
 	public fun purgePatientsByIds(entityIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
-	public fun deletePatient(patient: GroupScopedJs<PatientJs>):
+	public fun deletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
 			Promise<GroupScopedJs<StoredDocumentIdentifierJs>>
 
-	public fun deletePatients(patients: Array<GroupScopedJs<PatientJs>>):
+	public fun deletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<StoredDocumentIdentifierJs>>>
 
 	public fun purgePatient(patient: GroupScopedJs<PatientJs>): Promise<Unit>
@@ -97,9 +97,11 @@ public external interface PatientInGroupApiJs {
 		options: dynamic,
 	): Promise<GroupScopedJs<DecryptedPatientJs>>
 
-	public fun shareWithMany(patient: GroupScopedJs<DecryptedPatientJs>,
-			delegates: Array<EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions>):
-			Promise<GroupScopedJs<DecryptedPatientJs>>
+	public fun shareWithMany(
+		patient: GroupScopedJs<DecryptedPatientJs>,
+		delegates: Array<EntityReferenceInGroupToPatientShareOptionsMapObject_delegate_shareOptions>,
+		options: dynamic,
+	): Promise<GroupScopedJs<DecryptedPatientJs>>
 
 	public fun initializeConfidentialSecretId(patient: GroupScopedJs<DecryptedPatientJs>):
 			Promise<GroupScopedJs<DecryptedPatientJs>>
@@ -110,26 +112,26 @@ public external interface PatientInGroupApiJs {
 	public fun filterPatientsBySorted(groupId: String, filter: SortableFilterOptionsJs<PatientJs>):
 			Promise<PaginatedListIteratorJs<GroupScopedJs<DecryptedPatientJs>>>
 
-	public fun createPatient(patient: GroupScopedJs<DecryptedPatientJs>):
+	public fun createPatient(patient: GroupScopedJs<DecryptedPatientJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedPatientJs>>
 
-	public fun createPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>):
+	public fun createPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
 
-	public fun undeletePatient(patient: GroupScopedJs<PatientJs>):
+	public fun undeletePatient(patient: GroupScopedJs<PatientJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedPatientJs>>
 
-	public fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>):
+	public fun undeletePatients(patients: Array<GroupScopedJs<PatientJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
 
-	public fun modifyPatient(entity: GroupScopedJs<DecryptedPatientJs>):
+	public fun modifyPatient(entity: GroupScopedJs<DecryptedPatientJs>, options: dynamic):
 			Promise<GroupScopedJs<DecryptedPatientJs>>
 
-	public fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>):
-			Promise<GroupScopedJs<DecryptedPatientJs>>
+	public fun undeletePatientById(patientId: GroupScopedJs<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<GroupScopedJs<DecryptedPatientJs>>
 
-	public fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>):
-			Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
+	public fun undeletePatientsByIds(patientIds: Array<GroupScopedJs<StoredDocumentIdentifierJs>>,
+			options: dynamic): Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
 
 	public fun getPatient(groupId: String, entityId: String):
 			Promise<GroupScopedJs<DecryptedPatientJs>?>
@@ -143,6 +145,6 @@ public external interface PatientInGroupApiJs {
 	public fun getPatients(groupId: String, patientIds: Array<String>):
 			Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
 
-	public fun modifyPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>):
+	public fun modifyPatients(patients: Array<GroupScopedJs<DecryptedPatientJs>>, options: dynamic):
 			Promise<Array<GroupScopedJs<DecryptedPatientJs>>>
 }

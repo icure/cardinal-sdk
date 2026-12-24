@@ -83,9 +83,13 @@ public external interface ContactApiJs {
 	public fun subscribeToServiceCreateOrUpdateEvents(filter: FilterOptionsJs<ServiceJs>,
 			options: dynamic): Promise<EntitySubscriptionJs<EncryptedServiceJs>>
 
-	public fun deleteContactById(entityId: String, rev: String): Promise<StoredDocumentIdentifierJs>
+	public fun deleteContactById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun deleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeContactById(id: String, rev: String): Promise<Unit>
@@ -93,9 +97,10 @@ public external interface ContactApiJs {
 	public fun purgeContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteContact(contact: ContactJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteContact(contact: ContactJs, options: dynamic): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteContacts(contacts: Array<ContactJs>): Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteContacts(contacts: Array<ContactJs>, options: dynamic):
+			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeContact(contact: ContactJs): Promise<Unit>
 
@@ -114,8 +119,11 @@ public external interface ContactApiJs {
 		options: dynamic,
 	): Promise<DecryptedContactJs>
 
-	public fun shareWithMany(contact: DecryptedContactJs,
-			delegates: Record<String, ContactShareOptionsJs>): Promise<DecryptedContactJs>
+	public fun shareWithMany(
+		contact: DecryptedContactJs,
+		delegates: Record<String, ContactShareOptionsJs>,
+		options: dynamic,
+	): Promise<DecryptedContactJs>
 
 	public fun filterContactsBy(filter: FilterOptionsJs<ContactJs>):
 			Promise<PaginatedListIteratorJs<DecryptedContactJs>>
@@ -129,22 +137,29 @@ public external interface ContactApiJs {
 	public fun filterServicesBySorted(filter: SortableFilterOptionsJs<ServiceJs>):
 			Promise<PaginatedListIteratorJs<DecryptedServiceJs>>
 
-	public fun createContact(entity: DecryptedContactJs): Promise<DecryptedContactJs>
+	public fun createContact(entity: DecryptedContactJs, options: dynamic): Promise<DecryptedContactJs>
 
-	public fun createContacts(entities: Array<DecryptedContactJs>): Promise<Array<DecryptedContactJs>>
-
-	public fun undeleteContactById(id: String, rev: String): Promise<DecryptedContactJs>
-
-	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun createContacts(entities: Array<DecryptedContactJs>, options: dynamic):
 			Promise<Array<DecryptedContactJs>>
 
-	public fun undeleteContact(contact: ContactJs): Promise<DecryptedContactJs>
+	public fun undeleteContactById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<DecryptedContactJs>
 
-	public fun undeleteContacts(contacts: Array<ContactJs>): Promise<Array<DecryptedContactJs>>
+	public fun undeleteContactsByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<DecryptedContactJs>>
 
-	public fun modifyContact(entity: DecryptedContactJs): Promise<DecryptedContactJs>
+	public fun undeleteContact(contact: ContactJs, options: dynamic): Promise<DecryptedContactJs>
 
-	public fun modifyContacts(entities: Array<DecryptedContactJs>): Promise<Array<DecryptedContactJs>>
+	public fun undeleteContacts(contacts: Array<ContactJs>, options: dynamic):
+			Promise<Array<DecryptedContactJs>>
+
+	public fun modifyContact(entity: DecryptedContactJs, options: dynamic): Promise<DecryptedContactJs>
+
+	public fun modifyContacts(entities: Array<DecryptedContactJs>, options: dynamic):
+			Promise<Array<DecryptedContactJs>>
 
 	public fun getContact(entityId: String): Promise<DecryptedContactJs?>
 

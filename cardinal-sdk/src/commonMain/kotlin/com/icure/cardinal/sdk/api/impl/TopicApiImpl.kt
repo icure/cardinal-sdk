@@ -30,6 +30,7 @@ import com.icure.cardinal.sdk.model.DecryptedTopic
 import com.icure.cardinal.sdk.model.EncryptedTopic
 import com.icure.cardinal.sdk.model.EntityReferenceInGroup
 import com.icure.cardinal.sdk.model.GroupScoped
+import com.icure.cardinal.sdk.model.IdWithRev
 import com.icure.cardinal.sdk.model.Topic
 import com.icure.cardinal.sdk.model.ListOfIds
 import com.icure.cardinal.sdk.model.ListOfIdsAndRev
@@ -42,6 +43,11 @@ import com.icure.cardinal.sdk.model.embed.DelegationTag
 import com.icure.cardinal.sdk.model.extensions.autoDelegationsFor
 import com.icure.cardinal.sdk.model.extensions.dataOwnerId
 import com.icure.cardinal.sdk.model.extensions.toDefaultDelegateOptions
+import com.icure.cardinal.sdk.model.notification.BulkShareWithNotifications
+import com.icure.cardinal.sdk.model.notification.EntityWithNotifications
+import com.icure.cardinal.sdk.model.notification.RequestWithNotifications
+import com.icure.cardinal.sdk.model.requests.BulkShareOrUpdateMetadataParams
+import com.icure.cardinal.sdk.model.requests.EntityBulkShareResult
 import com.icure.cardinal.sdk.model.requests.topic.AddParticipant
 import com.icure.cardinal.sdk.model.requests.topic.RemoveParticipant
 import com.icure.cardinal.sdk.model.specializations.HexString
@@ -52,6 +58,7 @@ import com.icure.cardinal.sdk.options.EntitiesEncryptedFieldsManifests
 import com.icure.cardinal.sdk.options.JsonPatcher
 import com.icure.cardinal.sdk.serialization.SubscriptionSerializer
 import com.icure.cardinal.sdk.serialization.TopicAbstractFilterSerializer
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.EntitySubscription
 import com.icure.cardinal.sdk.subscription.EntitySubscriptionConfiguration
 import com.icure.cardinal.sdk.subscription.SubscriptionEventType
@@ -137,60 +144,151 @@ private abstract class AbstractTopicBasicFlavouredApi<E : Topic>(
 	protected val flavour: FlavouredApi<EncryptedTopic, E>
 ) : FlavouredApi<EncryptedTopic, E> by flavour {
 
-	protected suspend fun doCreateTopic(groupId: String?, entity: E): E {
+	protected suspend fun doCreateTopic(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForCreation(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.createTopic(ft = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Topic, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.createTopic(ft = encrypted)
+			} else {
+				rawApi.createTopicInGroup(groupId = groupId, topicDto = encrypted)
+			}
 		} else {
-			rawApi.createTopicInGroup(groupId = groupId, topicDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.createTopicWithNotifications(topic = body)
+			} else {
+				rawApi.createTopicInGroupWithNotifications(groupId = groupId, topic = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
 	}
 
-	protected suspend fun doCreateTopics(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { topics ->
+	protected suspend fun doCreateTopics(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { topics ->
 		val encrypted = validateAndMaybeEncrypt(groupId, topics)
-		return if (groupId == null) {
-			rawApi.createTopics(topicDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Topic, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.createTopics(topicDtos = encrypted)
+			} else {
+				rawApi.createTopicsInGroup(groupId = groupId, topicDtos = encrypted)
+			}
 		} else {
-			rawApi.createTopicsInGroup(groupId = groupId, topicDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.createTopicsWithNotifications(topics = body)
+			} else {
+				rawApi.createTopicsInGroupWithNotifications(groupId = groupId, topics = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
 	}
 
-	protected suspend fun doUndeleteTopic(groupId: String?, entityId: String, rev: String): E =
-		if (groupId == null) {
-			rawApi.undeleteTopic(topicId = entityId, rev = rev)
-		} else {
-			rawApi.undeleteTopicInGroup(groupId = groupId, topicId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	protected suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Topic, notificationMode) { ids ->
+			if (groupId == null) {
+				rawApi.getTopics(topicIds = ListOfIds(ids))
+			} else {
+				rawApi.getTopicsInGroup(groupId = groupId, topicIds = ListOfIds(ids))
+			}.successBody()
+		}
 
-	protected suspend fun doUndeleteTopics(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
-		if (groupId == null) {
-			rawApi.undeleteTopics(topicIds = ListOfIdsAndRev(ids))
+	protected suspend fun doUndeleteTopic(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.undeleteTopic(topicId = entityId, rev = rev)
+			} else {
+				rawApi.undeleteTopicInGroup(groupId = groupId, topicId = entityId, rev = rev)
+			}
 		} else {
-			rawApi.undeleteTopicsInGroup(groupId = groupId, topicIds = ListOfIdsAndRev(ids))
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.undeleteTopicWithNotifications(topic = body)
+			} else {
+				rawApi.undeleteTopicInGroupWithNotifications(groupId = groupId, topic = body)
+			}
+		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
+	}
+
+	protected suspend fun doUndeleteTopics(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entityIds) { ids ->
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.undeleteTopics(topicIds = ListOfIdsAndRev(ids))
+			} else {
+				rawApi.undeleteTopicsInGroup(groupId = groupId, topicIds = ListOfIdsAndRev(ids))
+			}
+		} else {
+			val body = ids.idsWithNotifications(notify)
+			if (groupId == null) {
+				rawApi.undeleteTopicsWithNotifications(topics = body)
+			} else {
+				rawApi.undeleteTopicsInGroupWithNotifications(groupId = groupId, topics = body)
+			}
 		}.successBody().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doModifyTopic(groupId: String?, entity: E): E {
+	protected suspend fun doModifyTopic(groupId: String?, entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E {
 		requireIsValidForModification(entity)
 		val encrypted = validateAndMaybeEncrypt(groupId, entity)
-		return if (groupId == null) {
-			rawApi.modifyTopic(topicDto = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Topic, notificationMode)
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.modifyTopic(topicDto = encrypted)
+			} else {
+				rawApi.modifyTopicInGroup(groupId = groupId, topicDto = encrypted)
+			}
 		} else {
-			rawApi.modifyTopicInGroup(groupId = groupId, topicDto = encrypted)
+			val body = EntityWithNotifications(encrypted, notify)
+			if (groupId == null) {
+				rawApi.modifyTopicWithNotifications(topic = body)
+			} else {
+				rawApi.modifyTopicInGroupWithNotifications(groupId = groupId, topic = body)
+			}
 		}.successBodyOrThrowRevisionConflict().let { maybeDecrypt(groupId, it) }
 	}
 
-	protected suspend fun doModifyTopics(groupId: String?, entities: List<E>): List<E> = skipRequestOnEmptyList(entities) { topics ->
+	protected suspend fun doModifyTopics(
+		groupId: String?,
+		entities: List<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> = skipRequestOnEmptyList(entities) { topics ->
 		val encrypted = validateAndMaybeEncrypt(groupId, topics)
-		return if (groupId == null) {
-			rawApi.modifyTopics(topicDtos = encrypted)
+		val notify = config.anonymousDataOwnersToNotify(groupId, encrypted, EntityWithEncryptionMetadataTypeName.Topic, notificationMode)
+		return if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.modifyTopics(topicDtos = encrypted)
+			} else {
+				rawApi.modifyTopicsInGroup(groupId = groupId, topicDtos = encrypted)
+			}
 		} else {
-			rawApi.modifyTopicsInGroup(groupId = groupId, topicDtos = encrypted)
+			val body = encrypted.withNotifications(notify)
+			if (groupId == null) {
+				rawApi.modifyTopicsWithNotifications(topics = body)
+			} else {
+				rawApi.modifyTopicsInGroupWithNotifications(groupId = groupId, topics = body)
+			}
 		}.successBody().let {
 			maybeDecrypt(groupId, it)
 		}
@@ -220,36 +318,63 @@ private class TopicBasicFlavouredApiImpl<E : Topic>(
 	flavour: FlavouredApi<EncryptedTopic, E>
 ) : TopicBasicFlavouredApi<E>, AbstractTopicBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createTopic(entity: E): E = doCreateTopic(groupId = null, entity = entity)
+	override suspend fun createTopic(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doCreateTopic(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun createTopics(entities: List<E>): List<E> {
+	override suspend fun createTopics(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForCreation(entities)
-		return doCreateTopics(groupId = null, entities = entities)
+		return doCreateTopics(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
-	override suspend fun undeleteTopicById(id: String, rev: String): E = doUndeleteTopic(groupId = null, entityId = id, rev = rev)
+	override suspend fun undeleteTopicById(id: String, rev: String, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doUndeleteTopic(groupId = null, entityId = id, rev = rev, notificationMode = notificationMode)
 
-	override suspend fun undeleteTopicsByIds(entityIds: List<StoredDocumentIdentifier>): List<E> =
-		doUndeleteTopics(groupId = null, entityIds = entityIds)
+	override suspend fun undeleteTopicsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<E> =
+		doUndeleteTopics(groupId = null, entityIds = entityIds, notificationMode = notificationMode)
 
-	override suspend fun modifyTopic(entity: E): E = doModifyTopic(groupId = null, entity = entity)
+	override suspend fun modifyTopic(entity: E, notificationMode: AnonymousDataOwnerNotificationMode?): E =
+		doModifyTopic(groupId = null, entity = entity, notificationMode = notificationMode)
 
-	override suspend fun modifyTopics(entities: List<E>): List<E> {
+	override suspend fun modifyTopics(entities: List<E>, notificationMode: AnonymousDataOwnerNotificationMode?): List<E> {
 		requireIsValidForModification(entities)
-		return doModifyTopics(groupId = null, entities = entities)
+		return doModifyTopics(groupId = null, entities = entities, notificationMode = notificationMode)
 	}
 
 	override suspend fun getTopic(entityId: String): E? = doGetTopic(groupId = null, entityId = entityId)
 
 	override suspend fun getTopics(entityIds: List<String>): List<E> = doGetTopics(groupId = null, entityIds = entityIds)
 
-	override suspend fun addParticipant(entityId: String, dataOwnerId: String, topicRole: TopicRole): E =
-		rawApi.addParticipant(topicId = entityId, request = AddParticipant(dataOwnerId, topicRole))
-			.successBody().let { maybeDecrypt(entitiesGroupId = null, entity = it) }
+	override suspend fun addParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		topicRole: TopicRole,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val request = AddParticipant(dataOwnerId, topicRole)
+		val notify = anonymousDataOwnersToNotifyByIds(groupId = null, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			rawApi.addParticipant(topicId = entityId, request = request)
+		} else {
+			rawApi.addParticipantWithNotifications(topicId = entityId, request = RequestWithNotifications(request, notify))
+		}.successBody().let { maybeDecrypt(entitiesGroupId = null, entity = it) }
+	}
 
-	override suspend fun removeParticipant(entityId: String, dataOwnerId: String): E =
-		rawApi.removeParticipant(topicId = entityId, request = RemoveParticipant(dataOwnerId))
-			.successBody().let { maybeDecrypt(entitiesGroupId = null, entity = it) }
+	override suspend fun removeParticipant(
+		entityId: String,
+		dataOwnerId: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val request = RemoveParticipant(dataOwnerId)
+		val notify = anonymousDataOwnersToNotifyByIds(groupId = null, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			rawApi.removeParticipant(topicId = entityId, request = request)
+		} else {
+			rawApi.removeParticipantWithNotifications(topicId = entityId, request = RequestWithNotifications(request, notify))
+		}.successBody().let { maybeDecrypt(entitiesGroupId = null, entity = it) }
+	}
 }
 
 @InternalIcureApi
@@ -259,35 +384,53 @@ private class TopicBasicFlavouredInGroupApiImpl<E : Topic>(
 	flavour: FlavouredApi<EncryptedTopic, E>
 ) : TopicBasicFlavouredInGroupApi<E>, AbstractTopicBasicFlavouredApi<E>(rawApi, config, flavour) {
 
-	override suspend fun createTopic(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doCreateTopic(groupId = groupId, entity = it)
+	override suspend fun createTopic(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doCreateTopic(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun createTopics(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun createTopics(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForCreationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doCreateTopics(groupId = groupId, entities = chunk)
+			doCreateTopics(groupId = groupId, entities = chunk, notificationMode = notificationMode)
 		}
 	}
 
-	override suspend fun undeleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E> =
+	override suspend fun undeleteTopicById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> =
 		groupScopedWith(entityId) { groupId, it ->
-			doUndeleteTopic(groupId = groupId, entityId = it.id, rev = it.rev)
+			doUndeleteTopic(groupId = groupId, entityId = it.id, rev = it.rev, notificationMode = notificationMode)
 		}
 
-	override suspend fun undeleteTopicsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>> =
+	override suspend fun undeleteTopicsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doUndeleteTopics(groupId = groupId, entityIds = chunk)
+			doUndeleteTopics(groupId = groupId, entityIds = chunk, notificationMode = notificationMode)
 		}
 
-	override suspend fun modifyTopic(entity: GroupScoped<E>): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
-		doModifyTopic(groupId = groupId, entity = it)
+	override suspend fun modifyTopic(
+		entity: GroupScoped<E>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = groupScopedWith(entity) { groupId, it ->
+		doModifyTopic(groupId = groupId, entity = it, notificationMode = notificationMode)
 	}
 
-	override suspend fun modifyTopics(entities: List<GroupScoped<E>>): List<GroupScoped<E>> {
+	override suspend fun modifyTopics(
+		entities: List<GroupScoped<E>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<E>> {
 		requireIsValidForModificationInGroup(entities)
 		return entities.mapUniqueIdentifiablesChunkedByGroup { groupId, chunk ->
-			doModifyTopics(groupId = groupId, entities = chunk)
+			doModifyTopics(groupId = groupId, entities = chunk, notificationMode = notificationMode)
 		}
 	}
 
@@ -309,24 +452,51 @@ private abstract class AbstractTopicFlavouredApi<E : Topic>(
 	protected suspend fun doShareWithMany(
 		entityGroupId: String?,
 		topic: E,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>
-	): E  = config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
-		entityGroupId = entityGroupId,
-		entity = topic,
-		entityType = EntityWithEncryptionMetadataTypeName.Topic,
-		delegates,
-		autoRetry = true,
-		getUpdatedEntity = { doGetTopic(entityGroupId, it) ?: throw NotFoundException("Topic $it not found") },
-		doRequestBulkShareOrUpdate = {
-			maybeDecrypt(
-				entityGroupId,
-				if (entityGroupId == null)
-					rawApi.bulkShare(request = it).successBody()
-				else
-					rawApi.bulkShare(request = it, groupId = entityGroupId).successBody()
-			)
-		}
-	).updatedEntityOrThrow()
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E {
+		val notifications = ShareNotifications(
+			config = config,
+			entityGroupId = entityGroupId,
+			entityType = EntityWithEncryptionMetadataTypeName.Topic,
+			mode = notificationMode,
+			entities = listOf(topic),
+			newDelegates = mapOf(topic.id to delegates.keys),
+		)
+		return config.crypto.entity.simpleShareOrUpdateEncryptedEntityMetadata(
+			entityGroupId = entityGroupId,
+			entity = topic,
+			entityType = EntityWithEncryptionMetadataTypeName.Topic,
+			delegates,
+			autoRetry = true,
+			getUpdatedEntity = {
+				notifications.updated(doGetTopic(entityGroupId, it) ?: throw NotFoundException("Topic $it not found"))
+			},
+			doRequestBulkShareOrUpdate = { request ->
+				maybeDecrypt(entityGroupId, doBulkShare(entityGroupId, request, notifications.dataOwnersToNotify(request)))
+			}
+		).updatedEntityOrThrow()
+	}
+
+	private suspend fun doBulkShare(
+		groupId: String?,
+		request: BulkShareOrUpdateMetadataParams,
+		notify: Map<String, Set<String>>,
+	): List<EntityBulkShareResult<EncryptedTopic>> =
+		if (notify.isEmpty()) {
+			if (groupId == null) {
+				rawApi.bulkShare(request = request)
+			} else {
+				rawApi.bulkShare(request = request, groupId = groupId)
+			}
+		} else {
+			val body = BulkShareWithNotifications(request = request, notify = notify)
+			if (groupId == null) {
+				rawApi.bulkShareWithNotifications(bulkShare = body)
+			} else {
+				rawApi.bulkShareInGroupWithNotifications(groupId = groupId, bulkShare = body)
+			}
+		}.successBody()
 
 }
 
@@ -343,14 +513,20 @@ private class TopicFlavouredApiImpl<E : Topic>(
 		delegateId: String,
 		topic: E,
 		options: TopicShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): E =
-		shareWithMany(topic, mapOf(delegateId to (options ?: TopicShareOptions())))
+		shareWithMany(topic, mapOf(delegateId to (options ?: TopicShareOptions())), notificationMode)
 
-	override suspend fun shareWithMany(topic: E, delegates: Map<String, TopicShareOptions>): E =
+	override suspend fun shareWithMany(
+		topic: E,
+		delegates: Map<String, TopicShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): E =
 		doShareWithMany(
 			null,
 			topic,
 			delegates.keyAsLocalDataOwnerReferences(),
+			notificationMode,
 		)
 
 	override suspend fun filterTopicsBy(filter: FilterOptions<Topic>): PaginatedListIterator<E> =
@@ -375,14 +551,16 @@ private class TopicFlavouredInGroupApiImpl<E : Topic>(
 	override suspend fun shareWith(
 		delegate: EntityReferenceInGroup,
 		topic: GroupScoped<E>,
-		options: TopicShareOptions?
-	): GroupScoped<E> = shareWithMany(topic, mapOf(delegate to (options ?: TopicShareOptions())))
+		options: TopicShareOptions?,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<E> = shareWithMany(topic, mapOf(delegate to (options ?: TopicShareOptions())), notificationMode)
 
 	override suspend fun shareWithMany(
 		topic: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, TopicShareOptions>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
 	): GroupScoped<E> = groupScopedWith(topic) { groupId, entity ->
-		doShareWithMany(groupId, entity, delegates)
+		doShareWithMany(groupId, entity, delegates, notificationMode)
 	}
 
 	override suspend fun filterTopicsBy(groupId: String, filter: FilterOptions<Topic>): PaginatedListIterator<GroupScoped<E>> =
@@ -404,19 +582,62 @@ private abstract class AbstractTopicBasicFlavourless(
 	protected val config: BasicApiConfiguration
 ) {
 
-	protected suspend fun doDeleteTopic(groupId: String?, entityId: String, rev: String): StoredDocumentIdentifier =
-		if (groupId == null) {
-			rawApi.deleteTopic(topicId = entityId, rev = rev)
-		} else {
-			rawApi.deleteTopicInGroup(groupId = groupId, topicId = entityId, rev = rev)
-		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
-
-	protected suspend fun doDeleteTopics(groupId: String?, entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		skipRequestOnEmptyList(entityIds) { ids ->
+	private suspend fun anonymousDataOwnersToNotifyByIds(
+		groupId: String?,
+		entityIds: List<String>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): Map<String, Set<String>> =
+		config.anonymousDataOwnersToNotifyByIds(groupId, entityIds, EntityWithEncryptionMetadataTypeName.Topic, notificationMode) { ids ->
 			if (groupId == null) {
-				rawApi.deleteTopicsWithRev(topicIds = ListOfIdsAndRev(ids))
+				rawApi.getTopics(topicIds = ListOfIds(ids))
 			} else {
-				rawApi.deleteTopicsInGroup(groupId = groupId, topicIds = ListOfIdsAndRev(ids))
+				rawApi.getTopicsInGroup(groupId = groupId, topicIds = ListOfIds(ids))
+			}.successBody()
+		}
+
+	protected suspend fun doDeleteTopic(
+		groupId: String?,
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier {
+		val notify = anonymousDataOwnersToNotifyByIds(groupId, listOf(entityId), notificationMode)[entityId]
+		return if (notify == null) {
+			if (groupId == null) {
+				rawApi.deleteTopic(topicId = entityId, rev = rev)
+			} else {
+				rawApi.deleteTopicInGroup(groupId = groupId, topicId = entityId, rev = rev)
+			}
+		} else {
+			val body = EntityWithNotifications(IdWithRev(id = entityId, rev = rev), notify)
+			if (groupId == null) {
+				rawApi.deleteTopicWithNotifications(topic = body)
+			} else {
+				rawApi.deleteTopicInGroupWithNotifications(groupId = groupId, topic = body)
+			}
+		}.successBodyOrThrowRevisionConflict().toStoredDocumentIdentifier()
+	}
+
+	protected suspend fun doDeleteTopics(
+		groupId: String?,
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		skipRequestOnEmptyList(entityIds) { ids ->
+			val notify = anonymousDataOwnersToNotifyByIds(groupId, ids.map { it.id }, notificationMode)
+			if (notify.isEmpty()) {
+				if (groupId == null) {
+					rawApi.deleteTopicsWithRev(topicIds = ListOfIdsAndRev(ids))
+				} else {
+					rawApi.deleteTopicsInGroup(groupId = groupId, topicIds = ListOfIdsAndRev(ids))
+				}
+			} else {
+				val body = ids.idsWithNotifications(notify)
+				if (groupId == null) {
+					rawApi.deleteTopicsWithNotifications(topics = body)
+				} else {
+					rawApi.deleteTopicsInGroupWithNotifications(groupId = groupId, topics = body)
+				}
 			}.successBody().toStoredDocumentIdentifier()
 		}
 
@@ -451,11 +672,18 @@ private class TopicBasicFlavourlessApiImpl(
 	config: BasicApiConfiguration
 ) : AbstractTopicBasicFlavourless(rawApi, config), TopicBasicFlavourlessApi {
 
-	override suspend fun deleteTopicById(entityId: String, rev: String): StoredDocumentIdentifier =
-		doDeleteTopic(groupId = null, entityId, rev)
+	override suspend fun deleteTopicById(
+		entityId: String,
+		rev: String,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): StoredDocumentIdentifier =
+		doDeleteTopic(groupId = null, entityId, rev, notificationMode)
 
-	override suspend fun deleteTopicsByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier> =
-		doDeleteTopics(groupId = null, entityIds)
+	override suspend fun deleteTopicsByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<StoredDocumentIdentifier> =
+		doDeleteTopics(groupId = null, entityIds, notificationMode)
 
 	override suspend fun purgeTopicById(id: String, rev: String) {
 		doPurgeTopic(groupId = null, entityId = id, rev = rev)
@@ -473,14 +701,20 @@ private class TopicBasicFlavourlessInGroupApiImpl(
 	rawApi: RawTopicApi,
 	config: BasicApiConfiguration
 ) : AbstractTopicBasicFlavourless(rawApi, config), TopicBasicFlavourlessInGroupApi {
-	override suspend fun deleteTopicById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier> =
+	override suspend fun deleteTopicById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): GroupScoped<StoredDocumentIdentifier> =
 		groupScopedWith(entityId) { groupId, it ->
-			doDeleteTopic(groupId, it.id, it.rev)
+			doDeleteTopic(groupId, it.id, it.rev, notificationMode)
 		}
 
-	override suspend fun deleteTopicsByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>> =
+	override suspend fun deleteTopicsByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		notificationMode: AnonymousDataOwnerNotificationMode?,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
 		entityIds.mapUniqueIdentifiablesChunkedByGroup { groupId, entities ->
-			doDeleteTopics(groupId, entities)
+			doDeleteTopics(groupId, entities, notificationMode)
 		}
 
 	override suspend fun purgeTopicById(entityId: GroupScoped<StoredDocumentIdentifier>) {

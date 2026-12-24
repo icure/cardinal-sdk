@@ -3,6 +3,7 @@ import {UserGroup} from "../model/UserGroup.mjs";
 import {KeyStorageFacade} from "../storage/StorageFacade.mjs";
 import {CryptoStrategies} from "../crypto/CryptoStrategies.mjs";
 import {CardinalKeyStorageOptions} from "../cardinal-sdk-ts.mjs";
+import {AnonymousDataOwnerNotificationMode} from "../subscription/AnonymousDataOwnerNotificationMode.mjs";
 
 export interface SdkOptions {
   /**
@@ -87,6 +88,14 @@ export interface SdkOptions {
    * Refer to {@link EntityListDecodingStrategy}. Defaults to {@link EntityListDecodingStrategy.Strict}.
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * The default {@link AnonymousDataOwnerNotificationMode} of each entity type, used by the methods that write entities
+   * supporting subscriptions when their `notificationMode` parameter is undefined. Refer to
+   * {@link AnonymousDataOwnerNotificationModes}.
+   *
+   * Defaults to {@link AnonymousDataOwnerNotificationMode.None} for all entity types.
+   */
+  readonly defaultAnonymousDataOwnerNotificationModes?: AnonymousDataOwnerNotificationModes
 }
 
 export interface BasicSdkOptions {
@@ -125,6 +134,10 @@ export interface BasicSdkOptions {
    * Refer to {@link SdkOptions.entityListDecodingStrategy }
    */
   readonly entityListDecodingStrategy?: EntityListDecodingStrategy
+  /**
+   * Refer to {@link SdkOptions.defaultAnonymousDataOwnerNotificationModes }
+   */
+  readonly defaultAnonymousDataOwnerNotificationModes?: AnonymousDataOwnerNotificationModes
 }
 
 /**
@@ -325,4 +338,23 @@ export interface JsonPatcher {
    * Patches the decrypted json of a Invoice
    */
   readonly patchInvoice?: ((json: any) => any)
+}
+
+/**
+ * The default {@link AnonymousDataOwnerNotificationMode} of each entity type that supports subscriptions, used by the
+ * methods that write entities of that type when their `notificationMode` parameter is undefined.
+ *
+ * All the modes default to {@link AnonymousDataOwnerNotificationMode.None}: anonymous data owners (usually patients)
+ * don't receive the events of their subscriptions for changes made by other data owners. Set the mode of an entity type
+ * to {@link AnonymousDataOwnerNotificationMode.Required} or {@link AnonymousDataOwnerNotificationMode.Available} if
+ * your application uses subscriptions to that entity type for anonymous data owners.
+ */
+export interface AnonymousDataOwnerNotificationModes {
+  readonly calendarItem?: AnonymousDataOwnerNotificationMode
+  readonly contact?: AnonymousDataOwnerNotificationMode
+  readonly healthElement?: AnonymousDataOwnerNotificationMode
+  readonly maintenanceTask?: AnonymousDataOwnerNotificationMode
+  readonly message?: AnonymousDataOwnerNotificationMode
+  readonly patient?: AnonymousDataOwnerNotificationMode
+  readonly topic?: AnonymousDataOwnerNotificationMode
 }

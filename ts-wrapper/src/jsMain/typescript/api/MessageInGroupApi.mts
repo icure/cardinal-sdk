@@ -12,6 +12,7 @@ import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {User} from '../model/User.mjs';
 import {AccessLevel} from '../model/embed/AccessLevel.mjs';
 import {HexString} from '../model/specializations/HexString.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 import {ArrayWithUniqueKeys} from '../utils/ArrayWithUniqueKeys.mjs';
 import {MessageFlavouredInGroupApi} from './MessageFlavouredInGroupApi.mjs';
 
@@ -96,13 +97,15 @@ export interface MessageInGroupApi {
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessageById]
 	 */
-	deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessagesByIds]
 	 */
-	deleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -120,13 +123,15 @@ export interface MessageInGroupApi {
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessage]
 	 */
-	deleteMessage(message: GroupScoped<Message>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteMessage(message: GroupScoped<Message>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavourlessApi.deleteMessages]
 	 */
-	deleteMessages(messages: Array<GroupScoped<Message>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteMessages(messages: Array<GroupScoped<Message>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -151,14 +156,15 @@ export interface MessageInGroupApi {
 	 *  In-group version of [MessageFlavouredApi.shareWith]
 	 */
 	shareWith(delegate: EntityReferenceInGroup, message: GroupScoped<DecryptedMessage>,
-			options?: { options?: MessageShareOptions | undefined }): Promise<GroupScoped<DecryptedMessage>>;
+			options?: { options?: MessageShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageFlavouredApi.shareWithMany]
 	 */
 	shareWithMany(message: GroupScoped<DecryptedMessage>,
-			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: MessageShareOptions }, 'delegate'>): Promise<GroupScoped<DecryptedMessage>>;
+			delegates: ArrayWithUniqueKeys<{ delegate: EntityReferenceInGroup, shareOptions: MessageShareOptions }, 'delegate'>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
@@ -178,49 +184,57 @@ export interface MessageInGroupApi {
 	 *
 	 *  In-group version of [MessageApi.createMessage]
 	 */
-	createMessage(entity: GroupScoped<DecryptedMessage>): Promise<GroupScoped<DecryptedMessage>>;
+	createMessage(entity: GroupScoped<DecryptedMessage>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageApi.createMessages]
 	 */
-	createMessages(entities: Array<GroupScoped<DecryptedMessage>>): Promise<Array<GroupScoped<DecryptedMessage>>>;
+	createMessages(entities: Array<GroupScoped<DecryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessageById]
 	 */
-	undeleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<DecryptedMessage>>;
+	undeleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessagesByIds]
 	 */
-	undeleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<DecryptedMessage>>>;
+	undeleteMessagesByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessage]
 	 */
-	undeleteMessage(message: GroupScoped<Message>): Promise<GroupScoped<DecryptedMessage>>;
+	undeleteMessage(message: GroupScoped<Message>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.undeleteMessages]
 	 */
-	undeleteMessages(messages: Array<GroupScoped<DecryptedMessage>>): Promise<Array<GroupScoped<DecryptedMessage>>>;
+	undeleteMessages(messages: Array<GroupScoped<DecryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedMessage>>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.modifyMessage]
 	 */
-	modifyMessage(entity: GroupScoped<DecryptedMessage>): Promise<GroupScoped<DecryptedMessage>>;
+	modifyMessage(entity: GroupScoped<DecryptedMessage>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<DecryptedMessage>>;
 
 	/**
 	 *
 	 *  In-group version of [MessageBasicFlavouredApi.modifyMessages]
 	 */
-	modifyMessages(entities: Array<GroupScoped<DecryptedMessage>>): Promise<Array<GroupScoped<DecryptedMessage>>>;
+	modifyMessages(entities: Array<GroupScoped<DecryptedMessage>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<DecryptedMessage>>>;
 
 	/**
 	 *

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseMethodSignatures } from "../scripts/dts-signatures.js";
+import { objectTypeMembers, parseMethodSignatures } from "../scripts/dts-signatures.js";
 
 /**
  * Unit tests for the `.d.mts` signature parser behind generated/method-registry.ts. The fixtures copy the shapes
@@ -110,5 +110,20 @@ describe("parseMethodSignatures", () => {
 		expect(parseMethodSignatures(GROUP_API)).toEqual([
 			{ name: "listApps", params: [], returnType: "Promise<Array<Group>>" },
 		]);
+	});
+});
+
+describe("objectTypeMembers", () => {
+	it("lists the members of an options object, not those of the types nested in it", () => {
+		const options = method(PATIENT_API, "withEncryptionMetadata")!.params[1];
+		expect(objectTypeMembers(options.type)).toEqual(["user", "delegates", "alternateRootDelegateId"]);
+		const validator = method(DOCUMENT_API, "getAndDecryptMainAttachment")!.params[1];
+		expect(objectTypeMembers(validator.type)).toEqual(["decryptedAttachmentValidator"]);
+	});
+
+	it("returns nothing for an index signature or a type that is not an object literal", () => {
+		expect(objectTypeMembers("{ [key: string]: AccessLevel; }")).toEqual([]);
+		expect(objectTypeMembers("Array<Patient>")).toEqual([]);
+		expect(objectTypeMembers("{ a: string; } | undefined")).toEqual([]);
 	});
 });

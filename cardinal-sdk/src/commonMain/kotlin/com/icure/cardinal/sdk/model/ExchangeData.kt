@@ -57,6 +57,15 @@ data class ExchangeData(
 	 */
 	public val sharedSignature: Base64String,
 	/**
+	 * Server-managed creation timestamp (unix epoch in ms). Null for exchange data created before this
+	 * field was introduced.
+	 */
+	public val created: Long? = null,
+	/**
+	 * Server-managed timestamp (unix epoch in ms) of the last modification, including creation.
+	 */
+	public val modified: Long? = null,
+	/**
 	 * Hard delete (unix epoch in ms) timestamp of the object.
 	 */
 	override val deletionDate: Long? = null,

@@ -1,7 +1,7 @@
 # auto-generated file
 import json
 from cardinal_sdk.filters.FilterOptions import BaseFilterOptions, BaseSortableFilterOptions
-from cardinal_sdk.model import Message, EncryptedMessage, StoredDocumentIdentifier, serialize_message, EntityAccessInformation, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
+from cardinal_sdk.model import Message, EncryptedMessage, AnonymousDataOwnerNotificationMode, StoredDocumentIdentifier, serialize_message, EntityAccessInformation, SubscriptionEventType, EntitySubscriptionConfiguration, GroupScoped
 from cardinal_sdk.async_utils import execute_async_method_job
 from cardinal_sdk.kotlin_types import symbols
 from cardinal_sdk.model.CallResult import create_result_from_json, interpret_kt_error
@@ -163,12 +163,13 @@ class MessageBasicApi:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def delete_message_by_id_async(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	async def delete_message_by_id_async(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -179,10 +180,11 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_message_by_id_blocking(self, entity_id: str, rev: str) -> StoredDocumentIdentifier:
+	def delete_message_by_id_blocking(self, entity_id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"entityId": entity_id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.deleteMessageByIdBlocking(
 			self.cardinal_sdk._native,
@@ -196,11 +198,12 @@ class MessageBasicApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_messages_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	async def delete_messages_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -211,9 +214,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_messages_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[StoredDocumentIdentifier]:
+	def delete_messages_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.deleteMessagesByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -288,11 +292,12 @@ class MessageBasicApi:
 			return_value = [StoredDocumentIdentifier._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def delete_message_async(self, message: Message) -> StoredDocumentIdentifier:
+	async def delete_message_async(self, message: Message, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		def do_decode(raw_result):
 			return StoredDocumentIdentifier._deserialize(raw_result)
 		payload = {
 			"message": serialize_message(message),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -303,9 +308,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_message_blocking(self, message: Message) -> StoredDocumentIdentifier:
+	def delete_message_blocking(self, message: Message, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> StoredDocumentIdentifier:
 		payload = {
 			"message": serialize_message(message),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.deleteMessageBlocking(
 			self.cardinal_sdk._native,
@@ -319,11 +325,12 @@ class MessageBasicApi:
 			return_value = StoredDocumentIdentifier._deserialize(result_info.success)
 			return return_value
 
-	async def delete_messages_async(self, messages: list[Message]) -> list[StoredDocumentIdentifier]:
+	async def delete_messages_async(self, messages: list[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return [StoredDocumentIdentifier._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"messages": [serialize_message(x0) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -334,9 +341,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_messages_blocking(self, messages: list[Message]) -> list[StoredDocumentIdentifier]:
+	def delete_messages_blocking(self, messages: list[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[StoredDocumentIdentifier]:
 		payload = {
 			"messages": [serialize_message(x0) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.deleteMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -440,11 +448,12 @@ class MessageBasicApi:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def create_message_async(self, entity: EncryptedMessage) -> EncryptedMessage:
+	async def create_message_async(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		def do_decode(raw_result):
 			return EncryptedMessage._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -455,9 +464,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_message_blocking(self, entity: EncryptedMessage) -> EncryptedMessage:
+	def create_message_blocking(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.createMessageBlocking(
 			self.cardinal_sdk._native,
@@ -471,11 +481,12 @@ class MessageBasicApi:
 			return_value = EncryptedMessage._deserialize(result_info.success)
 			return return_value
 
-	async def create_messages_async(self, entities: list[EncryptedMessage]) -> list[EncryptedMessage]:
+	async def create_messages_async(self, entities: list[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		def do_decode(raw_result):
 			return [EncryptedMessage._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -486,9 +497,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_messages_blocking(self, entities: list[EncryptedMessage]) -> list[EncryptedMessage]:
+	def create_messages_blocking(self, entities: list[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.createMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -502,11 +514,12 @@ class MessageBasicApi:
 			return_value = [EncryptedMessage._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def create_message_in_topic_async(self, entity: EncryptedMessage) -> EncryptedMessage:
+	async def create_message_in_topic_async(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		def do_decode(raw_result):
 			return EncryptedMessage._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -517,9 +530,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_message_in_topic_blocking(self, entity: EncryptedMessage) -> EncryptedMessage:
+	def create_message_in_topic_blocking(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.createMessageInTopicBlocking(
 			self.cardinal_sdk._native,
@@ -533,12 +547,13 @@ class MessageBasicApi:
 			return_value = EncryptedMessage._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_message_by_id_async(self, id: str, rev: str) -> EncryptedMessage:
+	async def undelete_message_by_id_async(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		def do_decode(raw_result):
 			return EncryptedMessage._deserialize(raw_result)
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -549,10 +564,11 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_message_by_id_blocking(self, id: str, rev: str) -> EncryptedMessage:
+	def undelete_message_by_id_blocking(self, id: str, rev: str, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		payload = {
 			"id": id,
 			"rev": rev,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.undeleteMessageByIdBlocking(
 			self.cardinal_sdk._native,
@@ -566,11 +582,12 @@ class MessageBasicApi:
 			return_value = EncryptedMessage._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_messages_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedMessage]:
+	async def undelete_messages_by_ids_async(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		def do_decode(raw_result):
 			return [EncryptedMessage._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -581,9 +598,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_messages_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier]) -> list[EncryptedMessage]:
+	def undelete_messages_by_ids_blocking(self, entity_ids: list[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		payload = {
 			"entityIds": [x0.__serialize__() for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.undeleteMessagesByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -597,11 +615,12 @@ class MessageBasicApi:
 			return_value = [EncryptedMessage._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_message_async(self, message: Message) -> EncryptedMessage:
+	async def undelete_message_async(self, message: Message, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		def do_decode(raw_result):
 			return EncryptedMessage._deserialize(raw_result)
 		payload = {
 			"message": serialize_message(message),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -612,9 +631,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_message_blocking(self, message: Message) -> EncryptedMessage:
+	def undelete_message_blocking(self, message: Message, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		payload = {
 			"message": serialize_message(message),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.undeleteMessageBlocking(
 			self.cardinal_sdk._native,
@@ -628,11 +648,12 @@ class MessageBasicApi:
 			return_value = EncryptedMessage._deserialize(result_info.success)
 			return return_value
 
-	async def undelete_messages_async(self, messages: list[Message]) -> list[EncryptedMessage]:
+	async def undelete_messages_async(self, messages: list[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		def do_decode(raw_result):
 			return [EncryptedMessage._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"messages": [serialize_message(x0) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -643,9 +664,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_messages_blocking(self, messages: list[Message]) -> list[EncryptedMessage]:
+	def undelete_messages_blocking(self, messages: list[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		payload = {
 			"messages": [serialize_message(x0) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.undeleteMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -659,11 +681,12 @@ class MessageBasicApi:
 			return_value = [EncryptedMessage._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def modify_message_async(self, entity: EncryptedMessage) -> EncryptedMessage:
+	async def modify_message_async(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		def do_decode(raw_result):
 			return EncryptedMessage._deserialize(raw_result)
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -674,9 +697,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_message_blocking(self, entity: EncryptedMessage) -> EncryptedMessage:
+	def modify_message_blocking(self, entity: EncryptedMessage, notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> EncryptedMessage:
 		payload = {
 			"entity": entity.__serialize__(),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.modifyMessageBlocking(
 			self.cardinal_sdk._native,
@@ -690,11 +714,12 @@ class MessageBasicApi:
 			return_value = EncryptedMessage._deserialize(result_info.success)
 			return return_value
 
-	async def modify_messages_async(self, entities: list[EncryptedMessage]) -> list[EncryptedMessage]:
+	async def modify_messages_async(self, entities: list[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		def do_decode(raw_result):
 			return [EncryptedMessage._deserialize(x1) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -705,9 +730,10 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_messages_blocking(self, entities: list[EncryptedMessage]) -> list[EncryptedMessage]:
+	def modify_messages_blocking(self, entities: list[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		payload = {
 			"entities": [x0.__serialize__() for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.modifyMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -783,7 +809,7 @@ class MessageBasicApi:
 			return_value = [EncryptedMessage._deserialize(x1) for x1 in result_info.success]
 			return return_value
 
-	async def set_messages_read_status_async(self, entity_ids: list[str], time: Optional[int], read_status: bool, user_id: Optional[str]) -> list[EncryptedMessage]:
+	async def set_messages_read_status_async(self, entity_ids: list[str], time: Optional[int], read_status: bool, user_id: Optional[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		def do_decode(raw_result):
 			return [EncryptedMessage._deserialize(x1) for x1 in raw_result]
 		payload = {
@@ -791,6 +817,7 @@ class MessageBasicApi:
 			"time": time,
 			"readStatus": read_status,
 			"userId": user_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -801,12 +828,13 @@ class MessageBasicApi:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def set_messages_read_status_blocking(self, entity_ids: list[str], time: Optional[int], read_status: bool, user_id: Optional[str]) -> list[EncryptedMessage]:
+	def set_messages_read_status_blocking(self, entity_ids: list[str], time: Optional[int], read_status: bool, user_id: Optional[str], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[EncryptedMessage]:
 		payload = {
 			"entityIds": [x0 for x0 in entity_ids],
 			"time": time,
 			"readStatus": read_status,
 			"userId": user_id,
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.setMessagesReadStatusBlocking(
 			self.cardinal_sdk._native,
@@ -1026,11 +1054,12 @@ class MessageBasicApiInGroup:
 				executor = self.cardinal_sdk._executor
 			)
 
-	async def delete_message_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_message_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1041,9 +1070,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_message_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_message_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.deleteMessageByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1057,11 +1087,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_messages_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_messages_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1072,9 +1103,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_messages_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_messages_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.deleteMessagesByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1147,11 +1179,12 @@ class MessageBasicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def delete_message_async(self, message: GroupScoped[Message]) -> GroupScoped[StoredDocumentIdentifier]:
+	async def delete_message_async(self, message: GroupScoped[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 		payload = {
 			"message": message.__serialize__(lambda x0: serialize_message(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1162,9 +1195,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_message_blocking(self, message: GroupScoped[Message]) -> GroupScoped[StoredDocumentIdentifier]:
+	def delete_message_blocking(self, message: GroupScoped[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[StoredDocumentIdentifier]:
 		payload = {
 			"message": message.__serialize__(lambda x0: serialize_message(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.deleteMessageBlocking(
 			self.cardinal_sdk._native,
@@ -1178,11 +1212,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: StoredDocumentIdentifier._deserialize(x1))
 			return return_value
 
-	async def delete_messages_async(self, messages: list[GroupScoped[Message]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	async def delete_messages_async(self, messages: list[GroupScoped[Message]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: StoredDocumentIdentifier._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"messages": [x0.__serialize__(lambda x1: serialize_message(x1)) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1193,9 +1228,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def delete_messages_blocking(self, messages: list[GroupScoped[Message]]) -> list[GroupScoped[StoredDocumentIdentifier]]:
+	def delete_messages_blocking(self, messages: list[GroupScoped[Message]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[StoredDocumentIdentifier]]:
 		payload = {
 			"messages": [x0.__serialize__(lambda x1: serialize_message(x1)) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.deleteMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -1299,11 +1335,12 @@ class MessageBasicApiInGroup:
 			return_value = EntityAccessInformation._deserialize(result_info.success)
 			return return_value
 
-	async def create_message_async(self, entity: GroupScoped[EncryptedMessage]) -> GroupScoped[EncryptedMessage]:
+	async def create_message_async(self, entity: GroupScoped[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedMessage._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1314,9 +1351,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_message_blocking(self, entity: GroupScoped[EncryptedMessage]) -> GroupScoped[EncryptedMessage]:
+	def create_message_blocking(self, entity: GroupScoped[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.createMessageBlocking(
 			self.cardinal_sdk._native,
@@ -1330,11 +1368,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedMessage._deserialize(x1))
 			return return_value
 
-	async def create_messages_async(self, entities: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	async def create_messages_async(self, entities: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1345,9 +1384,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def create_messages_blocking(self, entities: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	def create_messages_blocking(self, entities: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.createMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -1361,11 +1401,12 @@ class MessageBasicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_message_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedMessage]:
+	async def undelete_message_by_id_async(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedMessage._deserialize(x1))
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1376,9 +1417,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_message_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier]) -> GroupScoped[EncryptedMessage]:
+	def undelete_message_by_id_blocking(self, entity_id: GroupScoped[StoredDocumentIdentifier], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		payload = {
 			"entityId": entity_id.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.undeleteMessageByIdBlocking(
 			self.cardinal_sdk._native,
@@ -1392,11 +1434,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedMessage._deserialize(x1))
 			return return_value
 
-	async def undelete_messages_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedMessage]]:
+	async def undelete_messages_by_ids_async(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1407,9 +1450,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_messages_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]]) -> list[GroupScoped[EncryptedMessage]]:
+	def undelete_messages_by_ids_blocking(self, entity_ids: list[GroupScoped[StoredDocumentIdentifier]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		payload = {
 			"entityIds": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entity_ids],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.undeleteMessagesByIdsBlocking(
 			self.cardinal_sdk._native,
@@ -1423,11 +1467,12 @@ class MessageBasicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def undelete_message_async(self, message: GroupScoped[Message]) -> GroupScoped[EncryptedMessage]:
+	async def undelete_message_async(self, message: GroupScoped[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedMessage._deserialize(x1))
 		payload = {
 			"message": message.__serialize__(lambda x0: serialize_message(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1438,9 +1483,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_message_blocking(self, message: GroupScoped[Message]) -> GroupScoped[EncryptedMessage]:
+	def undelete_message_blocking(self, message: GroupScoped[Message], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		payload = {
 			"message": message.__serialize__(lambda x0: serialize_message(x0)),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.undeleteMessageBlocking(
 			self.cardinal_sdk._native,
@@ -1454,11 +1500,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedMessage._deserialize(x1))
 			return return_value
 
-	async def undelete_messages_async(self, messages: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	async def undelete_messages_async(self, messages: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"messages": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1469,9 +1516,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def undelete_messages_blocking(self, messages: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	def undelete_messages_blocking(self, messages: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		payload = {
 			"messages": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in messages],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.undeleteMessagesBlocking(
 			self.cardinal_sdk._native,
@@ -1485,11 +1533,12 @@ class MessageBasicApiInGroup:
 			return_value = [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in result_info.success]
 			return return_value
 
-	async def modify_message_async(self, entity: GroupScoped[EncryptedMessage]) -> GroupScoped[EncryptedMessage]:
+	async def modify_message_async(self, entity: GroupScoped[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		def do_decode(raw_result):
 			return GroupScoped._deserialize(raw_result, lambda x1: EncryptedMessage._deserialize(x1))
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1500,9 +1549,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_message_blocking(self, entity: GroupScoped[EncryptedMessage]) -> GroupScoped[EncryptedMessage]:
+	def modify_message_blocking(self, entity: GroupScoped[EncryptedMessage], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> GroupScoped[EncryptedMessage]:
 		payload = {
 			"entity": entity.__serialize__(lambda x0: x0.__serialize__()),
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.modifyMessageBlocking(
 			self.cardinal_sdk._native,
@@ -1516,11 +1566,12 @@ class MessageBasicApiInGroup:
 			return_value = GroupScoped._deserialize(result_info.success, lambda x1: EncryptedMessage._deserialize(x1))
 			return return_value
 
-	async def modify_messages_async(self, entities: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	async def modify_messages_async(self, entities: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		def do_decode(raw_result):
 			return [GroupScoped._deserialize(x1, lambda x2: EncryptedMessage._deserialize(x2)) for x1 in raw_result]
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		return await execute_async_method_job(
 			self.cardinal_sdk._executor,
@@ -1531,9 +1582,10 @@ class MessageBasicApiInGroup:
 			json.dumps(payload).encode('utf-8'),
 		)
 
-	def modify_messages_blocking(self, entities: list[GroupScoped[EncryptedMessage]]) -> list[GroupScoped[EncryptedMessage]]:
+	def modify_messages_blocking(self, entities: list[GroupScoped[EncryptedMessage]], notification_mode: Optional[AnonymousDataOwnerNotificationMode] = None) -> list[GroupScoped[EncryptedMessage]]:
 		payload = {
 			"entities": [x0.__serialize__(lambda x1: x1.__serialize__()) for x0 in entities],
+			"notificationMode": notification_mode.__serialize__() if notification_mode is not None else None,
 		}
 		call_result = symbols.kotlin.root.com.icure.cardinal.sdk.py.api.MessageBasicApi.inGroup.modifyMessagesBlocking(
 			self.cardinal_sdk._native,

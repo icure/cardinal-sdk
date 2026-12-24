@@ -34,20 +34,24 @@ public external interface HealthElementBasicApiJs {
 	public fun filterHealthElementsBySorted(filter: BaseSortableFilterOptionsJs<HealthElementJs>):
 			Promise<PaginatedListIteratorJs<EncryptedHealthElementJs>>
 
-	public fun deleteHealthElementById(entityId: String, rev: String):
-			Promise<StoredDocumentIdentifierJs>
+	public fun deleteHealthElementById(
+		entityId: String,
+		rev: String,
+		options: dynamic,
+	): Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
-			Promise<Array<StoredDocumentIdentifierJs>>
+	public fun deleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeHealthElementById(id: String, rev: String): Promise<Unit>
 
 	public fun purgeHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
-	public fun deleteHealthElement(healthElement: HealthElementJs): Promise<StoredDocumentIdentifierJs>
+	public fun deleteHealthElement(healthElement: HealthElementJs, options: dynamic):
+			Promise<StoredDocumentIdentifierJs>
 
-	public fun deleteHealthElements(healthElements: Array<HealthElementJs>):
+	public fun deleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic):
 			Promise<Array<StoredDocumentIdentifierJs>>
 
 	public fun purgeHealthElement(healthElement: HealthElementJs): Promise<Unit>
@@ -58,24 +62,31 @@ public external interface HealthElementBasicApiJs {
 	public fun getDataOwnersWithAccessTo(healthElement: HealthElementJs):
 			Promise<EntityAccessInformationJs>
 
-	public fun createHealthElement(entity: EncryptedHealthElementJs): Promise<EncryptedHealthElementJs>
+	public fun createHealthElement(entity: EncryptedHealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs>
 
-	public fun createHealthElements(entities: Array<EncryptedHealthElementJs>):
+	public fun createHealthElements(entities: Array<EncryptedHealthElementJs>, options: dynamic):
 			Promise<Array<EncryptedHealthElementJs>>
 
-	public fun undeleteHealthElementById(id: String, rev: String): Promise<EncryptedHealthElementJs>
+	public fun undeleteHealthElementById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<EncryptedHealthElementJs>
 
-	public fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>):
+	public fun undeleteHealthElementsByIds(entityIds: Array<StoredDocumentIdentifierJs>,
+			options: dynamic): Promise<Array<EncryptedHealthElementJs>>
+
+	public fun undeleteHealthElement(healthElement: HealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs>
+
+	public fun undeleteHealthElements(healthElements: Array<HealthElementJs>, options: dynamic):
 			Promise<Array<EncryptedHealthElementJs>>
 
-	public fun undeleteHealthElement(healthElement: HealthElementJs): Promise<EncryptedHealthElementJs>
+	public fun modifyHealthElement(entity: EncryptedHealthElementJs, options: dynamic):
+			Promise<EncryptedHealthElementJs>
 
-	public fun undeleteHealthElements(healthElements: Array<HealthElementJs>):
-			Promise<Array<EncryptedHealthElementJs>>
-
-	public fun modifyHealthElement(entity: EncryptedHealthElementJs): Promise<EncryptedHealthElementJs>
-
-	public fun modifyHealthElements(entities: Array<EncryptedHealthElementJs>):
+	public fun modifyHealthElements(entities: Array<EncryptedHealthElementJs>, options: dynamic):
 			Promise<Array<EncryptedHealthElementJs>>
 
 	public fun getHealthElement(entityId: String): Promise<EncryptedHealthElementJs?>

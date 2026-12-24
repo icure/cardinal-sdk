@@ -5,6 +5,7 @@ import {Contact, EncryptedContact} from '../model/Contact.mjs';
 import {GroupScoped} from '../model/GroupScoped.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {EncryptedService, Service} from '../model/embed/Service.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface ContactBasicInGroupApi {
@@ -67,13 +68,15 @@ export interface ContactBasicInGroupApi {
 	 *
 	 *  In-group version of [ContactBasicFlavourlessApi.deleteContactById]
 	 */
-	deleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavourlessApi.deleteContactsByIds]
 	 */
-	deleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -91,13 +94,15 @@ export interface ContactBasicInGroupApi {
 	 *
 	 *  In-group version of [ContactBasicFlavourlessApi.deleteContact]
 	 */
-	deleteContact(contact: GroupScoped<Contact>): Promise<GroupScoped<StoredDocumentIdentifier>>;
+	deleteContact(contact: GroupScoped<Contact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<StoredDocumentIdentifier>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavourlessApi.deleteContacts]
 	 */
-	deleteContacts(contacts: Array<GroupScoped<Contact>>): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
+	deleteContacts(contacts: Array<GroupScoped<Contact>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<StoredDocumentIdentifier>>>;
 
 	/**
 	 *
@@ -127,49 +132,57 @@ export interface ContactBasicInGroupApi {
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.createContact].
 	 */
-	createContact(entity: GroupScoped<EncryptedContact>): Promise<GroupScoped<EncryptedContact>>;
+	createContact(entity: GroupScoped<EncryptedContact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedContact>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.createContacts].
 	 */
-	createContacts(entities: Array<GroupScoped<EncryptedContact>>): Promise<Array<GroupScoped<EncryptedContact>>>;
+	createContacts(entities: Array<GroupScoped<EncryptedContact>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedContact>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContactById]
 	 */
-	undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>): Promise<GroupScoped<EncryptedContact>>;
+	undeleteContactById(entityId: GroupScoped<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedContact>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContactsByIds]
 	 */
-	undeleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>): Promise<Array<GroupScoped<EncryptedContact>>>;
+	undeleteContactsByIds(entityIds: Array<GroupScoped<StoredDocumentIdentifier>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedContact>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContact]
 	 */
-	undeleteContact(contact: GroupScoped<Contact>): Promise<GroupScoped<EncryptedContact>>;
+	undeleteContact(contact: GroupScoped<Contact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedContact>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.undeleteContacts]
 	 */
-	undeleteContacts(contacts: Array<GroupScoped<EncryptedContact>>): Promise<Array<GroupScoped<EncryptedContact>>>;
+	undeleteContacts(contacts: Array<GroupScoped<EncryptedContact>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedContact>>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.modifyContact]
 	 */
-	modifyContact(entity: GroupScoped<EncryptedContact>): Promise<GroupScoped<EncryptedContact>>;
+	modifyContact(entity: GroupScoped<EncryptedContact>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<GroupScoped<EncryptedContact>>;
 
 	/**
 	 *
 	 *  In-group version of [ContactBasicFlavouredApi.modifyContacts]
 	 */
-	modifyContacts(entities: Array<GroupScoped<EncryptedContact>>): Promise<Array<GroupScoped<EncryptedContact>>>;
+	modifyContacts(entities: Array<GroupScoped<EncryptedContact>>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<GroupScoped<EncryptedContact>>>;
 
 	/**
 	 *

@@ -21,6 +21,7 @@ import com.icure.cardinal.sdk.model.embed.AccessLevel
 import com.icure.cardinal.sdk.model.embed.MessageReadStatus
 import com.icure.cardinal.sdk.model.specializations.HexString
 import com.icure.cardinal.sdk.model.toStoredDocumentIdentifier
+import com.icure.cardinal.sdk.subscription.AnonymousDataOwnerNotificationMode
 import com.icure.cardinal.sdk.subscription.Subscribable
 import com.icure.cardinal.sdk.utils.DefaultValue
 import com.icure.cardinal.sdk.utils.EntityEncryptionException
@@ -33,19 +34,32 @@ interface MessageBasicFlavourlessApi {
 	 * Deletes a message. If you don't have write access to the message the method will fail.
 	 * @param entityId id of the message.
 	 * @param rev the latest known rev of the message to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted message.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun deleteMessageById(entityId: String, rev: String): StoredDocumentIdentifier
+	suspend fun deleteMessageById(
+		entityId: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier
 
 	/**
 	 * Deletes many messages. Ids that do not correspond to an entity, or that correspond to an entity for which
 	 * you don't have write access will be ignored.
 	 * @param entityIds ids and revisions of the messages to delete.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted messages. If some entities could not be deleted (for example
 	 * because you had no write access to them) they will not be included in this list.
 	 */
-	suspend fun deleteMessagesByIds(entityIds: List<StoredDocumentIdentifier>): List<StoredDocumentIdentifier>
+	suspend fun deleteMessagesByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier>
 
 	/**
 	 * Permanently deletes a message.
@@ -66,22 +80,37 @@ interface MessageBasicFlavourlessApi {
 	/**
 	 * Deletes a message. If you don't have write access to the message the method will fail.
 	 * @param message the message to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted message.
 	 * @throws RevisionConflictException if the provided message doesn't match the latest known revision
 	 */
-	suspend fun deleteMessage(message: Message): StoredDocumentIdentifier =
-		deleteMessageById(message.id, requireNotNull(message.rev) { "Can't delete a message that has no rev" })
+	suspend fun deleteMessage(
+		message: Message,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): StoredDocumentIdentifier =
+		deleteMessageById(message.id, requireNotNull(message.rev) { "Can't delete a message that has no rev" }, notificationMode)
 
 	/**
 	 * Deletes many messages. Ignores message for which you don't have write access or that don't match the latest revision.
 	 * @param messages the messages to delete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the id and revision of the deleted messages. If some entities couldn't be deleted they will not be
 	 * included in this list.
 	 */
-	suspend fun deleteMessages(messages: List<Message>): List<StoredDocumentIdentifier> =
-		deleteMessagesByIds(messages.map { message ->
-			message.toStoredDocumentIdentifier()
-		})
+	suspend fun deleteMessages(
+		messages: List<Message>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<StoredDocumentIdentifier> =
+		deleteMessagesByIds(
+			messages.map { message ->
+				message.toStoredDocumentIdentifier()
+			},
+			notificationMode,
+		)
 
 	/**
 	 * Permanently deletes a message.
@@ -116,12 +145,20 @@ interface MessageBasicFlavourlessInGroupApi  {
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.deleteMessageById]
 	 */
-	suspend fun deleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<StoredDocumentIdentifier>
+	suspend fun deleteMessageById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier>
 
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.deleteMessagesByIds]
 	 */
-	suspend fun deleteMessagesByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<StoredDocumentIdentifier>>
+	suspend fun deleteMessagesByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>>
 
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.purgeMessageById]
@@ -136,14 +173,22 @@ interface MessageBasicFlavourlessInGroupApi  {
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.deleteMessage]
 	 */
-	suspend fun deleteMessage(message: GroupScoped<Message>): GroupScoped<StoredDocumentIdentifier> =
-		deleteMessageById(message.toStoredDocumentIdentifier())
+	suspend fun deleteMessage(
+		message: GroupScoped<Message>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<StoredDocumentIdentifier> =
+		deleteMessageById(message.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.deleteMessages]
 	 */
-	suspend fun deleteMessages(messages: List<GroupScoped<Message>>): List<GroupScoped<StoredDocumentIdentifier>> =
-		deleteMessagesByIds(messages.toStoredDocumentIdentifier())
+	suspend fun deleteMessages(
+		messages: List<GroupScoped<Message>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<StoredDocumentIdentifier>> =
+		deleteMessagesByIds(messages.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [MessageBasicFlavourlessApi.purgeMessage]
@@ -171,80 +216,135 @@ interface MessageBasicFlavouredApi<E : Message> {
 	 * the permission to create messages outside of topics. If you want to create a message within a topic use the
 	 * [createMessageInTopic] method instead.
 	 * @param entity a message with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created Message with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createMessage(entity: E): E
+	suspend fun createMessage(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Create multiple messages. All the provided messages must have the encryption metadata initialized, otherwise
 	 * this method fails without doing anything. This method requires the permission to create messages outside of topics.
 	 * @param entities messages with initialized encryption metadata
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created messages with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of any message in the input was not initialized.
 	 */
-	suspend fun createMessages(entities: List<E>): List<E>
+	suspend fun createMessages(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Create a new Message. The provided Message must have the encryption metadata initialized, and the id of the topic
 	 * set in [Message.transportGuid] (note that your configuration must not encrypt the transport guid). The user needs
 	 * to be a participant in that topic for this method to succeed.
 	 * @param entity a message with initialized encryption metadata and with a transportGuid set to the topic
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the created Message with updated revision.
 	 * @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	suspend fun createMessageInTopic(entity: E): E
+	suspend fun createMessageInTopic(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a message that was marked as deleted.
 	 * @param id the id of the entity
 	 * @param rev the latest revision of the entity.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored entity.
 	 * @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	suspend fun undeleteMessageById(id: String, rev: String): E
+	suspend fun undeleteMessageById(
+		id: String,
+		rev: String,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Restores a batch of messages that were marked as deleted.
 	 * @param entityIds the ids and the revisions of the messages to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteMessagesByIds(entityIds: List<StoredDocumentIdentifier>): List<E>
+	suspend fun undeleteMessagesByIds(
+		entityIds: List<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Restores a message that was marked as deleted.
 	 * @param message the message to undelete
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored message.
 	 * @throws RevisionConflictException if the provided message doesn't match the latest known revision
 	 */
-	suspend fun undeleteMessage(message: Message): E =
-		undeleteMessageById(message.id, requireNotNull(message.rev) { "Can't delete a message that has no rev" })
+	suspend fun undeleteMessage(
+		message: Message,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E =
+		undeleteMessageById(message.id, requireNotNull(message.rev) { "Can't delete a message that has no rev" }, notificationMode)
 
 	/**
 	 * Restores a batch of messages that were marked as deleted.
 	 * @param messages the messages to restore.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the restored messages. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 * up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	suspend fun undeleteMessages(messages: List<Message>): List<E> =
-		undeleteMessagesByIds(messages.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteMessages(
+		messages: List<Message>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E> =
+		undeleteMessagesByIds(messages.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * Modifies a message. You need to have write access to the entity.
 	 * Flavoured method.
 	 * @param entity a message with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the Message updated with the provided content and a new revision.
 	 */
-	suspend fun modifyMessage(entity: E): E
+	suspend fun modifyMessage(
+		entity: E,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): E
 
 	/**
 	 * Modifies multiple messages. Ignores all messages for which you don't have write access.
 	 * Flavoured method.
 	 * @param entities messages with update content
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated messages with a new revision.
 	 */
-	suspend fun modifyMessages(entities: List<E>): List<E>
+	suspend fun modifyMessages(
+		entities: List<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 
 	/**
 	 * Get a message by its id. You must have read access to the entity. Fails if the id does not correspond to any
@@ -293,53 +393,94 @@ interface MessageBasicFlavouredApi<E : Message> {
 	 * @param readStatus true if the message was read, false if it was just received.
 	 * @param userId the id of the user for which the status should be updated. Null will be considered as the current
 	 * user id.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the messages of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated messages.
 	 */
-	suspend fun setMessagesReadStatus(entityIds: List<String>, time: Long?, readStatus: Boolean, userId: String?): List<E>
+	suspend fun setMessagesReadStatus(
+		entityIds: List<String>,
+		time: Long?,
+		readStatus: Boolean,
+		userId: String?,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<E>
 }
 
 interface MessageBasicFlavouredInGroupApi<E : Message> {
 	/**
 	 * In-group version of [MessageApi.createMessage]
 	 */
-	suspend fun createMessage(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun createMessage(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [MessageApi.createMessages]
 	 */
-	suspend fun createMessages(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun createMessages(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.undeleteMessageById]
 	 */
-	suspend fun undeleteMessageById(entityId: GroupScoped<StoredDocumentIdentifier>): GroupScoped<E>
+	suspend fun undeleteMessageById(
+		entityId: GroupScoped<StoredDocumentIdentifier>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.undeleteMessagesByIds]
 	 */
-	suspend fun undeleteMessagesByIds(entityIds: List<GroupScoped<StoredDocumentIdentifier>>): List<GroupScoped<E>>
+	suspend fun undeleteMessagesByIds(
+		entityIds: List<GroupScoped<StoredDocumentIdentifier>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.undeleteMessage]
 	 */
-	suspend fun undeleteMessage(message: GroupScoped<Message>): GroupScoped<E> =
-		undeleteMessageById(message.toStoredDocumentIdentifier())
+	suspend fun undeleteMessage(
+		message: GroupScoped<Message>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E> =
+		undeleteMessageById(message.toStoredDocumentIdentifier(), notificationMode)
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.undeleteMessages]
 	 */
-	suspend fun undeleteMessages(messages: List<GroupScoped<E>>): List<GroupScoped<E>> =
-		undeleteMessagesByIds(messages.map { it.toStoredDocumentIdentifier() })
+	suspend fun undeleteMessages(
+		messages: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>> =
+		undeleteMessagesByIds(messages.map { it.toStoredDocumentIdentifier() }, notificationMode)
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.modifyMessage]
 	 */
-	suspend fun modifyMessage(entity: GroupScoped<E>): GroupScoped<E>
+	suspend fun modifyMessage(
+		entity: GroupScoped<E>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): GroupScoped<E>
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.modifyMessages]
 	 */
-	suspend fun modifyMessages(entities: List<GroupScoped<E>>): List<GroupScoped<E>>
+	suspend fun modifyMessages(
+		entities: List<GroupScoped<E>>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
+	): List<GroupScoped<E>>
 
 	/**
 	 * In-group version of [MessageBasicFlavouredApi.getMessage]
@@ -363,13 +504,17 @@ interface MessageFlavouredApi<E : Message> : MessageBasicFlavouredApi<E> {
 	 * @param message the Message to share with [delegateId]
 	 * @param options specifies how the Message will be shared. Refer to the documentation of [MessageShareOptions] for
 	 * more information.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated Message if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	suspend fun shareWith(
 		delegateId: String,
 		message: E,
 		@DefaultValue("null")
-		options: MessageShareOptions?
+		options: MessageShareOptions?,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -381,11 +526,15 @@ interface MessageFlavouredApi<E : Message> : MessageBasicFlavouredApi<E> {
 	 * @param message the Message to share
 	 * @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 * each of them.
+	 * @param notificationMode whether to notify the anonymous data owners with access to the message of the change.
+	 * If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 * @return the updated Message.
 	 */
 	suspend fun shareWithMany(
 		message: E,
-		delegates: Map<String, MessageShareOptions>
+		delegates: Map<String, MessageShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): E
 
 	/**
@@ -427,7 +576,9 @@ interface MessageFlavouredInGroupApi<E : Message> : MessageBasicFlavouredInGroup
 		delegate: EntityReferenceInGroup,
 		message: GroupScoped<E>,
 		@DefaultValue("null")
-		options: MessageShareOptions? = null
+		options: MessageShareOptions? = null,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**
@@ -435,7 +586,9 @@ interface MessageFlavouredInGroupApi<E : Message> : MessageBasicFlavouredInGroup
 	 */
 	suspend fun shareWithMany(
 		message: GroupScoped<E>,
-		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, MessageShareOptions>
+		delegates: @JsMapAsObjectArray(keyEntryName = "delegate", valueEntryName = "shareOptions") Map<EntityReferenceInGroup, MessageShareOptions>,
+		@DefaultValue("null")
+		notificationMode: AnonymousDataOwnerNotificationMode? = null,
 	): GroupScoped<E>
 
 	/**

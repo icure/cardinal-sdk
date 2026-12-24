@@ -4,6 +4,7 @@ import {TopicShareOptions} from '../crypto/entities/TopicShareOptions.mjs';
 import {StoredDocumentIdentifier} from '../model/StoredDocumentIdentifier.mjs';
 import {Topic} from '../model/Topic.mjs';
 import {TopicRole} from '../model/TopicRole.mjs';
+import {AnonymousDataOwnerNotificationMode} from '../subscription/AnonymousDataOwnerNotificationMode.mjs';
 
 
 export interface TopicFlavouredApi<E extends Topic> {
@@ -19,10 +20,12 @@ export interface TopicFlavouredApi<E extends Topic> {
 	 *  @param options specifies how the topic will be shared. By default, all data available to the current user
 	 *  will be shared, and the delegate will have the same permissions as the current user on the topic. Refer
 	 *  to the documentation of [TopicShareOptions] for more information.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic if the sharing was successful, or details on the errors if the sharing failed.
 	 */
 	shareWith(delegateId: string, topic: E,
-			options?: { options?: TopicShareOptions | undefined }): Promise<E>;
+			options?: { options?: TopicShareOptions | undefined, notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -34,9 +37,12 @@ export interface TopicFlavouredApi<E extends Topic> {
 	 *  @param topic the topic to share
 	 *  @param delegates specify the data owners which will gain access to the entity and the options for sharing with
 	 *  each of them.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic.
 	 */
-	shareWithMany(topic: E, delegates: { [ key: string ]: TopicShareOptions }): Promise<E>;
+	shareWithMany(topic: E, delegates: { [ key: string ]: TopicShareOptions },
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -70,75 +76,99 @@ export interface TopicFlavouredApi<E extends Topic> {
 	 *
 	 *  Create a new topic. The provided topic must have the encryption metadata initialized.
 	 *  @param entity a topic with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created topic with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of the input was not initialized.
 	 */
-	createTopic(entity: E): Promise<E>;
+	createTopic(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Create multiple topics. All the provided topics must have the encryption metadata initialized, otherwise
 	 *  this method fails without doing anything.
 	 *  @param entities topics with initialized encryption metadata
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the created topics with updated revision.
 	 *  @throws IllegalArgumentException if the encryption metadata of any topic in the input was not initialized.
 	 */
-	createTopics(entities: Array<E>): Promise<Array<E>>;
+	createTopics(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a topic that was marked as deleted.
 	 *  @param id the id of the entity
 	 *  @param rev the latest revision of the entity.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored entity.
 	 *  @throws RevisionConflictException if the provided revision doesn't match the latest known revision
 	 */
-	undeleteTopicById(id: string, rev: string): Promise<E>;
+	undeleteTopicById(id: string, rev: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of topics that were marked as deleted.
 	 *  @param entityIds the ids and the revisions of the topics to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifier>): Promise<Array<E>>;
+	undeleteTopicsByIds(entityIds: Array<StoredDocumentIdentifier>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Restores a topic that was marked as deleted.
 	 *  @param topic the topic to undelete
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topic.
 	 *  @throws RevisionConflictException if the provided topic doesn't match the latest known revision
 	 */
-	undeleteTopic(topic: Topic): Promise<E>;
+	undeleteTopic(topic: Topic,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Restores a batch of topics that were marked as deleted.
 	 *  @param topics the topics to restore.
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the restored topics. If some entities couldn't be restored (because the user does not have access or the revision is not
 	 *  up-to-date), then those entities will not be restored and will not appear in this list.
 	 */
-	undeleteTopics(topics: Array<Topic>): Promise<Array<E>>;
+	undeleteTopics(topics: Array<Topic>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
 	 *  Modifies a topic. You need to have write access to the entity.
 	 *  Flavoured method.
 	 *  @param entity a topic with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the topic updated with the provided content and a new revision.
 	 */
-	modifyTopic(entity: E): Promise<E>;
+	modifyTopic(entity: E,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
 	 *  Modifies multiple topics. Ignores all topics for which you don't have write access.
 	 *  Flavoured method.
 	 *  @param entities topics with update content
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topics of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topics with a new revision.
 	 */
-	modifyTopics(entities: Array<E>): Promise<Array<E>>;
+	modifyTopics(entities: Array<E>,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<Array<E>>;
 
 	/**
 	 *
@@ -169,9 +199,12 @@ export interface TopicFlavouredApi<E extends Topic> {
 	 *  @param entityId id of the topic
 	 *  @param dataOwnerId id of the new participant
 	 *  @param topicRole the role that the participant will have in the topic
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic
 	 */
-	addParticipant(entityId: string, dataOwnerId: string, topicRole: TopicRole): Promise<E>;
+	addParticipant(entityId: string, dataOwnerId: string, topicRole: TopicRole,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 	/**
 	 *
@@ -180,8 +213,11 @@ export interface TopicFlavouredApi<E extends Topic> {
 	 *  to it through delegations.
 	 *  @param entityId id of the topic
 	 *  @param dataOwnerId id of the participant to remove
+	 *  @param notificationMode whether to notify the anonymous data owners with access to the topic of the change.
+	 *  If null uses the default mode of the entity type from the sdk options. Refer to [AnonymousDataOwnerNotificationMode].
 	 *  @return the updated topic
 	 */
-	removeParticipant(entityId: string, dataOwnerId: string): Promise<E>;
+	removeParticipant(entityId: string, dataOwnerId: string,
+			options?: { notificationMode?: AnonymousDataOwnerNotificationMode | undefined }): Promise<E>;
 
 }

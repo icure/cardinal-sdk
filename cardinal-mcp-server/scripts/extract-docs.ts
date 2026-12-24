@@ -11,7 +11,7 @@
  */
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { parseMethodSignatures } from "./dts-signatures.js";
+import { objectTypeMembers, parseMethodSignatures } from "./dts-signatures.js";
 
 const CARDINAL_SDK_ROOT = process.env.CARDINAL_SDK_ROOT || path.resolve(import.meta.dirname!, "..", "..");
 const NPM_SDK = path.resolve(import.meta.dirname!, "..", "node_modules", "@icure", "cardinal-sdk");
@@ -302,6 +302,19 @@ function unwrapPromise(returnType: string): string {
 	return match ? match[1].trim() : returnType;
 }
 
+/**
+ * Finds the KDoc of a TypeScript parameter. The declarations group the Kotlin parameters that have a default value in one
+ * trailing `options` object, while the KDoc has a `@param` for each of them: an object-literal parameter is described by
+ * the KDoc of its members, each prefixed with its name. Any other parameter has a `@param` of its own.
+ */
+function describeParam(param: ParamDoc, paramDocs: Map<string, string>): string {
+	const memberDocs = objectTypeMembers(param.type).flatMap(member => {
+		const doc = paramDocs.get(member)?.trim();
+		return doc ? [`\`${member}\`: ${/[.!?]$/.test(doc) ? doc : `${doc}.`}`] : [];
+	});
+	return memberDocs.length > 0 ? memberDocs.join(" ") : (paramDocs.get(param.name) ?? "").trim();
+}
+
 function extractApis(): Record<string, ApiDoc> {
 	const apis: Record<string, ApiDoc> = {};
 	const apiDir = path.join(NPM_SDK, "api");
@@ -356,8 +369,8 @@ function extractApis(): Record<string, ApiDoc> {
 				if (doc.description) method.description = doc.description;
 				if (doc.throws.length) method.throws = doc.throws;
 				for (const param of method.params) {
-					const paramDesc = doc.params.get(param.name);
-					if (paramDesc) param.description = paramDesc.trim();
+					const paramDesc = describeParam(param, doc.params);
+					if (paramDesc) param.description = paramDesc;
 				}
 			}
 		}

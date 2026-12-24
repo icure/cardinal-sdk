@@ -26,7 +26,11 @@ public external interface MessageFlavouredApiJs<E : MessageJs> {
 		options: dynamic,
 	): Promise<E>
 
-	public fun shareWithMany(message: E, delegates: Record<String, MessageShareOptionsJs>): Promise<E>
+	public fun shareWithMany(
+		message: E,
+		delegates: Record<String, MessageShareOptionsJs>,
+		options: dynamic,
+	): Promise<E>
 
 	public fun filterMessagesBy(filter: FilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<E>>
@@ -34,23 +38,28 @@ public external interface MessageFlavouredApiJs<E : MessageJs> {
 	public fun filterMessagesBySorted(filter: SortableFilterOptionsJs<MessageJs>):
 			Promise<PaginatedListIteratorJs<E>>
 
-	public fun createMessage(entity: E): Promise<E>
+	public fun createMessage(entity: E, options: dynamic): Promise<E>
 
-	public fun createMessages(entities: Array<E>): Promise<Array<E>>
+	public fun createMessages(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
-	public fun createMessageInTopic(entity: E): Promise<E>
+	public fun createMessageInTopic(entity: E, options: dynamic): Promise<E>
 
-	public fun undeleteMessageById(id: String, rev: String): Promise<E>
+	public fun undeleteMessageById(
+		id: String,
+		rev: String,
+		options: dynamic,
+	): Promise<E>
 
-	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>): Promise<Array<E>>
+	public fun undeleteMessagesByIds(entityIds: Array<StoredDocumentIdentifierJs>, options: dynamic):
+			Promise<Array<E>>
 
-	public fun undeleteMessage(message: MessageJs): Promise<E>
+	public fun undeleteMessage(message: MessageJs, options: dynamic): Promise<E>
 
-	public fun undeleteMessages(messages: Array<MessageJs>): Promise<Array<E>>
+	public fun undeleteMessages(messages: Array<MessageJs>, options: dynamic): Promise<Array<E>>
 
-	public fun modifyMessage(entity: E): Promise<E>
+	public fun modifyMessage(entity: E, options: dynamic): Promise<E>
 
-	public fun modifyMessages(entities: Array<E>): Promise<Array<E>>
+	public fun modifyMessages(entities: Array<E>, options: dynamic): Promise<Array<E>>
 
 	public fun getMessage(entityId: String): Promise<E?>
 
@@ -61,5 +70,6 @@ public external interface MessageFlavouredApiJs<E : MessageJs> {
 		time: Double?,
 		readStatus: Boolean,
 		userId: String?,
+		options: dynamic,
 	): Promise<Array<E>>
 }

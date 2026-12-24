@@ -30,7 +30,12 @@ data class Subscription<O : Identifiable<String>>(
 	 */
 	public val filter: FilterChain<O>?,
 	/**
-	 * Optional access-control keys used to scope the subscription to specific encrypted data.
+	 *
+	 *  Deprecated and ignored: kept so that existing clients can still send it. Access control keys
+	 * never grant access to
+	 *  the events of a subscription. Data owners that access an entity only through anonymous
+	 * delegations receive its
+	 *  events when its writer names them in the data owners to notify.
 	 */
 	public val accessControlKeys: List<AccessControlKeyHexString>?,
 	/**
