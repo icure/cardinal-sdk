@@ -20,6 +20,7 @@ import com.icure.cardinal.sdk.model.couchdb.DocIdentifier
 import com.icure.cardinal.sdk.model.couchdb.ReplicatorDocument
 import com.icure.utils.InternalIcureApi
 import io.ktor.client.request.accept
+import io.ktor.client.request.`header`
 import io.ktor.client.request.parameter
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType.Application
@@ -65,6 +66,7 @@ class RawTmpApiImpl(
 
 	override suspend fun replicateToTmpDatabase(
 		from: String,
+		dbUserPassword: String,
 		ids: List<String>,
 	): HttpResponse<ReplicatorDocument> =
 		post(authProvider) {
@@ -74,6 +76,7 @@ class RawTmpApiImpl(
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
+			`header`("dbUserPassword", dbUserPassword)
 			setBody(ids)
 		}.wrap()
 

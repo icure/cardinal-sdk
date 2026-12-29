@@ -129,26 +129,6 @@ class RawUserApiImpl(
 			setBody(userIds)
 		}.wrapList()
 
-	override suspend fun getUserByEmail(email: String): HttpResponse<User> =
-		get(authProvider) {
-			url {
-				takeFrom(apiUrl)
-				appendPathSegments("rest", "v2", "user", "byEmail", email)
-				parameter("ts", GMTDate().timestamp)
-			}
-			accept(Application.Json)
-		}.wrap()
-
-	override suspend fun getUserByPhoneNumber(phoneNumber: String): HttpResponse<User> =
-		get(authProvider) {
-			url {
-				takeFrom(apiUrl)
-				appendPathSegments("rest", "v2", "user", "byPhoneNumber", phoneNumber)
-				parameter("ts", GMTDate().timestamp)
-			}
-			accept(Application.Json)
-		}.wrap()
-
 	override suspend fun findByHcpartyId(id: String): HttpResponse<List<String>> =
 		get(authProvider) {
 			url {
@@ -334,7 +314,7 @@ class RawUserApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
-	override suspend fun getToken(
+	override suspend fun createToken(
 		userId: String,
 		key: String,
 		tokenValidity: Long?,
@@ -343,7 +323,7 @@ class RawUserApiImpl(
 		post(authProvider) {
 			url {
 				takeFrom(apiUrl)
-				appendPathSegments("rest", "v2", "user", "token", userId, key)
+				appendPathSegments("rest", "v2", "user", "token", "byId", userId, key)
 				parameter("tokenValidity", tokenValidity)
 			}
 			contentType(Application.Json)
@@ -729,7 +709,7 @@ class RawUserApiImpl(
 			accept(Application.Json)
 		}.wrap()
 
-	override suspend fun getTokenInGroup(
+	override suspend fun createTokenInGroup(
 		groupId: String,
 		userId: String,
 		key: String,
@@ -739,7 +719,7 @@ class RawUserApiImpl(
 		post(authProvider) {
 			url {
 				takeFrom(apiUrl)
-				appendPathSegments("rest", "v2", "user", "inGroup", groupId, "token", userId, key)
+				appendPathSegments("rest", "v2", "user", "inGroup", groupId, "token", "byId", userId, key)
 				parameter("tokenValidity", tokenValidity)
 			}
 			contentType(Application.Json)

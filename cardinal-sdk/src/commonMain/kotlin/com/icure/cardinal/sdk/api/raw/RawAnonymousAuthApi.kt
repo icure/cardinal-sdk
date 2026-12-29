@@ -24,10 +24,7 @@ public interface RawAnonymousAuthApi {
 		requestedSchemaVersion: Int? = null,
 	): HttpResponse<JwtResponse>
 
-	suspend fun refresh(
-		refreshToken: String,
-		totp: String? = null,
-	): HttpResponse<JwtResponse>
+	suspend fun refresh(refreshToken: String): HttpResponse<JwtResponse>
 
 	suspend fun getAuthJwtPublicKey(): HttpResponse<String>
 	// endregion
@@ -42,6 +39,13 @@ public interface RawAnonymousAuthApi {
 	suspend fun scoped(
 		refreshToken: String,
 		dataOwnerId: String,
+	): HttpResponse<JwtResponse>
+
+	suspend fun loginCockpit(
+		loginCredentials: LoginCredentials,
+		duration: Long? = null,
+		scopeDataOwner: String? = null,
+		requestedSchemaVersion: Int? = null,
 	): HttpResponse<JwtResponse>
 
 	suspend fun loginGoogle(

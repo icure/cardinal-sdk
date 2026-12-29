@@ -35,5 +35,6 @@ data class BulkRequestWithNotifications<T>(
 	public val notify: Map<String, Set<String>> = emptyMap(),
 ) {
 	// region BulkRequestWithNotifications-BulkRequestWithNotifications
+
 	// endregion
 }
