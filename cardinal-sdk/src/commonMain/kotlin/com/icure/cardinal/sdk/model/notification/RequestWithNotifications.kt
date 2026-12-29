@@ -32,5 +32,6 @@ data class RequestWithNotifications<T>(
 	public val notify: Set<String> = emptySet(),
 ) {
 	// region RequestWithNotifications-RequestWithNotifications
+
 	// endregion
 }

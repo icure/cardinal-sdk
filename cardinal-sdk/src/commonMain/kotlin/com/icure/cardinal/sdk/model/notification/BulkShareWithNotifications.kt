@@ -37,5 +37,6 @@ data class BulkShareWithNotifications(
 	public val notify: Map<String, Set<String>> = emptyMap(),
 ) {
 	// region BulkShareWithNotifications-BulkShareWithNotifications
+
 	// endregion
 }
