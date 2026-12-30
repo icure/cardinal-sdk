@@ -31,6 +31,7 @@ public interface RawTmpApi {
 
 	suspend fun replicateToTmpDatabase(
 		from: String,
+		dbUserPassword: String,
 		ids: List<String>,
 	): HttpResponse<ReplicatorDocument>
 

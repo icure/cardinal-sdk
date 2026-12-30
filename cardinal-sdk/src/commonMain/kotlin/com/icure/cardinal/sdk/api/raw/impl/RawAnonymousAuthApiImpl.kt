@@ -56,15 +56,11 @@ class RawAnonymousAuthApiImpl(
 			setBody(loginCredentials)
 		}.wrap()
 
-	override suspend fun refresh(
-		refreshToken: String,
-		totp: String?,
-	): HttpResponse<JwtResponse> =
+	override suspend fun refresh(refreshToken: String): HttpResponse<JwtResponse> =
 		post {
 			url {
 				takeFrom(apiUrl)
 				appendPathSegments("rest", "v2", "auth", "refresh")
-				parameter("totp", totp)
 			}
 			contentType(Application.Json)
 			accept(Application.Json)
@@ -111,6 +107,25 @@ class RawAnonymousAuthApiImpl(
 			contentType(Application.Json)
 			accept(Application.Json)
 			`header`("Refresh-Token", refreshToken)
+		}.wrap()
+
+	override suspend fun loginCockpit(
+		loginCredentials: LoginCredentials,
+		duration: Long?,
+		scopeDataOwner: String?,
+		requestedSchemaVersion: Int?,
+	): HttpResponse<JwtResponse> =
+		post {
+			url {
+				takeFrom(apiUrl)
+				appendPathSegments("rest", "v2", "auth", "login", "cockpit")
+				parameter("duration", duration)
+				parameter("scopeDataOwner", scopeDataOwner)
+			}
+			contentType(Application.Json)
+			accept(Application.Json)
+			`header`("Schema-Version", requestedSchemaVersion)
+			setBody(loginCredentials)
 		}.wrap()
 
 	override suspend fun loginGoogle(
