@@ -32,5 +32,6 @@ data class EntityWithNotifications<T>(
 	public val notify: Set<String> = emptySet(),
 ) {
 	// region EntityWithNotifications-EntityWithNotifications
+
 	// endregion
 }

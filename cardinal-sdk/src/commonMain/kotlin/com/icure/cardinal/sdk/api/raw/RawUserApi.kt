@@ -51,10 +51,6 @@ public interface RawUserApi {
 
 	suspend fun getUsers(userIds: ListOfIds): HttpResponse<List<User>>
 
-	suspend fun getUserByEmail(email: String): HttpResponse<User>
-
-	suspend fun getUserByPhoneNumber(phoneNumber: String): HttpResponse<User>
-
 	suspend fun findByHcpartyId(id: String): HttpResponse<List<String>>
 
 	suspend fun findByPatientId(id: String): HttpResponse<List<String>>
@@ -109,7 +105,7 @@ public interface RawUserApi {
 		skip: List<String>? = null,
 	): HttpResponse<User>
 
-	suspend fun getToken(
+	suspend fun createToken(
 		userId: String,
 		key: String,
 		tokenValidity: Long? = null,
@@ -247,7 +243,7 @@ public interface RawUserApi {
 		groupId: String,
 	): HttpResponse<User>
 
-	suspend fun getTokenInGroup(
+	suspend fun createTokenInGroup(
 		groupId: String,
 		userId: String,
 		key: String,
